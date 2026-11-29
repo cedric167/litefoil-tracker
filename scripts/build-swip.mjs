@@ -3,13 +3,13 @@
 import fs from "node:fs";
 const SITE = "https://cedric167.github.io/litefoil-tracker", PLAY = "https://play.google.com/store/apps/details?id=fr.litefoil.tracker", IOS = "https://apps.apple.com/app/id6827991078";
 const L = {
-  fr: { name: "Français", title: "Swip : les vidéos des riders (eFoil, wing, kite, surf) | Lite Foil", desc: "Swip est le fil vidéo de l'appli Lite Foil : vidéos verticales de riders, musique libre de droits, tracé GPS incrusté, stories et défis. Gratuit sur Android et iPhone.",
-    kick: "Dans l'appli Lite Foil · gratuit", h1: "Swip, le fil vidéo des riders", lead: "Des vidéos 100 % glisse et outdoor : eFoil, wing foil, kitesurf, surf, windsurf, vélo, ski… Publie les tiennes, découvre celles des autres.",
+  fr: { name: "Français", title: "Swip : les vidéos des membres (eFoil, wing, kite, surf) | Lite Foil", desc: "Swip est le fil vidéo de l'appli Lite Foil : vidéos verticales de membres, musique libre de droits, tracé GPS incrusté, stories et défis. Gratuit sur Android et iPhone.",
+    kick: "Dans l'appli Lite Foil · gratuit", h1: "Swip, le fil vidéo des membres", lead: "Des vidéos 100 % glisse et outdoor : eFoil, wing foil, kitesurf, surf, windsurf, vélo, ski… Publie les tiennes, découvre celles des autres.",
     play: "Télécharger sur Google Play", ios: "Télécharger sur l'App Store", h2: "Pourquoi Swip",
-    f: [["Que du ride", "Pas de bruit : toutes les vidéos viennent de pratiquants. Tu fais défiler d'un geste, tu aimes, tu commentes, tu suis les riders qui t'inspirent."],
+    f: [["Que du ride", "Pas de bruit : toutes les vidéos viennent de pratiquants. Tu fais défiler d'un geste, tu aimes, tu commentes, tu suis les membres qui t'inspirent."],
       ["Ta musique, sans souci de droits", "Plus de cinquante morceaux libres de droits, classés par ambiance. Ta vidéo ne sera pas coupée."],
       ["Ton tracé GPS sur la vidéo", "Swip peut afficher le parcours réel de ta sortie par-dessus l'image, en transparence."],
-      ["Stories, défis et classements", "Stories à plusieurs photos et vidéos, défi de la semaine, classement mondial et cartes Rider à collectionner."]],
+      ["Stories, défis et classements", "Stories à plusieurs photos et vidéos, défi de la semaine, classement mondial et cartes Membre à collectionner."]],
     more: "Découvrir toute l'application", foot: "Lite Foil, eFoils conçus en France" },
   en: { name: "English", title: "Swip: riders' videos (eFoil, wing, kite, surf) | Lite Foil", desc: "Swip is the video feed of the Lite Foil app: vertical videos from riders, royalty-free music, GPS track overlay, stories and challenges. Free on Android and iPhone.",
     kick: "Inside the Lite Foil app · free", h1: "Swip, the riders' video feed", lead: "100% board sports and outdoor videos: eFoil, wing foil, kitesurf, surf, windsurf, cycling, ski… Post yours, discover everyone else's.",
@@ -117,5 +117,5 @@ footer{border-top:1px solid rgba(255,255,255,.1);padding:22px 0 34px;text-align:
   const dir = new URL("../swip/" + (lg === "fr" ? "" : lg + "/"), import.meta.url); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(new URL("index.html", dir), html);
 }
 const today = new Date().toISOString().slice(0, 10), all = [SITE + "/", ...langs.map(appUrl), ...langs.map(url), SITE + "/get/"];
-fs.writeFileSync(new URL("../sitemap.xml", import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` + all.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n") + `\n</urlset>\n`);
+fs.writeFileSync(new URL("../sitemap.xml", import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` + all.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n") + `\n  <url><loc>${SITE}/sources-ulm.html</loc></url>\n</urlset>\n`);
 console.log("pages Swip :", langs.map(url).join(" "), "· sitemap :", all.length, "adresses");
