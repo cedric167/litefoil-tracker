@@ -14,7 +14,7 @@ const L = {
       ["Appels et messages entre riders", "Salons par sport, messages privés traduits automatiquement, appels audio et vidéo en cours de déploiement."],
       ["Swip : les vidéos des riders", "Publiez vos vidéos avec musique libre de droits et votre tracé GPS incrusté sur l'image."]],
     faqT: "Questions fréquentes", faq: [["L'application est-elle gratuite ?", "Oui, sur Android et iPhone, sans abonnement."], ["Faut-il un eFoil Lite Foil ?", "Non. L'application est ouverte à tous les riders, quels que soient le sport et la marque du matériel."], ["En quelles langues ?", "Français, anglais et espagnol. Les messages de la communauté sont traduits automatiquement."]],
-    foot: "Lite Foil, eFoils conçus en France", shop: "Découvrir les eFoils Lite Foil", swip: "Swip, le fil vidéo de l'appli" },
+    foot: "Lite Foil, eFoils conçus en France", shop: "Découvrir les eFoils Lite Foil", swip: "Swip, le fil vidéo de l'appli", loc: "fr_FR", hero: "Écran d'accueil de l'appli Lite Foil sur téléphone" },
   en: { name: "English", title: "Lite Foil: the riders' app (GPS, SOS, weather, webcams)", desc: "GPS tracking for your sessions, 3D replay and Street View, SOS at sea and on land, spot weather with live webcams, community and Swip videos. Free on Android and iPhone.",
     kick: "Free app · Android & iPhone", h1: "The most complete app for riders", lead: "eFoil, wing foil, kitesurf, surf, cycling, trail, ski… Record your sessions, stay safe and meet your community.",
     play: "Get it on Google Play", ios: "Download on the App Store", web: "Open in the browser", h2: "Everything a rider needs",
@@ -25,7 +25,7 @@ const L = {
       ["Calls and messages between riders", "Channels by sport, private messages with automatic translation, audio and video calls rolling out."],
       ["Swip: riders' videos", "Post your videos with royalty-free music and your GPS track overlaid on the picture."]],
     faqT: "Frequently asked questions", faq: [["Is the app free?", "Yes, on Android and iPhone, with no subscription."], ["Do I need a Lite Foil eFoil?", "No. The app is open to all riders, whatever the sport or the brand of your gear."], ["Which languages?", "French, English and Spanish. Community messages are translated automatically."]],
-    foot: "Lite Foil, eFoils designed in France", shop: "Discover Lite Foil eFoils", swip: "Swip, the app's video feed" },
+    foot: "Lite Foil, eFoils designed in France", shop: "Discover Lite Foil eFoils", swip: "Swip, the app's video feed", loc: "en_US", hero: "Lite Foil app home screen on a phone" },
   es: { name: "Español", title: "Lite Foil: la app de los riders (GPS, SOS, meteo, webcams)", desc: "Seguimiento GPS de tus sesiones, repetición 3D y Street View, SOS en el mar y en tierra, meteo de los spots con webcams en directo, comunidad y vídeos Swip. Gratis en Android y iPhone.",
     kick: "App gratuita · Android y iPhone", h1: "La app más completa para riders", lead: "eFoil, wing foil, kitesurf, surf, bici, trail, esquí… Graba tus sesiones, mantente seguro y encuentra a tu comunidad.",
     play: "Descargar en Google Play", ios: "Descargar en el App Store", web: "Abrir en el navegador", h2: "Todo lo que necesita un rider",
@@ -36,7 +36,7 @@ const L = {
       ["Llamadas y mensajes entre riders", "Canales por deporte, mensajes privados con traducción automática, llamadas de audio y vídeo en despliegue."],
       ["Swip: los vídeos de los riders", "Publica tus vídeos con música libre de derechos y tu trazado GPS sobre la imagen."]],
     faqT: "Preguntas frecuentes", faq: [["¿La app es gratuita?", "Sí, en Android y iPhone, sin suscripción."], ["¿Necesito un eFoil Lite Foil?", "No. La app está abierta a todos los riders, sea cual sea el deporte o la marca del material."], ["¿En qué idiomas?", "Francés, inglés y español. Los mensajes de la comunidad se traducen automáticamente."]],
-    foot: "Lite Foil, eFoils diseñados en Francia", shop: "Descubrir los eFoils Lite Foil", swip: "Swip, el feed de vídeo de la app" },
+    foot: "Lite Foil, eFoils diseñados en Francia", shop: "Descubrir los eFoils Lite Foil", swip: "Swip, el feed de vídeo de la app", loc: "es_ES", hero: "Pantalla de inicio de la app Lite Foil en un móvil" },
   de: { name: "Deutsch", title: "Lite Foil: die App für Rider (GPS, SOS, Wetter, Webcams)", desc: "GPS-Tracking deiner Sessions, 3D-Replay und Street View, SOS auf dem Wasser und an Land, Spot-Wetter mit Live-Webcams, Community und Swip-Videos. Kostenlos für Android und iPhone.",
     kick: "Kostenlose App · Android & iPhone", h1: "Die umfassendste App für Rider", lead: "eFoil, Wingfoil, Kitesurfen, Surfen, Rad, Trail, Ski… Zeichne deine Sessions auf, bleib sicher und finde deine Community.",
     play: "Bei Google Play laden", ios: "Im App Store laden", web: "Im Browser öffnen", h2: "Alles, was ein Rider braucht",
@@ -47,7 +47,7 @@ const L = {
       ["Anrufe und Nachrichten unter Ridern", "Kanäle nach Sportart, private Nachrichten mit automatischer Übersetzung, Audio- und Videoanrufe werden ausgerollt."],
       ["Swip: Videos der Rider", "Poste deine Videos mit lizenzfreier Musik und deinem GPS-Track im Bild."]],
     faqT: "Häufige Fragen", faq: [["Ist die App kostenlos?", "Ja, für Android und iPhone, ohne Abo."], ["Brauche ich ein Lite Foil eFoil?", "Nein. Die App steht allen Ridern offen, unabhängig von Sportart und Marke."], ["Welche Sprachen?", "Die App gibt es auf Französisch, Englisch und Spanisch. Community-Nachrichten werden automatisch übersetzt."]],
-    foot: "Lite Foil, in Frankreich entwickelte eFoils", shop: "Lite Foil eFoils entdecken", swip: "Swip, der Video-Feed der App" },
+    foot: "Lite Foil, in Frankreich entwickelte eFoils", shop: "Lite Foil eFoils entdecken", swip: "Swip, der Video-Feed der App", loc: "de_DE", hero: "Startbildschirm der Lite Foil App auf einem Smartphone" },
   it: { name: "Italiano", title: "Lite Foil: l'app dei rider (GPS, SOS, meteo, webcam)", desc: "Tracciamento GPS delle tue sessioni, replay 3D e Street View, SOS in mare e a terra, meteo degli spot con webcam in diretta, community e video Swip. Gratis su Android e iPhone.",
     kick: "App gratuita · Android e iPhone", h1: "L'app più completa per i rider", lead: "eFoil, wing foil, kitesurf, surf, bici, trail, sci… Registra le tue sessioni, resta al sicuro e ritrova la tua community.",
     play: "Scarica su Google Play", ios: "Scarica sull'App Store", web: "Apri nel browser", h2: "Tutto ciò che serve a un rider",
@@ -58,7 +58,7 @@ const L = {
       ["Chiamate e messaggi tra rider", "Canali per sport, messaggi privati con traduzione automatica, chiamate audio e video in arrivo."],
       ["Swip: i video dei rider", "Pubblica i tuoi video con musica libera da diritti e la tua traccia GPS sull'immagine."]],
     faqT: "Domande frequenti", faq: [["L'app è gratuita?", "Sì, su Android e iPhone, senza abbonamento."], ["Serve un eFoil Lite Foil?", "No. L'app è aperta a tutti i rider, qualunque sia lo sport o la marca dell'attrezzatura."], ["In quali lingue?", "L'app è in francese, inglese e spagnolo. I messaggi della community sono tradotti automaticamente."]],
-    foot: "Lite Foil, eFoil progettati in Francia", shop: "Scopri gli eFoil Lite Foil", swip: "Swip, il feed video dell'app" },
+    foot: "Lite Foil, eFoil progettati in Francia", shop: "Scopri gli eFoil Lite Foil", swip: "Swip, il feed video dell'app", loc: "it_IT", hero: "Schermata iniziale dell'app Lite Foil su uno smartphone" },
   pt: { name: "Português", title: "Lite Foil: a app dos riders (GPS, SOS, meteo, webcams)", desc: "Registo GPS das tuas sessões, replay 3D e Street View, SOS no mar e em terra, meteo dos spots com webcams em direto, comunidade e vídeos Swip. Grátis em Android e iPhone.",
     kick: "App gratuita · Android e iPhone", h1: "A app mais completa para riders", lead: "eFoil, wing foil, kitesurf, surf, bicicleta, trail, esqui… Grava as tuas sessões, mantém-te seguro e encontra a tua comunidade.",
     play: "Descarregar no Google Play", ios: "Descarregar na App Store", web: "Abrir no navegador", h2: "Tudo o que um rider precisa",
@@ -69,7 +69,7 @@ const L = {
       ["Chamadas e mensagens entre riders", "Canais por desporto, mensagens privadas com tradução automática, chamadas de áudio e vídeo a chegar."],
       ["Swip: os vídeos dos riders", "Publica os teus vídeos com música livre de direitos e o teu traçado GPS sobre a imagem."]],
     faqT: "Perguntas frequentes", faq: [["A app é gratuita?", "Sim, em Android e iPhone, sem subscrição."], ["Preciso de um eFoil Lite Foil?", "Não. A app está aberta a todos os riders, seja qual for o desporto ou a marca do material."], ["Em que línguas?", "A app está em francês, inglês e espanhol. As mensagens da comunidade são traduzidas automaticamente."]],
-    foot: "Lite Foil, eFoils concebidos em França", shop: "Descobrir os eFoils Lite Foil", swip: "Swip, o feed de vídeo da app" },
+    foot: "Lite Foil, eFoils concebidos em França", shop: "Descobrir os eFoils Lite Foil", swip: "Swip, o feed de vídeo da app", loc: "pt_PT", hero: "Ecrã inicial da app Lite Foil num telemóvel" },
   nl: { name: "Nederlands", title: "Lite Foil: de app voor riders (GPS, SOS, weer, webcams)", desc: "GPS-tracking van je sessies, 3D-replay en Street View, SOS op zee en aan land, spotweer met live webcams, community en Swip-video's. Gratis voor Android en iPhone.",
     kick: "Gratis app · Android & iPhone", h1: "De meest complete app voor riders", lead: "eFoil, wingfoil, kitesurfen, surfen, fietsen, trail, ski… Leg je sessies vast, blijf veilig en vind je community.",
     play: "Download via Google Play", ios: "Download in de App Store", web: "Openen in de browser", h2: "Alles wat een rider nodig heeft",
@@ -80,7 +80,7 @@ const L = {
       ["Bellen en berichten tussen riders", "Kanalen per sport, privéberichten met automatische vertaling, audio- en videogesprekken worden uitgerold."],
       ["Swip: video's van riders", "Post je video's met rechtenvrije muziek en je GPS-track in beeld."]],
     faqT: "Veelgestelde vragen", faq: [["Is de app gratis?", "Ja, voor Android en iPhone, zonder abonnement."], ["Heb ik een Lite Foil eFoil nodig?", "Nee. De app is er voor alle riders, welke sport of welk merk ook."], ["Welke talen?", "De app is er in het Frans, Engels en Spaans. Berichten in de community worden automatisch vertaald."]],
-    foot: "Lite Foil, eFoils ontworpen in Frankrijk", shop: "Ontdek de Lite Foil eFoils", swip: "Swip, de videofeed van de app" },
+    foot: "Lite Foil, eFoils ontworpen in Frankrijk", shop: "Ontdek de Lite Foil eFoils", swip: "Swip, de videofeed van de app", loc: "nl_NL", hero: "Startscherm van de Lite Foil app op een telefoon" },
 };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const url = (lg) => SITE + "/app/" + (lg === "fr" ? "" : lg + "/");
@@ -99,8 +99,8 @@ for (const lg of langs) {
 <link rel="canonical" href="${url(lg)}">
 ${langs.map((x) => `<link rel="alternate" hreflang="${x}" href="${url(x)}">`).join("\n")}
 <link rel="alternate" hreflang="x-default" href="${url("en")}">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}">
-<meta property="og:url" content="${url(lg)}"><meta property="og:image" content="${SITE}/app/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lite Foil"><meta property="og:locale" content="${t.loc}">${langs.filter((x) => x !== lg).map((x) => `<meta property="og:locale:alternate" content="${L[x].loc}">`).join("")}<meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}">
+<meta property="og:url" content="${url(lg)}"><meta property="og:image" content="${SITE}/app/img/og.jpg"><meta property="og:image:alt" content="${esc(t.hero)}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06181d"><link rel="icon" href="${up}../icon-192.png">
 <meta name="apple-itunes-app" content="app-id=6827991078">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -132,7 +132,7 @@ main{padding:54px 0 30px}h2{font-family:Georgia,serif;font-weight:400;font-size:
   <div class="hero">
     <div><span class="k">${esc(t.kick)}</span><h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>
       <div class="cta"><a class="b" href="${PLAY}">${esc(t.play)}</a><a class="b w2" href="${IOS}">${esc(t.ios)}</a><a class="b g" href="${up}../">${esc(t.web)}</a></div></div>
-    <div class="ph"><img src="${img("home")}" alt="Lite Foil app" width="390" height="844"></div>
+    <div class="ph"><img src="${img("home")}" alt="${esc(t.hero)}" width="390" height="844" fetchpriority="high"></div>
   </div>
 </div></header>
 <main><div class="w">
