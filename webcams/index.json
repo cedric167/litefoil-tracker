@@ -331,7 +331,7 @@
    "sea": "med",
    "place": "Menton",
    "view": "Baie de Garavan / plage, vue depuis l’Hôtel Napoléon",
-   "id": "COIniw45OUs",
+   "id": "V1KkHVyP5Nk",
    "embed": true,
    "by": "Hôtel Napoléon Menton (privé, pas un organisme public)",
    "match": [
@@ -4449,7 +4449,7 @@
    "sea": "man",
    "place": "Wimereux",
    "view": "Plage et spot (Club Nautique)",
-   "id": "tYYdLnkuYFc",
+   "id": "vrt3CuxV5zE",
    "embed": true,
    "by": "Club Nautique de Wimereux",
    "match": [
@@ -6096,7 +6096,7 @@
    "view": "Málaga Beach Rincón de la Victoria",
    "country": "Espagne",
    "area": "Costa del Sol",
-   "id": "0eNyMsugp1A",
+   "id": "izgx2V3_o3Y",
    "embed": true,
    "by": "Malaga Live Cam",
    "match": [
@@ -6368,7 +6368,7 @@
    "view": "Resort Night Beach",
    "country": "Espagne",
    "area": "Alicante & Costa Blanca",
-   "id": "03nYrH8HrTo",
+   "id": "fVxiJ9LxvAU",
    "embed": false,
    "by": "BeniCam - Benidorm Webcam",
    "match": [
@@ -8561,7 +8561,7 @@
    "view": "Caribbean Beach - Aruba",
    "country": "Antilles",
    "area": "Saint-Martin & Saint-Barth",
-   "id": "xoEg1TRTL18",
+   "id": "6uXCPdVbluM",
    "embed": true,
    "by": "SHOWME Caribbean",
    "match": [
@@ -8578,7 +8578,7 @@
    "view": "Curaçao - Willemstad - Mambo Beach",
    "country": "Antilles néerl.",
    "area": "Aruba, Bonaire & Curaçao",
-   "id": "rAiiiDPnQa8",
+   "id": "EKk0pQBCRco",
    "embed": true,
    "by": "SHOWME Caribbean",
    "match": [
@@ -9292,7 +9292,7 @@
    "view": "七里ヶ浜・江ノ島ライブカメラ（ワイド） 湘南 鎌",
    "country": "Japon",
    "area": "Japon",
-   "id": "b9xnOY8-c-M",
+   "id": "uB8aXLcUKzs",
    "embed": true,
    "by": "湘南ライブカメラ",
    "match": [
@@ -9309,7 +9309,7 @@
    "view": "Minegahara Wave",
    "country": "Japon",
    "area": "Japon",
-   "id": "kubIi0ADM2M",
+   "id": "d0-yEEx65OY",
    "embed": true,
    "by": "峰ヒルズcam",
    "match": [
@@ -9343,7 +9343,7 @@
    "view": "실시간 해운대 해수욕장 - Beach",
    "country": "Corée du Sud",
    "area": "Corée, Chine & Taïwan",
-   "id": "Xy0FRCSl8eg",
+   "id": "aO1fpvSgUdc",
    "embed": true,
    "by": "Busan Haeundae Live [부산 해운대 라이브]",
    "match": [
@@ -9423,5 +9423,5 @@
    "approx": true
   }
  ],
- "updated": "2026-11-29"
+ "updated": "2026-11-30"
 }
