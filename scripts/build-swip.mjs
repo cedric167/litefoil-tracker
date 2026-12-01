@@ -60,6 +60,9 @@ const L = {
       ["Stories, challenges en ranglijsten", "Stories met meerdere foto's en video's, weekchallenge, wereldranglijst en Rider-kaarten om te verzamelen."]],
     more: "Ontdek de hele app", foot: "Lite Foil, eFoils ontworpen in Frankrijk" },
 };
+// langue des aperçus de partage et description de la capture d'écran (Google Images, accessibilité)
+const LOC = { fr: "fr_FR", en: "en_US", es: "es_ES", de: "de_DE", it: "it_IT", pt: "pt_PT", nl: "nl_NL" };
+const ALT = { fr: "Fil vidéo Swip dans l'appli Lite Foil sur téléphone", en: "Swip video feed in the Lite Foil app on a phone", es: "Feed de vídeo Swip en la app Lite Foil en un móvil", de: "Swip Video-Feed in der Lite Foil App auf einem Smartphone", it: "Feed video Swip nell'app Lite Foil su uno smartphone", pt: "Feed de vídeo Swip na app Lite Foil num telemóvel", nl: "Swip videofeed in de Lite Foil app op een telefoon" };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const url = (lg) => SITE + "/swip/" + (lg === "fr" ? "" : lg + "/"), appUrl = (lg) => SITE + "/app/" + (lg === "fr" ? "" : lg + "/");
 const langs = Object.keys(L);
@@ -75,7 +78,7 @@ for (const lg of langs) {
 <link rel="canonical" href="${url(lg)}">
 ${langs.map((x) => `<link rel="alternate" hreflang="${x}" href="${url(x)}">`).join("\n")}
 <link rel="alternate" hreflang="x-default" href="${url("en")}">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lite Foil"><meta property="og:locale" content="${LOC[lg]}">${langs.filter((x) => x !== lg).map((x) => `<meta property="og:locale:alternate" content="${LOC[x]}">`).join("")}<meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}">
 <meta property="og:url" content="${url(lg)}"><meta property="og:image" content="${SITE}/app/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06181d"><link rel="icon" href="${up}icon-192.png"><meta name="apple-itunes-app" content="app-id=6827991078">
 <style>
@@ -102,7 +105,7 @@ footer{border-top:1px solid rgba(255,255,255,.1);padding:22px 0 34px;text-align:
   <div class="hero">
     <div><span class="k">${esc(t.kick)}</span><h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>
       <div class="cta"><a class="b" href="${PLAY}">${esc(t.play)}</a><a class="b w2" href="${IOS}">${esc(t.ios)}</a></div></div>
-    <div class="ph"><img src="${shot}" alt="Swip" width="390" height="844"></div>
+    <div class="ph"><img src="${shot}" alt="${esc(ALT[lg])}" width="390" height="844" fetchpriority="high"></div>
   </div>
 </div></header>
 <main><div class="w">
