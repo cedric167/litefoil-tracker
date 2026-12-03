@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.15.6",
-  "file": "telecommande-1.15.6.bin",
-  "size": 1668496,
-  "md5": "5fd02d3063fc47bae6700e5edde831ad",
-  "date": "2026-11-27",
-  "notes": "Veille corrigee : tactile et capteur de mouvement endormis a l'extinction (la telecommande ne se vide plus eteinte)."
+  "version": "1.15.7",
+  "file": "telecommande-1.15.7.bin",
+  "size": 1668576,
+  "md5": "7dc827be0a772b6bd3a68f0cfc59d0ed",
+  "date": "2026-12-03",
+  "notes": "Demarrage plus rapide (appui 1,5 s, accueil raccourci), nouveau logo d'accueil, capteur de gachette coupe a l'extinction (avec le fil d'alimentation sur la pastille TX)."
 }
