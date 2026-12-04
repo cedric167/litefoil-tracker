@@ -2769,7 +2769,7 @@ body.uni-pilote .tk-pick{background:linear-gradient(135deg,#3d8bff,#10276b);box-
       <h2 class="cmh-title">Ride avec les autres.</h2>
       <div class="cmh-me">
         <button class="cmh-av" id="profEditBtn" type="button" aria-label="Mon profil"><span class="prof-edit-av" id="profBtnAv">+</span><i class="cmh-edit">✎</i></button>
-        <div class="cmh-id"><b id="cmhName">Mon profil</b><span id="cmhGrade">Touchez votre photo pour le compléter</span></div>
+        <div class="cmh-id"><b id="cmhName">Mon profil</b><span id="cmhGrade">Touche ta photo pour le compléter</span></div>
         <button class="card-btn" id="myCardBtn" type="button"><span class="cb-n" id="myCardNote">40</span>Ma carte</button>
       </div>
       <div class="cmh-row" id="commOnlineTop"><span class="cmh-chip"><span class="dot-on"></span><b id="commOnlineN">0</b>&nbsp;en ligne</span><button type="button" class="cmh-chip mem-btn" id="memBtn" title="Écrire à un membre"><span class="mem-ic">👥</span>&nbsp;<span id="commMembers">Membres Lite Foil</span>&nbsp;›</button></div>
@@ -3042,8 +3042,8 @@ body.uni-pilote .tk-pick{background:linear-gradient(135deg,#3d8bff,#10276b);box-
     <div class="st-bar" aria-label="Stories"></div>
     <div class="vid-hero">
       <div class="vh-eb">Vidéos des membres</div>
-      <h2 class="vh-title">Vos plus belles sessions.</h2>
-      <p class="vh-sub">Publiez vos vidéos d'eFoil, de wing ou de surf, likez, commentez et faites défiler comme sur TikTok.</p>
+      <h2 class="vh-title">Tes plus belles sessions.</h2>
+      <p class="vh-sub">Publie tes vidéos d'eFoil, de wing ou de surf, like, commente et fais défiler comme sur TikTok.</p>
       <div class="vh-acts"><button class="vh-play" id="vidWatch" type="button">▶ Regarder</button><button class="vh-add" id="vidPost" type="button">＋ Publier</button></div>
     </div>
     <div class="vid-head"><span class="m-label">Dernières vidéos</span><span class="vid-count" id="vidCount"></span></div>
@@ -7788,7 +7788,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
   function fmtCount(n){ return n>=1000 ? (Math.round(n/100)/10).toLocaleString("fr-FR")+" k" : String(n); }
   function renderVideoGrid(){ var g=$("vidGrid"); if(!g) return; var vs=vidVisible();
     $("vidCount").textContent = vs.length ? (vs.length+" vidéo"+(vs.length>1?"s":"")) : "";
-    if(!vs.length){ g.innerHTML='<div class="comm-empty" style="grid-column:1/-1">Pas encore de vidéo.<br>Publiez la première session de la communauté 🎬</div>'; return; }
+    if(!vs.length){ g.innerHTML='<div class="comm-empty" style="grid-column:1/-1">Pas encore de vidéo.<br>Publie la première session de la communauté 🎬</div>'; return; }
     g.innerHTML=vs.map(function(v,i){ return '<button class="vg-it" data-i="'+i+'" style="background-image:url('+(v.thumb||"")+')"><span class="vg-like">▶ '+fmtCount(vidViews(v))+'  ·  ♥ '+fmtCount(vidLikes(v))+'</span>'+(isOfficial(v.uid)?'<span class="vg-off">✓</span>':'')+'</button>'; }).join("");
     g.querySelectorAll(".vg-it").forEach(function(b){ b.addEventListener("click", function(){ openFeed(+b.dataset.i); }); }); }
   window.videosOnShow = function(){ renderVideoGrid(); var vf=$("vf"); if(!vf || vf.hidden || vfMode!=="tab") openFeed(undefined,"tab"); };
