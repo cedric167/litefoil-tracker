@@ -87,7 +87,7 @@ const url = (lg) => SITE + "/app/" + (lg === "fr" ? "" : lg + "/");
 const langs = Object.keys(L);
 for (const lg of langs) {
   const t = L[lg], up = lg === "fr" ? "" : "../", img = (n) => up + "img/" + n + "-" + (lg === "fr" ? "fr" : "en") + ".webp";
-  const ld = { "@context": "https://schema.org", "@type": "MobileApplication", name: "Lite Foil", operatingSystem: "Android, iOS", applicationCategory: "SportsApplication", description: t.desc, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, url: url(lg), image: SITE + "/icon-512.png", installUrl: PLAY, inLanguage: lg };
+  const ld = { "@context": "https://schema.org", "@type": "MobileApplication", name: "Lite Foil", operatingSystem: "Android, iOS", applicationCategory: "SportsApplication", description: t.desc, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, url: url(lg), image: SITE + "/icon-512.png", installUrl: PLAY, inLanguage: lg, screenshot: ["home", ...SHOTS].map((n) => SITE + "/app/img/" + n + "-" + (lg === "fr" ? "fr" : "en") + ".webp"), publisher: { "@type": "Organization", name: "Lite Foil", url: "https://litefoil.fr", logo: SITE + "/icon-512.png" } };
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: t.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
   const html = `<!doctype html>
 <html lang="${lg}">
@@ -110,7 +110,7 @@ ${langs.map((x) => `<link rel="alternate" hreflang="${x}" href="${url(x)}">`).jo
 body{margin:0;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#06181d;line-height:1.5}
 a{color:inherit}.w{max-width:1040px;margin:0 auto;padding:0 20px}
 header{background:radial-gradient(120% 90% at 50% 0%,#12656a 0%,#0b3138 48%,#06181d 100%);padding:22px 0 46px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top img{height:44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top img{height:44px;width:auto}
 .lg{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.lg a{font-size:12.5px;font-weight:700;text-decoration:none;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1)}.lg a.on{background:#7fe6dc;color:#06262b}
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;margin-top:34px}
 .k{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7fe6dc;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.1)}
@@ -128,7 +128,7 @@ main{padding:54px 0 30px}h2{font-family:Georgia,serif;font-weight:400;font-size:
 </head>
 <body>
 <header><div class="w">
-  <div class="top"><img src="${up}../litefoil-logo.png" alt="Lite Foil"><nav class="lg" aria-label="Languages">${langs.map((x) => `<a href="${lg === "fr" ? (x === "fr" ? "./" : x + "/") : (x === "fr" ? "../" : "../" + x + "/")}" hreflang="${x}"${x === lg ? ' class="on"' : ""}>${L[x].name}</a>`).join("")}</nav></div>
+  <div class="top"><img src="${up}../litefoil-logo.png" alt="Lite Foil" width="400" height="335"><nav class="lg" aria-label="Languages">${langs.map((x) => `<a href="${lg === "fr" ? (x === "fr" ? "./" : x + "/") : (x === "fr" ? "../" : "../" + x + "/")}" hreflang="${x}"${x === lg ? ' class="on"' : ""}>${L[x].name}</a>`).join("")}</nav></div>
   <div class="hero">
     <div><span class="k">${esc(t.kick)}</span><h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>
       <div class="cta"><a class="b" href="${PLAY}">${esc(t.play)}</a><a class="b w2" href="${IOS}">${esc(t.ios)}</a><a class="b g" href="${up}../">${esc(t.web)}</a></div></div>
