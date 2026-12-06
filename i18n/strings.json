@@ -6538,5 +6538,25 @@
  "Non": {
   "en": "No",
   "es": "No"
+ },
+ "Lance ta première sortie": {
+  "en": "Start your first session",
+  "es": "Lanza tu primera salida"
+ },
+ "Tes kilomètres et tes heures s’afficheront ici.": {
+  "en": "Your kilometres and hours will show up here.",
+  "es": "Tus kilómetros y tus horas aparecerán aquí."
+ },
+ "Photo enregistrée": {
+  "en": "Photo saved",
+  "es": "Foto guardada"
+ },
+ "Enregistrement impossible. Fais une capture d’écran.": {
+  "en": "Could not save. Take a screenshot instead.",
+  "es": "No se pudo guardar. Haz una captura de pantalla."
+ },
+ "Enregistrer la photo": {
+  "en": "Save photo",
+  "es": "Guardar la foto"
  }
 }
