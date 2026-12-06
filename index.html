@@ -2612,7 +2612,7 @@ body.uni-pilote .tk-pick{background:linear-gradient(135deg,#3d8bff,#10276b);box-
     <button type="button" class="ab-me" id="abMe" data-goto="profil" aria-label="Mon profil"><span id="abMeAv">👤</span></button>
   </div>
   <div class="hero" id="hero">
-    <div class="hero-lang" data-lang-picker="row"></div>
+    <div class="hero-lang" data-lang-picker="menu"></div>
     <img class="poster" src="https://litefoil.fr/cdn/shop/files/preview_images/e098ec1ef4e84f2094f6707f89383c5a.thumbnail.0000000000_small.jpg?v=1781518914&width=900" alt="">
     <video id="heroVideo" muted loop autoplay playsinline preload="auto"
       poster="https://litefoil.fr/cdn/shop/files/preview_images/e098ec1ef4e84f2094f6707f89383c5a.thumbnail.0000000000_small.jpg?v=1781518914&width=900"
@@ -2687,6 +2687,7 @@ body.uni-pilote .tk-pick{background:linear-gradient(135deg,#3d8bff,#10276b);box-
         <div><b id="hsKm">0</b><span>km</span></div>
         <div><b id="hsH">0 h</b><span><span class="hs-eau">sur l'eau</span><span class="hs-ter">d'activité</span></span></div>
       </div>
+      <button type="button" class="hs-first" data-goto="tracking"><span class="hf-tx"><b>Lance ta première sortie</b><small>Tes kilomètres et tes heures s’afficheront ici.</small></span><span class="hf-go">GO</span></button>
     </div>
 
     <!-- 07/11 : raccourcis pour aller partout en un geste -->
@@ -3749,8 +3750,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
   </div>
   </section>
 
-  <footer style="font-size:11.5px;opacity:.75"><span class="web-only">Tracker <code>LITEFOIL-TRACKER</code> · Chrome sur Android (Safari et iOS n'ont pas le Bluetooth web).
-    Menu de Chrome → « Ajouter à l'écran d'accueil » pour l'avoir comme une application.<br></span>
+  <footer style="font-size:11.5px;opacity:.75">
     <a href="confidentialite.html" style="color:inherit">Politique de confidentialité</a> · © Lite Foil</footer>
 </div>
 
@@ -11685,7 +11685,7 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
     function stats(){ var n=0, km=0, sec=0;
       try{ var s=JSON.parse(localStorage.getItem("lf_my_stats")||"null"); if(s){ n=+s.n||0; km=+s.km||0; sec=+s.sec||0; } }catch(e){}
       if(!n){ try{ JSON.parse(localStorage.getItem("lf_phone_sessions")||"[]").forEach(function(a){ var d=+a.distanceM||0; if(d>=100){ n++; km+=d/1000; sec+=+a.durationSec||0; } }); }catch(e){} }
-      if($h("hsN")) $h("hsN").textContent=n.toLocaleString("fr-FR");
+      if($h("hsN")) $h("hsN").textContent=n.toLocaleString("fr-FR"); try{ document.body.classList.toggle("hs-vide", !n); }catch(e){}
       if($h("hsKm")) $h("hsKm").textContent=(km>=100?Math.round(km):Math.round(km*10)/10).toLocaleString("fr-FR");
       if($h("hsH")) $h("hsH").textContent=sec>=3600 ? Math.round(sec/3600)+" h" : Math.round(sec/60)+" min"; }
     var DIRS=["N","NE","E","SE","S","SO","O","NO"];
@@ -12290,6 +12290,26 @@ body:has(.wt-ov) #sosFab,body:has(.sosx) #sosFab,body:has(.nv-fly) #sosFab,body:
 .efc-foot button{display:block;width:100%;min-height:0;border:0;border-radius:18px;padding:16px;font:inherit;font-size:16.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff5fd2,#8a1f9c);box-shadow:0 12px 26px rgba(194,55,159,.32);cursor:pointer}
 .efc-toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:13600;background:#0e1417;color:#fff;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.3);white-space:nowrap}
 .efc-note{font-size:12px;color:#66757c;text-align:center;margin:10px 6px 0;line-height:1.45}
+
+/* ---------- 05/12 : accueil harmonisé (cartes et icônes) ---------- */
+body:not(.uni-on) #tab-dash .home-ulm{background:linear-gradient(120deg,#06181d 0%,#0b3138 55%,#0f5a5c 100%);box-shadow:0 10px 24px rgba(6,40,46,.22)}
+#tab-dash .home-invite{background:#fff;border:1px solid var(--line-soft);box-shadow:var(--sh-sm);color:var(--text)}
+#tab-dash .home-invite .hi-ic{background:var(--tile);color:var(--accent-ink)}
+#tab-dash .home-invite .hi-go{background:linear-gradient(120deg,#17b9b0,#0e8f96);color:#fff}
+#tab-dash .home-invite small{color:var(--muted,#5b6b73)}
+#tab-dash .ioslist .ic{background:var(--tile)!important}
+#tab-dash .ioslist .ic svg{stroke:var(--accent-ink)}
+#tab-dash .home-links .hl-ic{background:var(--tile)!important;color:var(--accent-ink)}
+#tab-dash .dev-grid.home-mat{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+#tab-dash .dev-grid.home-mat::-webkit-scrollbar{display:none}
+#tab-dash .dev-grid.home-mat .devcard{flex:0 0 104px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px;scroll-snap-align:start}
+#tab-dash .dev-grid.home-mat .dev-nm{font-size:13px;align-self:flex-start}
+#tab-dash .dev-grid.home-mat .dev-st{font-size:11.5px;margin-top:-5px}
+.hs-first{display:none;width:100%;align-items:center;gap:12px;margin-top:12px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hs-first .hf-tx{flex:1;min-width:0}.hs-first b{display:block;font-size:16px;font-weight:800}.hs-first small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
+.hs-first .hf-go{flex:none;font-size:13px;font-weight:800;letter-spacing:.08em;color:#fff;background:linear-gradient(120deg,#17b9b0,#0e8f96);border-radius:999px;padding:9px 16px}
+body.hs-vide .home-card .home-stats,body.hs-vide .home-card .hcard-link{display:none}
+body.hs-vide .home-card .hs-first{display:flex}
 </style>
 <script>
 (function(){
