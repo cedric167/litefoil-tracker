@@ -31,6 +31,9 @@
   ".nl-cap svg{position:absolute;left:0;top:-11px;display:block;overflow:visible;filter:drop-shadow(0 3px 3px rgba(6,40,60,.22))}"+
   ".bnav .bn-comm svg.nl-hat{position:absolute;left:50%;top:-40px;width:78px;height:auto;margin-left:-47px;stroke:none;transform:rotate(-18deg);z-index:3;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}"+
   ".nl-holly{width:30px;height:26px;margin-left:6px;flex:none;vertical-align:-6px;filter:drop-shadow(0 1px 2px rgba(0,40,20,.25))}"+
+  ".nl-sled{position:absolute;left:50%;top:76px;width:0;height:0;z-index:2;pointer-events:none;will-change:transform}"+
+  ".nl-sled svg{position:absolute;left:-46px;top:-22px;width:92px;height:44px;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}"+
+  ".nl-sled .nl-tr{animation:nlTw 1.1s ease-in-out infinite}.nl-sled .nl-tr:nth-of-type(2n){animation-delay:.5s}"+
   "@media (prefers-reduced-motion:reduce){.nl-snow{display:none}.nl-gar .nl-bulb{animation:none}}";
 
   function calme(){ try{ var n=navigator.connection; return !!(n && n.saveData); }catch(e){ return false; } }
@@ -109,6 +112,31 @@
       '<circle cx="55" cy="33" r="6.6" fill="url(#nlP)"/><circle cx="53.4" cy="31" r="2.4" fill="#fff"/>';
     big.appendChild(h); }
 
+  /* ---- traîneau du Père Noël qui tourne autour de la Terre des univers ---- */
+  var TRAINEAU='<svg viewBox="0 0 92 44" aria-hidden="true">'+
+    '<g fill="#ffd166"><path class="nl-tr" d="M4 24l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path class="nl-tr" d="M12 17l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path class="nl-tr" d="M15 29l1 1 1 1-1 1-1 1-1-1-1-1 1-1z"/><circle class="nl-tr" cx="8" cy="33" r="1"/></g>'+
+    '<path d="M19 36c-3 0-4-3-2-5M19 36h27c4 0 6-2 6-5" fill="none" stroke="#ffc94d" stroke-width="2" stroke-linecap="round"/>'+
+    '<path d="M24 36v-3M41 36v-3" stroke="#ffc94d" stroke-width="1.5"/>'+
+    '<path d="M19 21c0 8 3 12 9 12h15c5 0 7-3 7-8h-9c-3 0-4-2-4-6z" fill="#d42835"/><path d="M19 21c0 8 3 12 9 12h15c5 0 7-3 7-8" fill="none" stroke="#ffc94d" stroke-width="1.3"/>'+
+    '<path d="M20 22c-3-8 2-13 8-11 3 1 4 5 3 11z" fill="#8a5a2b"/><path d="M22 13c2-2 5-2 7 0" fill="none" stroke="#c9a24a" stroke-width="1.2" stroke-linecap="round"/>'+
+    '<path d="M32 25c0-6 2-10 6-10s6 4 6 10z" fill="#e5333f"/><circle cx="38" cy="12" r="4" fill="#f6c9a8"/><path d="M34 12c0 5 2 8 4 8s4-3 4-8c-1 1-7 1-8 0z" fill="#fff"/>'+
+    '<path d="M34 10c0-4 3-6 6-5 2 1 3 2 4 4-2-1-4-1-5 0z" fill="#e5333f"/><rect x="33" y="9" width="9" height="2.4" rx="1.2" fill="#fff"/><circle cx="44" cy="9" r="1.7" fill="#fff"/>'+
+    '<path d="M44 20c6-3 14-4 22-3" fill="none" stroke="#c9a24a" stroke-width="1" stroke-linecap="round"/>'+
+    '<g stroke="#7a4a22" stroke-width="2" stroke-linecap="round"><path d="M63 28l-3 7M67 28l1 7M77 27l4 6M74 28l-2 7"/></g>'+
+    '<ellipse cx="70" cy="24" rx="9.5" ry="5.2" fill="#9a622f"/><path d="M76 22c1-5 3-8 6-9l3 2c-1 4-3 8-5 10z" fill="#9a622f"/><ellipse cx="84" cy="13" rx="4.2" ry="3.2" fill="#a86d36"/>'+
+    '<circle cx="88" cy="14" r="1.7" fill="#ff3b47"/><circle cx="84" cy="12" r=".8" fill="#1a1208"/><path d="M61 22c-2-1-3-1-4 1" fill="none" stroke="#9a622f" stroke-width="2" stroke-linecap="round"/>'+
+    '<path d="M82 10c-1-3-1-5 1-7M82 7c-1-1-2-2-3-3M82 6c1 0 2-1 3-3" fill="none" stroke="#c9a24a" stroke-width="1.3" stroke-linecap="round"/>'+
+    '<path d="M68 19h6" stroke="#e5333f" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  function traineau(){ var fixe=window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches, sl=null, t0=performance.now(), raf=0;
+    function place(a){ var z=Math.cos(a), x=Math.sin(a)*104, y=-20 - z*16 - x*0.10, sc=(0.6+0.6*(z+1)/2);
+      sl.style.zIndex=z>=0?4:1; sl.style.opacity=z>=0?1:.8;
+      sl.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) scale("+(z>=0?sc:-sc).toFixed(3)+","+sc.toFixed(3)+") rotate("+(z>=0?-6:6)+"deg)"; }
+    function tour(now){ raf=0; if(!sl || !sl.isConnected || !sl.offsetParent) return; place(((now-t0)/11000)*2*Math.PI+0.6); raf=requestAnimationFrame(tour); }
+    function veille(){ var orb=document.querySelector("#uhHero .uh-orb"); if(!orb || !orb.offsetParent) return;
+      if(!sl || !sl.isConnected || sl.parentNode!==orb){ sl=document.createElement("div"); sl.className="nl-sled"; sl.setAttribute("aria-hidden","true"); sl.innerHTML=TRAINEAU; orb.appendChild(sl); place(0.9); }
+      if(!fixe && !raf && !document.hidden) raf=requestAnimationFrame(tour); }
+    veille(); setInterval(veille,1200); }
+
   function poser(){
     if(document.querySelector(".nl-snow, .nl-gar")) return;
     var st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
@@ -124,6 +152,7 @@
     cartes.forEach(function(c){ try{ neige(c); }catch(e){} });
 
     var big=document.querySelector(".bnav .bn-comm"); if(big) bonnet(big);
+    try{ traineau(); }catch(e){}
 
     var t=document.querySelector("#tab-dash .qk-head b");
     if(t) t.insertAdjacentHTML("afterend",'<svg class="nl-holly" viewBox="0 0 30 26" aria-hidden="true"><path d="M14 14C8 15.500 4.500 13 1 8.500c2.300.2 3.600-1 3.500-3.500 2.300 2.300 4.600 1.300 5.800-1.200 1.200 3.500 3.500 5.800 3.700 10.200z" fill="#178a55"/><path d="M15 14c1.200-5.800 4.600-9.300 10.400-10.400-1.100 2.300 0 3.500 2.400 4.600-2.400 1.200-3.500 3.500-2.400 5.800-3.400-1.100-6.900 0-10.400 0z" fill="#22a96b"/><path d="M13.500 13.500C10 12 6.500 10 3.500 8M15.500 13.500c2.500-3 5.500-5.500 9-7.500" fill="none" stroke="#0d6b40" stroke-width=".9" stroke-linecap="round"/><circle cx="12.500" cy="17.500" r="3.500" fill="#e5333f"/><circle cx="18.500" cy="18.500" r="3.500" fill="#d42835"/><circle cx="15.500" cy="14" r="3.100" fill="#ff5562"/><circle cx="11.400" cy="16.300" r="1" fill="#fff" opacity=".75"/><circle cx="14.500" cy="12.900" r=".9" fill="#fff" opacity=".75"/><circle cx="17.500" cy="17.300" r="1" fill="#fff" opacity=".7"/></svg>');
