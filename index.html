@@ -3603,7 +3603,11 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
       <div><label for="rmStart">Poussée mini</label><select id="rmStart"><option value="0">0 %</option><option value="3">3 %</option><option value="6">6 %</option><option value="9">9 %</option><option value="12">12 %</option><option value="15">15 %</option><option value="18">18 %</option><option value="21">21 %</option><option value="24">24 %</option></select></div>
       <div><label for="rmUnit">Unités</label><select id="rmUnit"><option value="0">km/h</option><option value="1">mph</option></select></div>
       <div><label for="rmDis">Désarmement auto</label><select id="rmDis"><option value="0">OFF</option><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="5">5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option><option value="9">9 s</option><option value="10">10 s</option></select></div>
-      <div><label for="rmTheme">Écran d'accueil</label><select id="rmTheme"><option value="0">Batterie en grand</option><option value="1">Vitesse en grand</option></select></div>
+      <div><label for="rmTheme">Écran d'accueil</label><select id="rmTheme"><option value="0">Batterie en grand</option><option value="1">Vitesse en grand</option><option value="2">4 cases (au choix, à partir de la version 1.15.12)</option></select></div>
+      <div class="rmQuad" hidden><label for="rmQ1">Case en haut à gauche</label><select id="rmQ1"><option value="0">Vitesse</option><option value="1">Batterie de la planche (%)</option><option value="2">Kilomètres restants</option><option value="3">Minutes restantes</option><option value="4">Puissance (watts)</option><option value="5">Tension (volts)</option><option value="6">Température</option><option value="7">Vitesse maxi</option></select></div>
+      <div class="rmQuad" hidden><label for="rmQ2">Case en haut à droite</label><select id="rmQ2"><option value="0">Vitesse</option><option value="1">Batterie de la planche (%)</option><option value="2">Kilomètres restants</option><option value="3">Minutes restantes</option><option value="4">Puissance (watts)</option><option value="5">Tension (volts)</option><option value="6">Température</option><option value="7">Vitesse maxi</option></select></div>
+      <div class="rmQuad" hidden><label for="rmQ3">Case en bas à gauche</label><select id="rmQ3"><option value="0">Vitesse</option><option value="1">Batterie de la planche (%)</option><option value="2">Kilomètres restants</option><option value="3">Minutes restantes</option><option value="4">Puissance (watts)</option><option value="5">Tension (volts)</option><option value="6">Température</option><option value="7">Vitesse maxi</option></select></div>
+      <div class="rmQuad" hidden><label for="rmQ4">Case en bas à droite</label><select id="rmQ4"><option value="0">Vitesse</option><option value="1">Batterie de la planche (%)</option><option value="2">Kilomètres restants</option><option value="3">Minutes restantes</option><option value="4">Puissance (watts)</option><option value="5">Tension (volts)</option><option value="6">Température</option><option value="7">Vitesse maxi</option></select></div>
       <div><label for="rmLang">Langue</label><select id="rmLang"><option value="0">Français</option><option value="1">English</option><option value="2">Español</option><option value="3">Deutsch</option></select></div>
       <div><label for="rmPing">Signal radio à l'écran</label><select id="rmPing"><option value="0">Masqué</option><option value="1">Affiché</option></select></div>
       <div><label for="rmGyro">Menus par inclinaison</label><select id="rmGyro"><option value="0">Off</option><option value="1">On (apprentissage fait sur la télécommande)</option></select></div>
@@ -5761,13 +5765,16 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
     const enable = on => { for (const b of btns) b.disabled = !on; $("btnRmConnect").textContent = on ? "Déconnecter" : "Connecter"; DASH.conn.remote = on; renderDash(); if (!on) upd.setInstalled(null); upd.refresh(); };
     const TRK = { "0": "—", "1": "arrêté", "2": "en attente", "3": "en direct", "4": "identifiants refusés", "5": "pas de compte" };
     const SETTINGS = { rmCells: "cells", rmSpdOpt: "spd", rmLimit: "lim", rmBah: "bah", rmSens: "sens", rmStart: "start", rmUnit: "unit", rmDis: "dis",
-                       rmTheme: "theme", rmLang: "lang", rmPing: "ping", rmGyro: "gyro", rmCbrand: "cbrand", rmCarec: "carec", rmCstop: "cstop", rmCmode: "cmode" };
+                       rmTheme: "theme", rmQ1: "q1", rmQ2: "q2", rmQ3: "q3", rmQ4: "q4", rmLang: "lang", rmPing: "ping", rmGyro: "gyro", rmCbrand: "cbrand", rmCarec: "carec", rmCstop: "cstop", rmCmode: "cmode" };
     const fmtChr = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
                            return (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(sec).padStart(2, "0"); };
     const txt = (id, v) => { $(id).textContent = v; };
     const upd = otaUpdater({ meta: FW_META, who: "la télécommande", Who: "La télécommande", log: rlog,
       ids: { avail: "rmFwAvail", gauge: "rmUpdGauge", fill: "rmUpdFill", note: "rmUpdNote", btn: "btnRmUpdate", cancel: "btnRmUpdCancel" },
       afterInstall: "La télécommande redémarre : rallume son Bluetooth (menu) et reconnecte-toi pour vérifier la version." });
+    const rmQuadShow = () => { const on = $("rmTheme").value === "2"; for (const e of document.querySelectorAll(".rmQuad")) e.hidden = !on; };
+    $("rmTheme").addEventListener("change", rmQuadShow);
+    [0, 1, 2, 3].forEach(i => { $("rmQ" + (i + 1)).value = String(i); });
 
     function paint(s){
       const linked = s.link === "1";
@@ -5809,6 +5816,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
     }
     function paintSettings(s){
       for (const id in SETTINGS){ const v = s[SETTINGS[id]]; if (v !== undefined && $(id).querySelector('option[value="' + v + '"]')) $(id).value = v; }
+      rmQuadShow();
     }
     function paintHistory(s){
       const n = num(s.n) || 0, rows = [];

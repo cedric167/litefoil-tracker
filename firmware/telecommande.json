@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.15.11",
-  "file": "telecommande-1.15.11.bin",
-  "size": 1668800,
-  "md5": "e8ccf3cb9d8b560d3e52781f800bdabc",
+  "version": "1.15.12",
+  "file": "telecommande-1.15.12.bin",
+  "size": 1671328,
+  "md5": "1507840ce69b5342c23cd76e25386e4e",
   "date": "2026-12-12",
-  "notes": "Coupure de liaison : la telecommande attend 3 secondes avant de se desarmer et repart seule si la planche revient. Depart plus facile, affichage du haut recentre, menu Ping retire."
+  "notes": "Nouveau thème « 4 cases » : quatre informations au choix (réglables depuis l'appli) et jauge de température."
 }
