@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.15.12",
-  "file": "telecommande-1.15.12.bin",
-  "size": 1671328,
-  "md5": "1507840ce69b5342c23cd76e25386e4e",
+  "version": "1.16.0",
+  "file": "telecommande-1.16.0.bin",
+  "size": 1674576,
+  "md5": "89b7b8e2099381a25a8682d4c59fab98",
   "date": "2026-12-12",
-  "notes": "Nouveau thème « 4 cases » : quatre informations au choix (réglables depuis l'appli) et jauge de température."
+  "notes": "Nouvelle icône Sport : bouton GO et écrans de sortie (durée, distance, vitesse moyenne et max, runs, temps sur le foil, chutes)."
 }

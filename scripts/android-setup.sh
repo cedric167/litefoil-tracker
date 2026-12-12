@@ -96,6 +96,12 @@ fi
 
 # LF_SANS_LIAISON_MONTRE=1 : paquet sans la liaison permanente avec la montre ESP32 (22/11 : Google Play exige une vidéo
 # de démonstration pour ce service de premier plan ; on le remettra quand la vidéo existera).
+# 4 ter) Recherche Bluetooth (12/12) : l'appli demande le Bluetooth « sans localisation » (androidNeverForLocation),
+#        ce qui exige ce drapeau sur BLUETOOTH_SCAN. Sans lui, Android 12+ ne renvoie aucun appareil si la position
+#        précise n'est pas accordée ou si la localisation est coupée (télécommande, batterie, VESC introuvables).
+grep -q 'xmlns:tools' "$MANIFEST" || sed -i '0,/<manifest /s|<manifest |<manifest xmlns:tools="http://schemas.android.com/tools" |' "$MANIFEST"
+grep -q 'neverForLocation' "$MANIFEST" || \
+  perl -0pi -e 's#(<uses-permission android:name="android.permission.INTERNET" />)#$1\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />#' "$MANIFEST"
 if [ "${LF_SANS_LIAISON_MONTRE:-0}" != "1" ]; then
 # 5) Montre Lite Foil (carte ESP32, 21/11) : liaison Bluetooth permanente et SOS lancé depuis la montre, même appli fermée
 cp "$ROOT/native/android/LfWatchLinkService.java" "$ROOT/native/android/LfWatchLinkPlugin.java" "$ROOT/native/android/LfWatchLinkBoot.java" "$PKG_DIR/"
