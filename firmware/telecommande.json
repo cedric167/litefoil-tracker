@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.16.0",
-  "file": "telecommande-1.16.0.bin",
-  "size": 1674576,
-  "md5": "89b7b8e2099381a25a8682d4c59fab98",
+  "version": "1.17.0",
+  "file": "telecommande-1.17.0.bin",
+  "size": 1719328,
+  "md5": "4c261494317c9248f5f7249ad71a1de0",
   "date": "2026-12-12",
-  "notes": "Nouvelle icône Sport : bouton GO et écrans de sortie (durée, distance, vitesse moyenne et max, runs, temps sur le foil, chutes)."
+  "notes": "Session automatique : elle démarre dès 8 km/h, s'arrête à l'extinction (ou appui long sur B) et part toute seule dans l'appli avec le tracé, les runs, les chutes, la batterie, les watts, la température du VESC et la gâchette. Nouvelle écriture grasse et arrondie sur la page Sport, logo aux ailes dans le menu, SportsTrackLive retiré du menu."
 }

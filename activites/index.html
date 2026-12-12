@@ -932,6 +932,23 @@ async function openDetail(a){
        +(a.hr.max ? `<div class="s hot"><i>${ICO.bolt}</i><div class="u">Cardio max</div><div class="v tnum">${Math.round(a.hr.max)}<small> bpm</small></div></div>` : "")
        +(a.hr.kcal ? `<div class="s blue"><i>${ICO.speed}</i><div class="u">Calories</div><div class="v tnum">${Math.round(a.hr.kcal)}<small> kcal</small></div></div>` : "")); }
     if(a.sets && a.sets.n){ S.insertAdjacentHTML("beforeend", `<div class="s"><i>${ICO.route}</i><div class="u">${a.sets.w==="Tour"?"Tours":"Séries"}</div><div class="v tnum">${Math.round(a.sets.n)}</div></div>`); }
+    if(a.remote){ const R=a.remote, F=a.foil||{};   // sortie envoyée par la télécommande Lite Foil : ses propres compteurs
+      S.insertAdjacentHTML("beforeend",
+        (F.runs ? `<div class="s blue"><i>${ICO.route}</i><div class="u">Runs</div><div class="v tnum">${Math.round(F.runs)}</div></div>` : "")
+       +(F.sec ? `<div class="s"><i>${ICO.clock}</i><div class="u">Temps sur le foil</div><div class="v tnum">${fmtDur(F.sec)}</div></div>` : "")
+       +(R.longS ? `<div class="s"><i>${ICO.clock}</i><div class="u">Plus long run</div><div class="v tnum">${fmtDur(R.longS)}</div></div>` : "")
+       +`<div class="s hot"><i>${ICO.bolt}</i><div class="u">Chutes</div><div class="v tnum">${Math.round(R.falls||0)}</div></div>`
+       +(R.v0>5 ? `<div class="s"><i>${ICO.bolt}</i><div class="u">Batterie planche</div><div class="v tnum">${fr(R.v0,1)}<small> → ${fr(R.v1,1)} V</small></div></div>` : "")
+       +(R.tEsc ? `<div class="s hot"><i>${ICO.bolt}</i><div class="u">Température VESC max</div><div class="v tnum">${Math.round(R.tEsc)}<small> °C</small></div></div>` : "")
+       +(R.tMot ? `<div class="s hot"><i>${ICO.bolt}</i><div class="u">Température moteur max</div><div class="v tnum">${Math.round(R.tMot)}<small> °C</small></div></div>` : "")
+       +(R.thrAvg ? `<div class="s"><i>${ICO.speed}</i><div class="u">Gâchette moyenne</div><div class="v tnum">${Math.round(R.thrAvg)}<small> % · max ${Math.round(R.thrMax||0)} %</small></div></div>` : "")); }
+    { const old=document.getElementById("detRemote"); if(old) old.remove();   // courbes de la télécommande : puissance, température, gâchette, batterie
+      const P=(a.remote && a.points) ? a.points : [], C=[["w","Puissance","W","#f5b800"],["te","Température du VESC","°C","#e8384f"],["th","Gâchette","%","#2aa7ff"],["vb","Batterie de la planche","V","#3fc06a"]].filter(c=>P.some(p=>p[c[0]]!=null));
+      if(C.length){ const box=document.createElement("div"); box.id="detRemote"; box.style.cssText="margin-top:14px;display:grid;gap:10px";
+        C.forEach(c=>{ const vals=P.map(p=>p[c[0]]), ok=vals.filter(v=>v!=null); let lo=Math.min(...ok), hi=Math.max(...ok); if(c[0]!=="vb") lo=Math.min(0,lo); if(hi-lo<1) hi=lo+1;
+          const W=600, Hh=120, n=vals.length; let d="", pen=false; vals.forEach((v,i)=>{ if(v==null){ pen=false; return; } const x=(i/Math.max(1,n-1)*W).toFixed(1), y=(Hh-6-(Hh-12)*(v-lo)/(hi-lo)).toFixed(1); d+=(pen?"L":"M")+x+" "+y; pen=true; });
+          box.insertAdjacentHTML("beforeend", `<div style="border-radius:16px;padding:12px 14px;background:rgba(127,127,127,.10)"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>${c[1]}</span><span class="tnum" style="opacity:.75">max ${fr(Math.max(...ok),c[0]==="vb"?1:0)} ${c[2]}</span></div><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" style="display:block;width:100%;height:90px;margin-top:6px"><path d="${d}" fill="none" stroke="${c[3]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>`); });
+        S.insertAdjacentElement("afterend", box); } }
     { const bg=document.getElementById("btnFlyG"); if(bg){ bg.hidden=!((a.milieu==="air" || a.milieu==="terre") && !a.indoor && window.LF_GMAPS_KEY && a.points && a.points.length>1); const sm=bg.querySelector("small"); if(sm) sm.textContent = a.milieu==="air" ? "Relief et paysages réels, caméra derrière l'avion" : "Villes et relief réels en 3D, caméra qui suit ton parcours"; } }
     const nop=ind || !(a.points && a.points.length>1), dm=document.getElementById("detMap"), bf=document.getElementById("btnFly"); if(dm) dm.style.display=nop?"none":""; if(bf) bf.style.display=nop?"none":"";
     if(a.notrack) S.insertAdjacentHTML("afterend", '<p id="detNoTrk" style="margin:10px 2px 0;font-size:13px;color:#6b7c80">La montre n\'a pas reçu de position GPS pendant cette sortie : pas de tracé.</p>'); }
