@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.15.9",
-  "file": "telecommande-1.15.9.bin",
-  "size": 1668848,
-  "md5": "ebfb380ba6425258c514e6baa9711d73",
+  "version": "1.15.10",
+  "file": "telecommande-1.15.10.bin",
+  "size": 1668720,
+  "md5": "9405b6ee27223bec117364a29817a50c",
   "date": "2026-12-12",
-  "notes": "Batterie de la telecommande : 100 % des 4,05 V et extinction apres 2 minutes de charge pleine. Veille : ecran et tactile mieux endormis a l'extinction."
+  "notes": "Depart plus facile : 6 secondes de plus avant le desarmement juste apres l'armement. Niveau de la telecommande et barres de connexion recentres. Menu Ping retire. Batterie : 100 % des 4,05 V."
 }
