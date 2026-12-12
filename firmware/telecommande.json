@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.15.10",
-  "file": "telecommande-1.15.10.bin",
-  "size": 1668720,
-  "md5": "9405b6ee27223bec117364a29817a50c",
+  "version": "1.15.11",
+  "file": "telecommande-1.15.11.bin",
+  "size": 1668800,
+  "md5": "e8ccf3cb9d8b560d3e52781f800bdabc",
   "date": "2026-12-12",
-  "notes": "Depart plus facile : 6 secondes de plus avant le desarmement juste apres l'armement. Niveau de la telecommande et barres de connexion recentres. Menu Ping retire. Batterie : 100 % des 4,05 V."
+  "notes": "Coupure de liaison : la telecommande attend 3 secondes avant de se desarmer et repart seule si la planche revient. Depart plus facile, affichage du haut recentre, menu Ping retire."
 }
