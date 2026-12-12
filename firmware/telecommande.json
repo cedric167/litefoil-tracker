@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.15.7",
-  "file": "telecommande-1.15.7.bin",
-  "size": 1668576,
-  "md5": "7dc827be0a772b6bd3a68f0cfc59d0ed",
-  "date": "2026-12-03",
-  "notes": "Demarrage plus rapide (appui 1,5 s, accueil raccourci), nouveau logo d'accueil, capteur de gachette coupe a l'extinction (avec le fil d'alimentation sur la pastille TX)."
+  "version": "1.15.9",
+  "file": "telecommande-1.15.9.bin",
+  "size": 1668848,
+  "md5": "ebfb380ba6425258c514e6baa9711d73",
+  "date": "2026-12-12",
+  "notes": "Batterie de la telecommande : 100 % des 4,05 V et extinction apres 2 minutes de charge pleine. Veille : ecran et tactile mieux endormis a l'extinction."
 }
