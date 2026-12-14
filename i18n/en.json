@@ -3210,5 +3210,10 @@
  "Elle est dans Activités.": "It is in Activities.",
  "Sessions de la télécommande :": "Remote sessions:",
  "Elles restent dans la télécommande.": "They stay in the remote.",
- "Pas d'accusé de réception au morceau 12 : renvoi (1/8).": "No acknowledgement for chunk 12: resending (1/8)."
+ "Pas d'accusé de réception au morceau 12 : renvoi (1/8).": "No acknowledgement for chunk 12: resending (1/8).",
+ "Aucun résultat": "No results",
+ "Prévisions indisponibles.": "Forecast unavailable.",
+ "Événement officiel": "Official event",
+ "Un membre": "A member",
+ "Tu peux aussi importer la trace GPX d’un vol avec « Importer un fichier ».": "You can also import a flight's GPX track with \"Import a file\"."
 }
