@@ -5927,7 +5927,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
           const parts = []; let off = h.off0, len = 0, rs = 20;
           try {
             { const c0 = await logAsk("get:" + h.logId + ".bin:0", "bin"); if (c0.byteLength >= 20 && c0.getUint32(0, true) === 0 && c0.getUint8(4) === 0x4C) rs = c0.getUint8(9) || 20; }   // en-tête du journal : taille d'un enregistrement
-            while (off < h.off1 && len < 400000){
+            while (off < h.off1 && len < 1500000){
               const c = await logAsk("get:" + h.logId + ".bin:" + off, "bin");
               if (c.byteLength <= 4 || new DataView(c.buffer, c.byteOffset, 4).getUint32(0, true) !== off) break;
               let u = new Uint8Array(c.buffer, c.byteOffset + 4, c.byteLength - 4); if (off + u.length > h.off1) u = u.subarray(0, h.off1 - off);
@@ -5937,19 +5937,23 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
           const all = new Uint8Array(len); { let p = 0; for (const q of parts){ all.set(q, p); p += q.length; } }
           const dv = new DataView(all.buffer), nrec = Math.floor(len / rs), pts = []; let v0 = 0, v1 = 0, t0 = null;
           let wh = 0, wMax = 0, wSum = 0, wN = 0, teMax = 0, tmMax = 0, thSum = 0, thN = 0, thMax = 0;
+          let rpmMax = 0, rsMin = 0, lost = 0, lostS = 0, tPrev = null, fPrev = 0; const faults = [];   // 1.18.0 : régime, signal radio, coupures de liaison, défauts du VESC
           const step = nrec > 2400 ? 2 : 1;
           for (let k = 0; k < nrec; k++){
             const o = k * rs, t = dv.getUint32(o, true), th = all[o + 16], w = rs >= 24 ? dv.getInt16(o + 20, true) : null, te = rs >= 24 ? all[o + 22] : null, tm = rs >= 24 ? all[o + 23] : null, lat = dv.getInt32(o + 4, true) / 1e7, lon = dv.getInt32(o + 8, true) / 1e7, fl = all[o + 18], vb = dv.getUint16(o + 14, true) / 10;
+            const x = rs >= 32, rpm = x ? dv.getUint16(o + 24, true) : null, fc = x ? all[o + 26] : 0, rsi = x ? dv.getInt8(o + 27) : null, thPk = x ? all[o + 29] : th, wPk = x ? dv.getInt16(o + 30, true) : w;
+            if (tPrev !== null && t - tPrev >= 3 && t - tPrev <= 300){ lost++; lostS += t - tPrev - 1; } tPrev = t;   // un trou dans les secondes = liaison avec la planche perdue
+            if (x){ if (rpm > rpmMax) rpmMax = rpm; if (rsi < 0 && rsi > -127 && (!rsMin || rsi < rsMin)) rsMin = rsi; if (fc && fc !== fPrev && faults.length < 30) faults.push([t0 === null ? 0 : Math.max(0, t - t0), fc]); fPrev = fc; }
             if (vb > 5){ if (!v0) v0 = vb; v1 = vb; }
-            if (w !== null){ if (w > 0) wh += w / 3600; if (w > wMax) wMax = w; if (w > 50){ wSum += w; wN++; } if (te > teMax) teMax = te; if (tm > tmMax) tmMax = tm; }
-            if (th > 0){ thSum += th; thN++; if (th > thMax) thMax = th; }
+            if (w !== null){ if (w > 0) wh += w / 3600; if (wPk > wMax) wMax = wPk; if (w > 50){ wSum += w; wN++; } if (te > teMax) teMax = te; if (tm > tmMax) tmMax = tm; }
+            if (th > 0){ thSum += th; thN++; } if (thPk > thMax) thMax = thPk;
             if (t0 === null) t0 = t;
             if (!(fl & 2) || Math.abs(lat) < 0.01 || (k % step)) continue;
-            const dt = t - t0; pts.push([lat, lon, dv.getUint16(o + 12, true) / 10, (dt >= 0 && dt <= h.dur + 120) ? dt : k, 0, 0, w, te, th, vb > 5 ? vb : null]);
+            const dt = t - t0; pts.push([lat, lon, dv.getUint16(o + 12, true) / 10, (dt >= 0 && dt <= h.dur + 120) ? dt : k, 0, 0, w, te, th, vb > 5 ? vb : null, rpm, (rsi !== null && rsi < 0 && rsi > -127) ? rsi : null]);
           }
           const start = h.ep ? (h.ep + new Date(h.ep * 1000).getTimezoneOffset() * 60) * 1000 : Date.now() - h.dur * 1000;
           const ride = { id: "lfrc-" + h.logId + "-" + h.off0, start, sport: "eFoil", indoor: false, dur: h.dur, dist: h.dist, max: h.max, pts, runs: h.runs, foilS: h.foilS,
-                         from: "télécommande", dev: "remote", falls: h.falls, longS: h.longS, v0, v1, tEsc: teMax, tMot: tmMax, thrAvg: thN ? Math.round(thSum / thN) : 0, thrMax: thMax,
+                         from: "télécommande", dev: "remote", falls: h.falls, longS: h.longS, v0, v1, tEsc: teMax, tMot: tmMax, thrAvg: thN ? Math.round(thSum / thN) : 0, thrMax: thMax, rpmMax, rsMin, lost, lostS, faults,
                          power: wN ? { wh: Math.round(wh), avgW: Math.round(wSum / wN), maxW: Math.round(wMax), whKm: h.dist > 500 ? +(wh / (h.dist / 1000)).toFixed(1) : null } : undefined };
           if (!(window.__lfWatch && window.__lfWatch.addRaw)) throw new Error("l'appli ne peut pas enregistrer la sortie pour l'instant");
           window.__lfWatch.addRaw(JSON.stringify(ride));
@@ -12501,7 +12505,7 @@ body.hs-vide .home-card .hs-first{display:flex}
       "Musculation":["muscu","Musculation","terre"], "Cross training":["crosstraining","Cross training","terre"], "Fitness":["fitness","Fitness","terre"], "Cardio":["cardio","Cardio","terre"], "HIIT":["hiit","HIIT","terre"], "Yoga":["yoga","Yoga","terre"], "Rameur":["rameur","Rameur","terre"],
       "Vélo de salle":["velosalle","Vélo de salle","terre"], "Tapis de course":["tapis","Tapis de course","terre"], "Boxe":["boxe","Boxe","terre"] };
     var hav=function(a1,o1,a2,o2){ var R=6371000, r=Math.PI/180, x=(a2-a1)*r, y=(o2-o1)*r, q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(y/2)*Math.sin(y/2); return 2*R*Math.asin(Math.min(1,Math.sqrt(q))); };
-    var rideToSess=function(r){ var rmx=(r.dev==="remote") ? { falls:+r.falls||0, longS:+r.longS||0, v0:+r.v0||0, v1:+r.v1||0, tEsc:+r.tEsc||0, tMot:+r.tMot||0, thrAvg:+r.thrAvg||0, thrMax:+r.thrMax||0 } : undefined; try{ if(+r.kg>=30 && +r.kg<=200) localStorage.setItem("lf_poids", String(+r.kg)); }catch(e){} var P=r.pts||[]; var hr=((+r.hr||0)>0 || (+r.kcal||0)>0) ? { avg:+r.hr||0, max:+r.hrmax||0, kcal:+r.kcal||0 } : null;
+    var rideToSess=function(r){ var rmx=(r.dev==="remote") ? { falls:+r.falls||0, longS:+r.longS||0, v0:+r.v0||0, v1:+r.v1||0, tEsc:+r.tEsc||0, tMot:+r.tMot||0, thrAvg:+r.thrAvg||0, thrMax:+r.thrMax||0, rpmMax:+r.rpmMax||0, rsMin:+r.rsMin||0, lost:+r.lost||0, lostS:+r.lostS||0, faults:(Array.isArray(r.faults)?r.faults.slice(0,30):[]) } : undefined; try{ if(+r.kg>=30 && +r.kg<=200) localStorage.setItem("lf_poids", String(+r.kg)); }catch(e){} var P=r.pts||[]; var hr=((+r.hr||0)>0 || (+r.kcal||0)>0) ? { avg:+r.hr||0, max:+r.hrmax||0, kcal:+r.kcal||0 } : null;
       // séance de salle : pas de tracé, seulement la durée, le cardio et les calories
       if(r.indoor || P.length<2){ var si=WSP[r.sport]||[r.indoor?"fitness":"other",String(r.sport||"Séance"),r.indoor?"terre":"mer"], du=+r.dur||0; if(du<20) return null;
         if(!r.indoor) return { id:String(r.id||("watch-"+r.start)), name:si[1]+" · "+(r.from||"montre"), categoryName:si[1], activityType:si[0], milieu:si[2], startedAt:new Date(+r.start||Date.now()).toISOString(), durationSec:du, distanceM:+r.dist||0,
@@ -12510,7 +12514,7 @@ body.hs-vide .home-card .hs-first{display:flex}
           firstLat:null, firstLon:null, thumbnailUrl:null, source:"phone", device:"watch", points:[], indoor:true, hr:hr, sets:(+r.sets||0)>0 ? { n:+r.sets, w:String(r.setw||"Série").slice(0,12) } : null }; }
       if(P.length<2) return null; var sp=WSP[r.sport]||["other",String(r.sport||"Sortie"),"mer"], cum=0, out=[];
       for(var i=0;i<P.length;i++){ if(i) cum+=hav(P[i-1][0],P[i-1][1],P[i][0],P[i][1]); var brg=0; if(i){ var y=Math.sin((P[i][1]-P[i-1][1])*Math.PI/180)*Math.cos(P[i][0]*Math.PI/180), x=Math.cos(P[i-1][0]*Math.PI/180)*Math.sin(P[i][0]*Math.PI/180)-Math.sin(P[i-1][0]*Math.PI/180)*Math.cos(P[i][0]*Math.PI/180)*Math.cos((P[i][1]-P[i-1][1])*Math.PI/180); brg=(Math.atan2(y,x)*180/Math.PI+360)%360; }
-        out.push({ lat:P[i][0], lon:P[i][1], speed:+(+P[i][2]||0).toFixed(1), bearing:Math.round(brg), dist:Math.round(cum), alt:Math.round(+P[i][4]||0), t:Math.round(+P[i][3]||0), hr:(+P[i][5]>0 ? Math.round(+P[i][5]) : undefined), w:(P[i][6]!=null ? Math.round(+P[i][6]) : undefined), te:(P[i][7]!=null ? +P[i][7] : undefined), th:(P[i][8]!=null ? +P[i][8] : undefined), vb:(P[i][9]!=null ? +P[i][9] : undefined) }); }
+        out.push({ lat:P[i][0], lon:P[i][1], speed:+(+P[i][2]||0).toFixed(1), bearing:Math.round(brg), dist:Math.round(cum), alt:Math.round(+P[i][4]||0), t:Math.round(+P[i][3]||0), hr:(+P[i][5]>0 ? Math.round(+P[i][5]) : undefined), w:(P[i][6]!=null ? Math.round(+P[i][6]) : undefined), te:(P[i][7]!=null ? +P[i][7] : undefined), th:(P[i][8]!=null ? +P[i][8] : undefined), vb:(P[i][9]!=null ? +P[i][9] : undefined), rpm:(P[i][10]!=null ? +P[i][10] : undefined), rs:(P[i][11]!=null ? +P[i][11] : undefined) }); }
       var dur=+r.dur||out[out.length-1].t, dist=+r.dist||Math.round(cum);
       return { id:String(r.id||("watch-"+r.start)), name:sp[1]+" · "+(r.from||"montre"), categoryName:sp[1], activityType:sp[0], milieu:sp[2], startedAt:new Date(+r.start||Date.now()).toISOString(), durationSec:dur, distanceM:dist,
         avgSpeedKmh: dur>0 ? +(dist/dur*3.6).toFixed(1) : 0, maxSpeedKmh:+(+r.max||0).toFixed(1), maxAltM:Math.round(Math.max.apply(null, out.map(function(p){ return p.alt; }))), firstLat:out[0].lat, firstLon:out[0].lon, thumbnailUrl:null,

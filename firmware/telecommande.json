@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.17.1",
-  "file": "telecommande-1.17.1.bin",
-  "size": 1719328,
-  "md5": "e636bd8656a54f3bf09eec77125d8b71",
-  "date": "2026-12-13",
-  "notes": "Pile de la télécommande : 100 % affiché une fois le chargeur débranché."
+  "version": "1.18.0",
+  "file": "telecommande-1.18.0.bin",
+  "size": 1719664,
+  "md5": "3545dd3087593e526666ddf4002eefac",
+  "date": "2026-12-15",
+  "notes": "Enregistrement plus précis : régime moteur, défauts du VESC, signal radio, pointes de gâchette et de puissance."
 }
