@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.18.4",
-  "file": "telecommande-1.18.4.bin",
-  "size": 1720176,
-  "md5": "e0d97cad6772802ece41c578177db4d7",
+  "version": "1.18.5",
+  "file": "telecommande-1.18.5.bin",
+  "size": 1719696,
+  "md5": "833fb0a8ebc0651e41d9f07779d62f86",
   "date": "2026-12-15",
-  "notes": "Le compteur de distance totale compte de nouveau les kilomètres."
+  "notes": "Kilomètres restants envoyés à l'appli, vitesse remise à zéro sans GPS, durée de session exacte, chrono gardé à l'extinction, calibration de gâchette protégée, bouton GO retiré (session automatique)."
 }
