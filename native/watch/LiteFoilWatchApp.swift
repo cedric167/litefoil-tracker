@@ -206,6 +206,8 @@ final class SosModel: NSObject, ObservableObject, WCSessionDelegate, CLLocationM
     private var foilUp = 0, foilDown = 0
     private(set) var runCount = 0
     private(set) var foilS = 0.0, foilDistM = 0.0, longRunS = 0.0, longRunDistM = 0.0
+    /// Vitesse moyenne sans les pauses : sur le temps de vol quand il y a eu des runs, sinon sur le temps en mouvement.
+    var avgKmh: Double { let v = (foilS > 3 && foilDistM > 0) ? foilDistM / foilS * 3.6 : (moveS > 5 ? distM / moveS * 3.6 : 0); return maxKmh > 0 ? min(v, maxKmh) : v }
     private var runStartS = 0.0, runStartDist = 0.0, runMaxKmh = 0.0
 
     private var clock: Timer?
@@ -772,7 +774,7 @@ final class SosModel: NSObject, ObservableObject, WCSessionDelegate, CLLocationM
         case "lrdist": return SosModel.meters(max(longRunDistM, curRunM))
         case "spd": return (SosModel.num(curKmh, 1), "km/h")
         case "max": return (SosModel.num(maxKmh, 1), "km/h")
-        case "avg": return (SosModel.num(runS > 5 ? distM / runS * 3.6 : 0, 1), "km/h")
+        case "avg": return (SosModel.num(avgKmh, 1), "km/h")
         case "favg": return (SosModel.num(foilS > 3 ? foilDistM / foilS * 3.6 : 0, 1), "km/h")
         case "rmax": return (SosModel.num(onFoil ? runMaxKmh : 0, 1), "km/h")
         case "ravg": return (SosModel.num(curRunS > 2 ? curRunM / curRunS * 3.6 : 0, 1), "km/h")
@@ -1228,7 +1230,7 @@ struct SummaryView: View {
                         SummaryLine(a: "Distance", b: SosModel.num(m.distM / 1000, 2) + " km")
                         Text("Vitesse").font(.system(size: 12, weight: .bold)).foregroundColor(.lfAccent).padding(.top, 6)
                         SummaryLine(a: "Max", b: SosModel.num(m.maxKmh, 1) + " km/h")
-                        SummaryLine(a: "Moyenne", b: SosModel.num(m.runS > 5 ? m.distM / m.runS * 3.6 : 0, 1) + " km/h")
+                        SummaryLine(a: "Moyenne", b: SosModel.num(m.avgKmh, 1) + " km/h")
                     }
                     Group {
                         Text("Sur le foil").font(.system(size: 12, weight: .bold)).foregroundColor(.lfAccent).padding(.top, 6)

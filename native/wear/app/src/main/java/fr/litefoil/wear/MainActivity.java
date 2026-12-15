@@ -406,6 +406,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     }
 
     /** Un run commence après 3 mesures au-dessus de 12 km/h et finit après 3 mesures sous 9 km/h. */
+    /** Vitesse moyenne sans les pauses : sur le temps de vol quand il y a eu des runs, sinon sur le temps en mouvement. */
+    private double avgKmh() {
+        double v = (foilMs > 3000 && foilDistM > 0) ? foilDistM / (foilMs / 1000.0) * 3.6 : (moveMs > 5000 ? distM / (moveMs / 1000.0) * 3.6 : 0);
+        return maxKmh > 0 ? Math.min(v, maxKmh) : v;
+    }
+
     private void foilStep() {
         if (!onFoil) {
             foilUp = curKmh >= FOIL_ON ? foilUp + 1 : 0;
@@ -531,7 +537,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         if ("lrdist".equals(k)) return meters(Math.max(longRunDistM, onFoil ? distM - runStartDist : 0));
         if ("spd".equals(k)) return new String[] { num(curKmh, 1), "km/h" };
         if ("max".equals(k)) return new String[] { num(maxKmh, 1), "km/h" };
-        if ("avg".equals(k)) return new String[] { num(runMs > 5000 ? distM / (runMs / 1000.0) * 3.6 : 0, 1), "km/h" };
+        if ("avg".equals(k)) return new String[] { num(avgKmh(), 1), "km/h" };
         if ("favg".equals(k)) return new String[] { num(foilMs > 3000 ? foilDistM / (foilMs / 1000.0) * 3.6 : 0, 1), "km/h" };
         if ("rmax".equals(k)) return new String[] { num(onFoil ? runMaxKmh : 0, 1), "km/h" };
         if ("ravg".equals(k)) { long d = runMs - runStartMs; return new String[] { num(onFoil && d > 2000 ? (distM - runStartDist) / (d / 1000.0) * 3.6 : 0, 1), "km/h" }; }
@@ -1032,7 +1038,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         line(col, "Distance", num(distM / 1000.0, 2) + " km");
         section(col, "Vitesse");
         line(col, "Max", num(maxKmh, 1) + " km/h");
-        line(col, "Moyenne", num(runMs > 5000 ? distM / (runMs / 1000.0) * 3.6 : 0, 1) + " km/h");
+        line(col, "Moyenne", num(avgKmh(), 1) + " km/h");
         section(col, "Sur le foil");
         line(col, "Runs", String.valueOf(runCount));
         line(col, "Temps sur le foil", clockOf(foilMs));

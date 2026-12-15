@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.18.1",
-  "file": "telecommande-1.18.1.bin",
-  "size": 1719664,
-  "md5": "2470c3d1fb39e796278dd9b8c61a6ea2",
+  "version": "1.18.2",
+  "file": "telecommande-1.18.2.bin",
+  "size": 1719728,
+  "md5": "56cbfc7a6ff2d451f6205c1922e7bd25",
   "date": "2026-12-15",
-  "notes": "Après une chute, la télécommande se désarme au bout d'une seconde."
+  "notes": "Vitesse moyenne calculée sur le temps de vol : les pauses ne comptent plus."
 }
