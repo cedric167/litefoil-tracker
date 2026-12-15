@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.18.7",
-  "file": "telecommande-1.18.7.bin",
-  "size": 1722032,
-  "md5": "12122a2f57a428f769e8b37b7fdfbc2b",
+  "version": "1.18.8",
+  "file": "telecommande-1.18.8.bin",
+  "size": 1760416,
+  "md5": "7f5d1250e0c05dffc43eba850bf22e79",
   "date": "2026-12-15",
-  "notes": "Nouveau mode RACE (R bleu) : pleine puissance, réponse directe et écran sport. Niveau de pile de la télécommande stabilisé."
+  "notes": "Écran RACE refait : chiffres de course lissés, tout est écarté des coins. Les modes montent puis redescendent (L M H R, puis R H M L)."
 }
