@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.18.3",
-  "file": "telecommande-1.18.3.bin",
-  "size": 1719824,
-  "md5": "f75b218302d76ac143e819c6dfaf9a36",
+  "version": "1.18.4",
+  "file": "telecommande-1.18.4.bin",
+  "size": 1720176,
+  "md5": "e0d97cad6772802ece41c578177db4d7",
   "date": "2026-12-15",
-  "notes": "Après un appairage réussi, la télécommande revient toute seule à l'accueil."
+  "notes": "Le compteur de distance totale compte de nouveau les kilomètres."
 }
