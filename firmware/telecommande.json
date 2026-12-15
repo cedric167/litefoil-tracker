@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.18.5",
-  "file": "telecommande-1.18.5.bin",
-  "size": 1719696,
-  "md5": "833fb0a8ebc0651e41d9f07779d62f86",
+  "version": "1.18.6",
+  "file": "telecommande-1.18.6.bin",
+  "size": 1719840,
+  "md5": "d91a7ed5678795e1462753ea941714e0",
   "date": "2026-12-15",
-  "notes": "Kilomètres restants envoyés à l'appli, vitesse remise à zéro sans GPS, durée de session exacte, chrono gardé à l'extinction, calibration de gâchette protégée, bouton GO retiré (session automatique)."
+  "notes": "Batterie choisie par son nom (Standard, Perf, Long Range). Gaz coupés si le capteur de gâchette tombe en panne. Lecture du journal bloquée moteur armé."
 }
