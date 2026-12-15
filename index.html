@@ -3564,7 +3564,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
     <div class="gauge-lab"><span>position de la gâchette</span><span>gaz envoyé à la planche</span></div>
     <div class="chips" style="margin-top:14px">
       <span class="chip mode" id="rmChScen">—</span>
-      <span class="chip mode" id="rmChLow">LOW</span><span class="chip mode" id="rmChMed">MED</span><span class="chip mode" id="rmChHigh">HIGH</span>
+      <span class="chip mode" id="rmChLow">LOW</span><span class="chip mode" id="rmChMed">MED</span><span class="chip mode" id="rmChHigh">HIGH</span><span class="chip mode" id="rmChRace">RACE</span>
       <span class="chip" id="rmChArm"><span class="dot"></span>désarmé</span>
     </div>
   </div>
@@ -3596,7 +3596,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
   <div class="card">
     <div class="grid">
       <div><label for="rmCells">Batterie planche</label><select id="rmCells"><option value="8">8 cellules</option><option value="9">9 cellules</option><option value="10">10 cellules</option><option value="11">11 cellules</option><option value="12">12 cellules</option><option value="13">13 cellules</option><option value="14">14 cellules</option><option value="15">15 cellules</option><option value="16">16 cellules</option><option value="17">17 cellules</option><option value="18">18 cellules</option><option value="19">19 cellules</option><option value="20">20 cellules</option></select></div>
-      <div><label for="rmSpdOpt">Vitesse</label><select id="rmSpdOpt"><option value="0">LOW (60 %)</option><option value="1">MED (80 %)</option><option value="2">HIGH (100 %)</option></select></div>
+      <div><label for="rmSpdOpt">Vitesse</label><select id="rmSpdOpt"><option value="0">LOW (60 %)</option><option value="1">MED (80 %)</option><option value="2">HIGH (100 %)</option><option value="3">RACE (100 %, réponse directe)</option></select></div>
       <div><label for="rmLimit">Limite de vitesse GPS</label><select id="rmLimit"><option value="0">OFF</option><option value="8">8 km/h</option><option value="9">9 km/h</option><option value="10">10 km/h</option><option value="11">11 km/h</option><option value="12">12 km/h</option><option value="13">13 km/h</option><option value="14">14 km/h</option><option value="15">15 km/h</option><option value="16">16 km/h</option><option value="17">17 km/h</option><option value="18">18 km/h</option><option value="19">19 km/h</option><option value="20">20 km/h</option><option value="21">21 km/h</option><option value="22">22 km/h</option><option value="23">23 km/h</option><option value="24">24 km/h</option><option value="25">25 km/h</option><option value="26">26 km/h</option><option value="27">27 km/h</option><option value="28">28 km/h</option><option value="29">29 km/h</option><option value="30">30 km/h</option><option value="31">31 km/h</option><option value="32">32 km/h</option><option value="33">33 km/h</option><option value="34">34 km/h</option><option value="35">35 km/h</option><option value="36">36 km/h</option><option value="37">37 km/h</option><option value="38">38 km/h</option><option value="39">39 km/h</option><option value="40">40 km/h</option></select></div>
       <div><label for="rmBah">Batterie de la planche</label><select id="rmBah"><option value="0">Inconnue (pas d'autonomie)</option><option value="20">Standard</option><option value="25">Perf</option><option value="30">Long Range</option></select></div>
       <div><label for="rmSens">Sensibilité gâchette</label><select id="rmSens"><option value="0">0 (douce)</option><option value="1">1</option><option value="2">2</option><option value="3">3 (vive)</option></select></div>
@@ -5809,7 +5809,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
       $("rmTrigGauge").classList.toggle("armed", armed); $("rmThrGauge").classList.toggle("armed", armed);
       txt("rmThrSub", "gaz envoyé " + (s.thr != null ? thr + " %" : "—"));
       const scen = s.scen === "1" ? "CRUISE" : "ESURF"; txt("rmChScen", scen); $("rmChScen").classList.toggle("sel", s.scen != null);
-      ["rmChLow", "rmChMed", "rmChHigh"].forEach((id, i) => $(id).classList.toggle("sel", s.mode === String(i)));
+      ["rmChLow", "rmChMed", "rmChHigh", "rmChRace"].forEach((id, i) => $(id).classList.toggle("sel", s.mode === String(i)));
       setChip("rmChArm", armed ? "bad" : (linked ? "on" : ""), armed ? "MOTEUR ARMÉ" : "désarmé");
       $("rmNote").textContent = s.chrono === "1" ? "Chrono en cours : " + fmtChr(num(s.chr) || 0)
                                                  : "Mis à jour à " + new Date().toLocaleTimeString("fr-FR", { hour12: false });

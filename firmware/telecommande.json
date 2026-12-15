@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.18.6",
-  "file": "telecommande-1.18.6.bin",
-  "size": 1719840,
-  "md5": "d91a7ed5678795e1462753ea941714e0",
+  "version": "1.18.7",
+  "file": "telecommande-1.18.7.bin",
+  "size": 1722032,
+  "md5": "12122a2f57a428f769e8b37b7fdfbc2b",
   "date": "2026-12-15",
-  "notes": "Batterie choisie par son nom (Standard, Perf, Long Range). Gaz coupés si le capteur de gâchette tombe en panne. Lecture du journal bloquée moteur armé."
+  "notes": "Nouveau mode RACE (R bleu) : pleine puissance, réponse directe et écran sport. Niveau de pile de la télécommande stabilisé."
 }
