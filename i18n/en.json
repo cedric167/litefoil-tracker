@@ -3215,5 +3215,16 @@
  "Prévisions indisponibles.": "Forecast unavailable.",
  "Événement officiel": "Official event",
  "Un membre": "A member",
- "Tu peux aussi importer la trace GPX d’un vol avec « Importer un fichier ».": "You can also import a flight's GPX track with \"Import a file\"."
+ "Tu peux aussi importer la trace GPX d’un vol avec « Importer un fichier ».": "You can also import a flight's GPX track with \"Import a file\".",
+ "Importer une séance (GPX)": "Import a workout (GPX)",
+ "Depuis une autre montre ou appli (Strava, Garmin, Apple Santé…) : importez le fichier": "From another watch or app (Strava, Garmin, Apple Health…): import the",
+ "d'une séance pour la retrouver ici.": "file of a workout to find it here.",
+ "Fichier illisible : ce n'est pas un GPX valide.": "Unreadable file: this is not a valid GPX.",
+ "Aucun point GPS trouvé dans ce fichier.": "No GPS points found in this file.",
+ "Séance trop courte (moins de 100 m) : rien à importer.": "Workout too short (less than 100 m): nothing to import.",
+ "Séance importée": "Imported workout",
+ "sans horodatage : durée approximative": "no timestamps: approximate duration",
+ "Lecture du fichier impossible.": "Couldn't read the file.",
+ "Choisissez le fichier GPX de la séance…": "Choose the workout's GPX file…",
+ "Import impossible": "Import failed"
 }
