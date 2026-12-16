@@ -4996,7 +4996,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
     var el=document.getElementById("mtoUlm"); if(el) el.hidden=(!on || uni==="sport"); };
   window.ulmOnShow = function(){ var p=document.getElementById("tab-ulm"); if(!p) return; if(window.LFUlm){ window.LFUlm.show(p); return; } if(p.dataset.ld) return; p.dataset.ld="1";
     p.innerHTML='<div class="note" style="text-align:center;padding:24px 0">Chargement…</div>';
-    var sc=document.createElement("script"); sc.src="ulm/ulm.js?v=61"; sc.onload=function(){ if(window.LFUlm) window.LFUlm.show(p); };
+    var sc=document.createElement("script"); sc.src="ulm/ulm.js?v=62"; sc.onload=function(){ if(window.LFUlm) window.LFUlm.show(p); };
     sc.onerror=function(){ p.dataset.ld=""; p.innerHTML='<div class="note" style="text-align:center;padding:24px 0">Connexion nécessaire pour ouvrir cet espace.</div>'; }; document.head.appendChild(sc); };
   window.bonrideOnShow = function(){ var p=document.getElementById("tab-bonride"); if(!p) return; if(window.LFBonRide){ window.LFBonRide.show(p); return; } if(p.dataset.ld) return; p.dataset.ld="1";
     p.innerHTML='<div class="note" style="text-align:center;padding:24px 0">Chargement…</div>';
@@ -12864,5 +12864,10 @@ body.hs-vide .home-card .hs-first{display:flex}
       var t=+(localStorage.getItem("lf.maj.later")||0); if(t && Date.now()-t < 3*86400000) return; show(); }catch(e){} }, 4000);
 })();
 </script>
+<!-- 17/12 : modules ajoutés (zone de navigation, records, annonces vocales, carte 3D du spot) -->
+<script src="plus/zone.js?v=1" defer></script>
+<script src="plus/records.js?v=1" defer></script>
+<script src="plus/voix.js?v=1" defer></script>
+<script src="plus/mer3d.js?v=1" defer></script>
 </body>
 </html>
