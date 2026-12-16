@@ -3278,5 +3278,20 @@
  "sans horodatage : durée approximative": "sin marcas de tiempo: duración aproximada",
  "Lecture du fichier impossible.": "No se puede leer el archivo.",
  "Choisissez le fichier GPX de la séance…": "Elige el archivo GPX de la sesión…",
- "Import impossible": "Importación imposible"
+ "Import impossible": "Importación imposible",
+ "Régime moteur max": "Revoluciones máx. del motor",
+ "tr/min élec.": "rpm eléc.",
+ "Liaison radio": "Enlace de radio",
+ "Signal radio": "Señal de radio",
+ "coupures · 12 s": "cortes · 12 s",
+ "coupure · 3 s": "corte · 3 s",
+ "· mini -85 dBm": "· mín. -85 dBm",
+ "mini -90 dBm": "mín. -90 dBm",
+ "Coupures radio vues par la planche": "Cortes de radio vistos por la tabla",
+ "· à 12 min": "· a los 12 min",
+ "· à 1h02": "· a 1h02",
+ "· à 12 min, à 25 min": "· a los 12 min, a los 25 min",
+ "· à 12 min, à 1h02": "· a los 12 min, a 1h02",
+ "· à 1h02, à 1h15": "· a 1h02, a 1h15",
+ "RACE (100 %, réponse directe)": "RACE (100 %, respuesta directa)"
 }

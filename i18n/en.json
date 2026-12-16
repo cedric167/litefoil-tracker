@@ -3226,5 +3226,20 @@
  "sans horodatage : durée approximative": "no timestamps: approximate duration",
  "Lecture du fichier impossible.": "Couldn't read the file.",
  "Choisissez le fichier GPX de la séance…": "Choose the workout's GPX file…",
- "Import impossible": "Import failed"
+ "Import impossible": "Import failed",
+ "Régime moteur max": "Max motor RPM",
+ "tr/min élec.": "eRPM",
+ "Liaison radio": "Radio link",
+ "Signal radio": "Radio signal",
+ "coupures · 12 s": "dropouts · 12 s",
+ "coupure · 3 s": "dropout · 3 s",
+ "· mini -85 dBm": "· min -85 dBm",
+ "mini -90 dBm": "min -90 dBm",
+ "Coupures radio vues par la planche": "Radio dropouts seen by the board",
+ "· à 12 min": "· at 12 min",
+ "· à 1h02": "· at 1h02",
+ "· à 12 min, à 25 min": "· at 12 min, at 25 min",
+ "· à 12 min, à 1h02": "· at 12 min, at 1h02",
+ "· à 1h02, à 1h15": "· at 1h02, at 1h15",
+ "RACE (100 %, réponse directe)": "RACE (100 %, direct response)"
 }
