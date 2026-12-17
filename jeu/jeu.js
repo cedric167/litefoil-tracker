@@ -249,16 +249,20 @@ function lset(k, v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e
 var best=lget("best1"), ghostRec=lget("ghost1");
 if(!(typeof best==="number" && best>20 && best<3600)) best=null; if(!Array.isArray(ghostRec)) ghostRec=null;
 var S={ x:14, z:231, yaw:Math.PI/2, v:0, roll:0, hgt:0, pitch:0, thr:0, steer:0, t:0, gi:1, st:"menu", cd:0, vent:0, rec:[], recT:0, px:14, pz:231, camM:0, msgT:0, tiltOk:false, tilt:false, tv:0, acc:0, hd:Math.PI/2, rv:0 };
+var MODES=[{ n:"LOW", c:"#35e04a", vr:7.08, w:1150, b:6 }, { n:"MED", c:"#ffd21e", vr:10.17, w:2100, b:8 }, { n:"HIGH", c:"#ff2d3d", vr:13.73, w:3300, b:10 }, { n:"RACE", c:"#2f8fff", vr:16.5, w:4400, b:10 }];
+var mode=lget("mode"); if(!(mode===0 || mode===1 || mode===2 || mode===3)) mode=2;
+var BAT={ soc:1, w:0, temp:27, avg:900, vavg:7, vmax:0 };
+function nextMode(){ mode=(mode+1)%4; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; lset("mode", mode); beep(520+mode*90, 0.08); }
 var keys={}, tThr=0, tSteer=0, thrId=null, stId=null, stX0=0;
 var camPos=new T.Vector3(23, 3.2, 232), camLook=new T.Vector3(), tmp=new T.Vector3(), tmp2=new T.Vector3();
 function fmt(t){ var m=Math.floor(t/60), s=t-m*60; return m+":"+(s<10?"0":"")+s.toFixed(2); }
 function say(txt, small, dur){ var e=$("msg"); e.textContent=txt; e.className="hud"+(small?" s":""); e.style.opacity=1; S.msgT=dur||1; }
-function reset(){ S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; S.rv=0; S.v=0; S.roll=0; S.hgt=0; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); }
+function reset(){ S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; S.rv=0; S.v=0; S.roll=0; S.hgt=0; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; BAT.soc=1; BAT.w=0; BAT.temp=27; BAT.vmax=0; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); }
 function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); if(rec){ best=t; lset("best1", Math.round(t*100)/100); ghostRec=S.rec; lset("ghost1", S.rec); }
   $("eTitle").textContent=rec ? TX.rec : TX.end; $("eTime").textContent=fmt(t); $("eMed").textContent=t<=MED[0] ? "● "+TX.gold : t<=MED[1] ? "● "+TX.silver : t<=MED[2] ? "● "+TX.bronze : ""; $("eBest").textContent=TX.best+fmt(best); $("pEnd").hidden=false; beep(880, 0.5); }
 
 /* ---------- commandes ---------- */
-addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") S.camM=(S.camM+1)%3; if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
+addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") S.camM=(S.camM+1)%3; if(e.code==="KeyM" || e.code==="KeyB") nextMode(); if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
 addEventListener("keyup", function(e){ keys[e.code]=0; });
 var touch=("ontouchstart" in window) || navigator.maxTouchPoints>0; if(touch) $("gaz").style.display="block";
 function gazY(y){ var r=$("gaz").getBoundingClientRect(); return Math.max(0, Math.min(1, (r.bottom-8-y)/(r.height-16))); }
@@ -276,6 +280,7 @@ $("bRe").onclick=function(){ audio(); reset(); }; $("bCam").onclick=function(){ 
 $("bSnd").onclick=function(){ sndOn=!sndOn; this.style.opacity=sndOn?1:0.45; if(AU){ AU.og.gain.value=0; AU.ng.gain.value=0; } };
 function quit(){ try{ if(history.length>1 && document.referrer) history.back(); else location.href="../index.html"; }catch(e){ location.href="../index.html"; } }
 $("bQuit").onclick=$("bBack").onclick=quit;
+$("rem").addEventListener("pointerdown", function(e){ audio(); nextMode(); e.preventDefault(); e.stopPropagation(); });
 
 /* ---------- textes ---------- */
 $("tTitle").textContent=TX.title; $("tIntro").textContent=TX.intro; $("bGo").textContent=TX.go; $("tHow").textContent=TX.how; $("bAgain").textContent=TX.again; $("bBack").textContent=TX.back; $("gazT").textContent=TX.gaz;
@@ -287,12 +292,13 @@ S.tilt=touch && lget("tilt")!==false; if(!touch) $("bTilt").hidden=true; tiltLab
 function step(dt){
   var thr=0, st=0;
   if(S.st==="run"){ thr=Math.max(tThr, (keys.ArrowUp||keys.KeyW||keys.Space) ? 1 : 0); st=(keys.ArrowLeft||keys.KeyA ? 1 : 0)-(keys.ArrowRight||keys.KeyD ? 1 : 0); if(st===0) st=-(stId!=null ? tSteer : (S.tilt && S.tiltOk ? S.tv : 0)); if(keys.ArrowDown||keys.KeyS) thr=0; }
-  S.thr+=(thr-S.thr)*Math.min(1, dt*6); S.steer+=(st-S.steer)*Math.min(1, dt*9);
+  var M=MODES[mode]; S.thr+=(thr-S.thr)*Math.min(1, dt*(mode===3 ? 14 : 6)); S.steer+=(st-S.steer)*Math.min(1, dt*9);
   var lift=Math.max(0, Math.min(1, (S.v-3.6)/2.2)); lift=lift*lift*(3-2*lift);
   var rt=S.steer*0.66*(0.35+0.65*lift); S.rv+=((rt-S.roll)*26-S.rv*8.2)*dt; S.roll+=S.rv*dt; /* la planche s'incline avec de l'inertie, puis elle tourne */
   var tn=Math.tan(S.roll), yr=lift*9.81*tn/Math.max(S.v, 4)*0.82+(1-lift)*S.steer*0.75*Math.min(1, S.v/2+0.25); yr=Math.max(-1.25, Math.min(1.25, yr)); S.yaw+=yr*dt;
-  var acc=S.thr*3.5*(1-S.v/16.5)-0.0035*S.v*S.v-(1-lift)*(0.16*S.v+0.02*S.v*S.v)-0.75*lift*tn*tn*S.v*0.11-0.05;
+  var acc=S.thr*3.5*(1-S.v/M.vr)-0.0035*S.v*S.v-(1-lift)*(0.16*S.v+0.02*S.v*S.v)-0.75*lift*tn*tn*S.v*0.11-0.05;
   if(S.vent>0){ S.vent-=dt; acc-=3.2; }
+  var pw=M.w*Math.pow(S.thr, 1.4)*(0.45+0.55*Math.min(1, S.v/(M.vr*0.8))); BAT.w+=(pw-BAT.w)*Math.min(1, dt*5); BAT.soc=Math.max(0.05, BAT.soc-pw*dt/3600/1554); BAT.temp+=((27+pw/4400*38)-BAT.temp)*dt*0.03; if(S.v>3){ BAT.avg+=(pw-BAT.avg)*dt*0.12; BAT.vavg+=(S.v-BAT.vavg)*dt*0.12; } if(S.v>BAT.vmax) BAT.vmax=S.v;
   S.v=Math.max(0, S.v+acc*dt); S.acc+=(acc-S.acc)*Math.min(1, dt*4);
   if(lift>0.9 && Math.abs(S.roll)>0.6 && S.v>11.5){ S.tv2=(S.tv2||0)+dt; if(S.tv2>1.6){ S.tv2=0; S.vent=0.7; say(TX.vent, true, 1.2); splash(S.x, 0.3, S.z, 0, 0, 120, 5); beep(160, 0.4); } } else S.tv2=0;
   var dh=S.yaw-S.hd; dh=Math.atan2(Math.sin(dh), Math.cos(dh)); S.hd+=dh*Math.min(1, dt*(3+lift*5)); S.px=S.x; S.pz=S.z; S.x-=Math.sin(S.hd)*S.v*dt; S.z-=Math.cos(S.hd)*S.v*dt;
@@ -310,6 +316,34 @@ function drawMap(){ var x=mapX, q, i; x.clearRect(0,0,236,236); function P(a, b)
   for(i=1;i<gates.length;i++){ q=P(gates[i].x, gates[i].z); x.fillStyle=i===S.gi ? "#35e0d0" : i<S.gi ? "rgba(255,255,255,.3)" : "#ff8a3d"; x.beginPath(); x.arc(q[0], q[1], i===S.gi?7:4.5, 0, 7); x.fill(); }
   if(ghost.visible){ q=P(ghost.position.x, ghost.position.z); x.fillStyle="rgba(255,255,255,.7)"; x.beginPath(); x.arc(q[0], q[1], 5, 0, 7); x.fill(); }
   q=P(S.x, S.z); x.save(); x.translate(q[0], q[1]); x.rotate(-S.yaw); x.fillStyle="#fff"; x.beginPath(); x.moveTo(0,-10); x.lineTo(7,8); x.lineTo(0,4); x.lineTo(-7,8); x.closePath(); x.fill(); x.restore(); }
+/* écran de la télécommande Lite Foil : mode, heure, vitesse, barres de gaz, watts, batteries, volts, température */
+var remX=$("rem").getContext("2d"), FN='"Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif';
+function rtxt(t, x, y, px, col, al){ var c=remX; c.save(); c.translate(x, y); c.transform(0.74, 0, -0.16, 1, 0, 0); c.font="800 "+px+"px "+FN; c.fillStyle=col; c.textAlign=al||"left"; c.textBaseline="alphabetic"; c.fillText(t, 0, 0); c.restore(); }
+/* LOW, MED, HIGH : écran à arc lumineux de la télécommande 1.18.9 (mêmes positions que sur le vrai écran de 240 x 280) */
+function drawArc(){ var c=remX, M=MODES[mode], d=new Date(), k, a, A0=2.3561945, SP=4.712389, cap=M.b/10, fr=Math.min(cap, S.thr*cap), CX=120, CY=140, R=88;
+  c.save(); c.beginPath(); if(c.roundRect) c.roundRect(0,0,240,280,36); else c.rect(0,0,240,280); c.clip(); c.fillStyle="#000"; c.fillRect(0,0,240,280);
+  c.fillStyle=M.c; c.beginPath(); c.moveTo(34,12); c.lineTo(98,12); c.lineTo(90,38); c.lineTo(26,38); c.closePath(); c.fill(); rtxt(M.n, 63, 34, 25, mode===2 ? "#fff" : "#06080a", "center");
+  c.strokeStyle="#8a94a3"; c.lineWidth=1.2; c.strokeRect(110,20,16,9); c.fillStyle="#8a94a3"; c.fillRect(126,23,2,3); c.fillStyle="#35e04a"; c.fillRect(112,22,10,5); c.font="700 11px system-ui,sans-serif"; c.fillStyle="#aeb7c4"; c.textAlign="left"; c.fillText("86%", 131, 29);
+  rtxt((d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes(), 220, 36, 26, "#fff", "right");
+  c.lineCap="round"; c.lineWidth=12; c.strokeStyle="#1b1e1c"; c.beginPath(); c.arc(CX, CY, R, A0, A0+SP*cap); c.stroke();
+  c.lineCap="butt"; c.lineWidth=1.2; c.strokeStyle="#33363a"; for(k=cap+0.035;k<=1.0001;k+=0.022){ a=A0+SP*k; c.beginPath(); c.moveTo(CX+(R-6)*Math.cos(a), CY+(R-6)*Math.sin(a)); c.lineTo(CX+(R+6)*Math.cos(a), CY+(R+6)*Math.sin(a)); c.stroke(); }
+  if(fr>=0.012){ c.lineCap="round"; c.globalAlpha=0.22; c.lineWidth=20; c.strokeStyle=M.c; c.beginPath(); c.arc(CX, CY, R, A0, A0+SP*fr); c.stroke(); c.globalAlpha=0.45; c.lineWidth=16; c.stroke(); c.globalAlpha=1; c.lineWidth=12; c.stroke();
+    a=A0+SP*fr; c.fillStyle=M.c; c.globalAlpha=0.6; c.beginPath(); c.arc(CX+R*Math.cos(a), CY+R*Math.sin(a), 8, 0, 7); c.fill(); c.globalAlpha=1; c.fillStyle="#fff"; c.beginPath(); c.arc(CX+R*Math.cos(a), CY+R*Math.sin(a), 4.5, 0, 7); c.fill(); }
+  var sp=Math.round(S.v*3.6); rtxt(String(sp), 122, 172, 100, "#fff", "center"); c.font="800 11px system-ui,sans-serif"; c.fillStyle=M.c; c.textAlign="center"; c.fillText("km/h", 120, 184);
+  rtxt(Math.round(BAT.w/10)*10+" W", 122, 207, 24, "#fff", "center");
+  var soc=Math.round(BAT.soc*100), mn=Math.round(BAT.soc*1554/Math.max(250, BAT.avg)*60), km=Math.round(mn/60*BAT.vavg*3.6);
+  rtxt(soc+"%", 26, 240, 24, soc>25 ? "#35e04a" : "#ff2d3d"); rtxt(mn+" min", 118, 240, 24, "#fff", "center"); rtxt(km+" km", 220, 240, 24, "#fff", "right");
+  c.font="700 11px system-ui,sans-serif"; c.fillStyle="#aeb7c4"; c.textAlign="center"; c.fillText(Math.round(46+12.6*BAT.soc-2.2*S.thr)+" V   "+Math.round(BAT.temp)+"°C   MAX "+Math.round(BAT.vmax*3.6), 120, 259); c.restore(); }
+function drawRem(){ var c=remX, M=MODES[mode], d=new Date(), i; c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,240,280); if(mode<3){ drawArc(); return; }
+  c.save(); c.beginPath(); if(c.roundRect) c.roundRect(0,0,240,280,36); else c.rect(0,0,240,280); c.clip(); c.fillStyle="#000"; c.fillRect(0,0,240,280);
+  c.fillStyle=M.c; c.beginPath(); c.moveTo(0,0); c.lineTo(240,0); c.lineTo(240,52); c.lineTo(134,52); c.lineTo(114,34); c.lineTo(0,34); c.closePath(); c.fill();
+  rtxt(M.n, 36, 28, 27, "#06080a"); rtxt((d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes(), 226, 45, 26, "#06080a", "right");
+  rtxt(String(Math.round(S.v*3.6)), 122, 158, 118, "#fff", "center"); c.font="800 11px system-ui,sans-serif"; c.fillStyle=M.c; c.textAlign="right"; c.fillText("km/h", 226, 160);
+  var nb=Math.round(S.thr*M.b); for(i=0;i<10;i++){ var x=24+i*20.2, on=i<nb; c.fillStyle=on ? ((mode===3 && i>=8) ? "#ff2d3d" : M.c) : (i>=M.b ? "#16181c" : "#10141a"); c.beginPath(); c.moveTo(x+6,170); c.lineTo(x+22,170); c.lineTo(x+16,192); c.lineTo(x,192); c.closePath(); c.fill(); }
+  rtxt(Math.round(BAT.w/10)*10+" W", 26, 224, 25, "#fff");
+  c.strokeStyle="#fff"; c.lineWidth=1.2; c.strokeRect(160,209,17,9); c.fillStyle="#fff"; c.fillRect(178,212,1.6,3); c.fillStyle="#35e04a"; c.fillRect(161.5,210.5,12,6); c.font="700 11px system-ui,sans-serif"; c.fillStyle="#9fb2c8"; c.textAlign="left"; c.fillText("86%", 185, 218);
+  c.fillStyle="#1d222a"; c.fillRect(24,234,192,1.2);
+  var soc=Math.round(BAT.soc*100); rtxt(soc+"%", 28, 264, 25, soc>25 ? "#35e04a" : "#ff2d3d"); rtxt(Math.round(46+12.6*BAT.soc-2.2*S.thr)+"V", 122, 264, 25, "#fff", "center"); rtxt(Math.round(BAT.temp)+"C", 212, 264, 25, "#fff", "right"); c.restore(); }
 var VW=1, VH=1;
 function resize(){ var w=innerWidth, h=innerHeight, pr=Math.min(window.devicePixelRatio||1, PR[QL]); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect=w/h; VW=Math.max(2, Math.round(w*pr)); VH=Math.max(2, Math.round(h*pr));
   var rs=QL===0 ? 0.33 : 0.5; reflRT.setSize(Math.max(2, Math.round(VW*rs)), Math.max(2, Math.round(VH*rs)));
@@ -359,7 +393,7 @@ function frame(){
   cam.lookAt(camLook); cam.rotation.z+=-S.roll*0.20; cam.updateMatrixWorld();
   sky.position.copy(cam.position); uCen.value.set(Math.round(cam.position.x/1.2)*1.2, 0, Math.round(cam.position.z/1.2)*1.2); seaNear.position.copy(uCen.value); seaFar.position.set(uCen.value.x, 0, uCen.value.z);
   /* tableau de bord */
-  if(time-lastHud>0.07){ lastHud=time; $("kmh").textContent=Math.round(S.v*3.6); $("mode").textContent=S.v<0.5 ? "" : (lift>0.6 ? TX.foil : TX.hull); $("chrono").textContent=fmt(S.t);
+  if(time-lastHud>0.07){ lastHud=time; drawRem(); $("chrono").textContent=fmt(S.t);
     $("gate").textContent=(S.st==="run"||S.st==="count") ? (S.gi>=gates.length-1 ? TX.fin : TX.gate+" "+S.gi+" / "+(gates.length-2)) : ""; $("gazB").style.height=Math.round(S.thr*100)+"%";
     var G2=gates[Math.min(S.gi, gates.length-1)], br=Math.atan2(-(G2.x-S.x), -(G2.z-S.z)), rel=br-S.yaw; rel=Math.atan2(Math.sin(rel), Math.cos(rel)); var ar=$("arrow"); ar.style.transform="rotate("+(-rel*180/Math.PI).toFixed(0)+"deg)"; ar.style.opacity=(S.st==="run" && Math.abs(rel)>0.3) ? 0.95 : 0; drawMap(); }
   if(AU && sndOn){ var ct=AU.a.currentTime; AU.o.frequency.setTargetAtTime(70+S.thr*160+S.v*9, ct, 0.08); AU.og.gain.setTargetAtTime(S.st==="menu" ? 0 : 0.012+S.thr*0.03, ct, 0.1); AU.ng.gain.setTargetAtTime(Math.min(0.11, S.v*0.006*(lift>0.6 ? 0.55 : 1.2)), ct, 0.15); AU.bp.frequency.setTargetAtTime(700+S.v*90, ct, 0.2); }
