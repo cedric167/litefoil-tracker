@@ -487,39 +487,47 @@ var AT={ fr:{ win:"Victoire !", out:"Éliminé", time:"Temps écoulé", lim:"Lim
   for(i=0;i<44;i++){ var bb=buoy(false); bb.position.set(AR.x+Math.cos(i/44*6.2832)*(R+4), 0, AR.z+Math.sin(i/44*6.2832)*(R+4)); arG.add(bb); } })();
 function arFree(x, z){ for(var j=0;j<OBS.length;j++) if(Math.hypot(x-OBS[j].x, z-OBS[j].z)<OBS[j].r+3) return false; return true; }
 /* ---------- mode vague géante : une houle qui déferle d'un bout à l'autre ; on la prend au moteur, on coupe, on file devant l'écume ---------- */
-var WV={ act:0, m:null, z:0, lb:0, cx:0, H:0, t:0, n:0, sc:0, ws:0, lost:0, gap:4, rows:[], fo:0, nx:140, nu:24, X0:-520, DX:5, Wf:15, Wb:30 };
+var WV={ act:0, m:null, z:0, lb:0, cx:0, H:0, t:0, n:0, sc:0, ws:0, lost:0, gap:4, rows:[], fo:0, nx:170, nu:44, X0:-520, DX:2.4, Wf:24, Wb:46, HM:10.5 };
 var WT={ fr:{ w:"Vague", in:"Mets-toi dos au large et laisse la vague te prendre", cut:"Coupe le moteur : points doublés", eat:"Avalé par l'écume !", miss:"Vague ratée", nx:"Vague suivante…", end:"Session terminée", pts:"pts", rec:"Record : ", off:"MOTEUR COUPÉ", tube:"PRÈS DU ROULEAU" },
   en:{ w:"Wave", in:"Turn your back to the open sea and let the wave pick you up", cut:"Cut the motor: double points", eat:"Eaten by the white water!", miss:"Wave missed", nx:"Next wave…", end:"Session over", pts:"pts", rec:"Best: ", off:"MOTOR OFF", tube:"NEAR THE CURL" },
   es:{ w:"Ola", in:"Ponte de espaldas al mar y deja que la ola te lleve", cut:"Corta el motor: puntos dobles", eat:"¡Tragado por la espuma!", miss:"Ola perdida", nx:"Siguiente ola…", end:"Sesión terminada", pts:"pts", rec:"Récord: ", off:"MOTOR CORTADO", tube:"CERCA DEL TUBO" } }; WT=WT[LG]||WT.en;
-function wvF(u){ return (u>=WV.Wf || u<=-WV.Wb) ? 0 : u>=0 ? Math.pow(1-u/WV.Wf, 1.7) : Math.pow(Math.cos(Math.PI*u/(2*WV.Wb)), 2); }
+function wvF(u){ return (u>=WV.Wf || u<=-WV.Wb) ? 0 : u>=0 ? Math.pow(1-u/WV.Wf, 2.6) : Math.pow(Math.cos(Math.PI*u/(2*WV.Wb)), 2); } /* face creuse devant, dos long derrière */
 function wvBr(x){ var k=(x-WV.lb)/12; return k<=0 ? 0 : k>=1 ? 1 : k*k*(3-2*k); }
-function wvH(x, z){ return WV.act ? WV.H*wvF(WV.z-z)*(1-0.55*wvBr(x)) : 0; }
+function wvH(x, z){ if(!WV.act) return 0; var f=wvF(WV.z-z); return WV.H*f*(1-0.55*wvBr(x))+0.5*Math.min(1, f*30); }
 function wvBuild(){ var nx=WV.nx, nu=WV.nu, n=(nx+1)*(nu+1), geo=new T.BufferGeometry(), ix=[], i, j; geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n*3), 3)); geo.setAttribute("color", new T.BufferAttribute(new Float32Array(n*3), 3));
   for(i=0;i<nx;i++) for(j=0;j<nu;j++){ var a=i*(nu+1)+j, b=a+nu+1; ix.push(a, b, a+1, a+1, b, b+1); } geo.setIndex(ix);
-  WV.m=new T.Mesh(geo, new T.MeshPhysicalMaterial({ vertexColors:true, roughness:0.16, metalness:0, clearcoat:1, clearcoatRoughness:0.12, envMapIntensity:1.15, side:T.DoubleSide })); WV.m.frustumCulled=false; WV.m.visible=false; scene.add(WV.m); }
-function wvDraw(){ if(!WV.m){ if(!WV.act) return; wvBuild(); } WV.m.visible=!!WV.act; if(!WV.act) return; var P=WV.m.geometry.attributes.position, C=WV.m.geometry.attributes.color, pa=P.array, ca=C.array, nx=WV.nx, nu=WV.nu, i, j, o=0;
-  for(i=0;i<=nx;i++){ var x=WV.cx+WV.X0+i*WV.DX, br=wvBr(x), d=WV.lb-x, cu=(d>0 && d<34) ? 1-d/34 : 0, edge=Math.min(1, Math.min(i, nx-i)/8), rip=1+0.06*Math.sin(x*0.21+time*1.3);
-    for(j=0;j<=nu;j++, o+=3){ var u=-WV.Wb+j*(WV.Wf+WV.Wb)/nu, f=wvF(u), hh=WV.H*f*(1-0.55*br)*edge*rip, zz=WV.z-u; if(u>0) zz-=cu*3.4*f*f; if(br>0 && f>0.02) hh+=br*(0.35+0.3*Math.sin(x*1.7+u*2.1+time*9));
-      pa[o]=x; pa[o+1]=hh-0.04; pa[o+2]=zz; var w=Math.max(br*(f>0.03 ? 1 : 0), f>0.9 ? (f-0.9)*8 : 0, cu*f*f*0.7); w=Math.min(1, w);
-      ca[o]=(0.015+0.10*f)*(1-w)+0.93*w; ca[o+1]=(0.16+0.42*f)*(1-w)+0.97*w; ca[o+2]=(0.26+0.34*f)*(1-w)+1.0*w; } }
+  WV.us=[]; for(j=0;j<=nu;j++){ var q=j/nu; WV.us.push(q<0.3 ? -WV.Wb+(WV.Wb-4)*(q/0.3) : q<0.75 ? -4+10*((q-0.3)/0.45) : 6+(WV.Wf+8)*Math.pow((q-0.75)/0.25, 1.25)); } /* mailles serrées autour de la crête */
+  WV.m=new T.Mesh(geo, new T.MeshPhysicalMaterial({ vertexColors:true, roughness:0.28, metalness:0, clearcoat:0.5, clearcoatRoughness:0.2, envMapIntensity:0.6, side:T.DoubleSide })); WV.m.frustumCulled=false; WV.m.visible=false; WV.m.castShadow=true; scene.add(WV.m); }
+function wvN(a, b){ return Math.sin(a*1.31+b*0.7)*0.5+Math.sin(a*0.47-b*1.9+1.7)*0.3+Math.sin(a*2.9+b*3.3)*0.2; }
+function wvDraw(){ if(!WV.m){ if(!WV.act) return; wvBuild(); } WV.m.visible=!!WV.act; if(!WV.act) return; var P=WV.m.geometry.attributes.position, C=WV.m.geometry.attributes.color, pa=P.array, ca=C.array, nx=WV.nx, nu=WV.nu, i, j, o=0, x0=Math.round(S.x/WV.DX)*WV.DX-nx*WV.DX*0.5, tt=time;
+  for(i=0;i<=nx;i++){ var x=x0+i*WV.DX, br=wvBr(x), d=WV.lb-x, cu=(d>0 && d<46) ? Math.pow(1-d/46, 0.8) : 0, edge=Math.min(1, Math.min(i, nx-i)/14); edge=edge*edge*(3-2*edge); var swell=1+0.07*Math.sin(x*0.05+tt*0.4), H=WV.H*edge*swell;
+    for(j=0;j<=nu;j++, o+=3){ var u=WV.us[j], f=wvF(u), zz=WV.z-u, hh=H*f*(1-0.55*br), w=0;
+      if(br<1 && u>-3){ var lip=cu*(1-br); if(u<=0.5){ var k=Math.max(0, 1-Math.abs(u+0.4)/3.2); zz-=lip*k*3.2; hh-=lip*k*k*H*0.16; w=Math.max(w, lip*k*0.8); } else if(f>0.35) zz+=lip*(f-0.35)*3.5; } /* la lèvre part en avant et retombe, la face se creuse dessous */
+      if(br>0){ var fb=(u>-10 && u<WV.Wf+8) ? Math.max(0, 1-Math.abs(u-5)/(WV.Wf+2)) : 0, boil=0.55+0.45*wvN(x*0.55+tt*2.2, u*0.6-tt*3.1); hh=hh*(1-br*0.25)+br*fb*H*0.30*boil; w=Math.max(w, br*Math.min(1, fb*2.2)); }
+      if(f>0.86 && br<1) w=Math.max(w, (f-0.86)*7*(0.6+0.4*wvN(x*1.9, tt*4))); /* crête qui fume */
+      var streak=Math.pow(Math.max(0, wvN(x*0.9+u*0.12, u*0.05+tt*0.2)), 3)*(u>0 ? f*0.30 : 0.08*f); w=Math.min(1, Math.max(w, streak)); /* veines d'écume qui remontent la face */
+      var g=u>0 ? Math.pow(f, 0.75) : f*0.45, glow=u>0 ? cu*f*0.16 : 0;
+      pa[o]=x; pa[o+1]=(j===0 || j===nu) ? -0.8 : hh+0.5*Math.min(1, f*30)*edge-(1-edge)*0.8; pa[o+2]=zz;
+      ca[o]=(0.004+0.02*g+0.06*glow)*(1-w)+0.80*w; ca[o+1]=(0.05+0.20*g+0.22*glow)*(1-w)+0.84*w; ca[o+2]=(0.10+0.17*g+0.12*glow)*(1-w)+0.86*w; } }
   P.needsUpdate=true; C.needsUpdate=true; WV.m.geometry.computeVertexNormals(); }
 function waveStart(){ WV.act=1; WV.n++; WV.cx=S.x; WV.z=S.z+95; WV.lb=S.x+75; WV.t=0; WV.H=0; WV.ws=0; WV.lost=0; say("🌊 "+WT.w+" "+WV.n+" / 3", false, 1.6); S.wvTip=0; }
 function waveDone(msg){ var pts=Math.round(WV.lost ? WV.ws*0.5 : WV.ws); WV.sc+=pts; WV.rows.push({ n:WT.w+" "+WV.n, t:pts, me:0 }); WV.act=0; WV.gap=3.6; S.wvOn=0; if(msg) say(msg, true, 1.6); if(WV.n<3){ WV.tp=1; } }
 function waveRules(dt){ if(!WV.act){ WV.gap-=dt; if(WV.tp && WV.gap<2.2 && !S.fall){ WV.tp=0; S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; S.v=Math.min(S.v, 5); S.roll=0; S.rv=0; camPos.set(S.x+9, 3.2, S.z+1); say(WT.nx, true, 1.4); }
     if(WV.gap<=0){ if(WV.n>=3){ waveEnd(); return; } waveStart(); } return; }
-  WV.t+=dt; WV.z-=8.5*dt; WV.H=Math.min(8.5, 2.2+WV.t*0.75); WV.lb-=(6.4+WV.t*0.07)*dt;
+  WV.t+=dt; WV.z-=8.5*dt; WV.H=Math.min(WV.HM, 3+WV.t*0.9); WV.lb-=(6.4+WV.t*0.07)*dt;
   var u=WV.z-S.z, hh=wvH(S.x, S.z), on=hh>WV.H*0.18 && u>-5 && !S.fall;
   if(!S.fall && !S.jy && hh>0.05){ var fx=-Math.sin(S.yaw), fz=-Math.cos(S.yaw), m=(wvH(S.x+fx*0.6, S.z+fz*0.6)-wvH(S.x-fx*0.6, S.z-fz*0.6))/1.2; S.v=Math.max(0, Math.min(19, S.v-9.81*m*0.62*dt)); }
   S.wvOn=on ? 1 : 0; S.wvM=0;
   if(on){ var off=S.thr<0.15, near=(WV.lb-S.x)<16; S.wvM=(off ? 2 : 1)*(near ? 2 : 1); WV.ws+=dt*10*S.wvM*(0.5+Math.min(1, S.v/12)); if(!off && !S.wvTip && WV.ws>25){ S.wvTip=1; say(WT.cut, true, 1.8); }
     if(S.x>WV.lb-1.5 && u<WV.Wf*0.85){ S.fall=0.001; S.fv=S.v; S.spl=0; WV.lost=1; say(WT.eat, true, 1.8); beep(140, 0.5); S.wvOn=0; } }
   else if(WV.t<6 && !S.wvTip2){ S.wvTip2=1; say(WT.in, true, 2.6); }
-  WV.fo-=dt; if(WV.fo<=0){ WV.fo=0.08; splash(WV.lb+Math.random()*6, 1.2+Math.random()*WV.H*0.4, WV.z-2-Math.random()*8, 0, 0, 70, 6); }
+  WV.fo-=dt; if(WV.fo<=0){ WV.fo=0.05; splash(WV.lb+Math.random()*10, 1+Math.random()*WV.H*0.5, WV.z-3-Math.random()*12, 0, 0, 110, 8); splash(WV.lb-4-Math.random()*30, WV.H*0.95, WV.z+Math.random()*2, 0, 0, 30, 5); }
   if(WV.lost && WV.t>3){ if(!(S.fall>0)) waveDone(""); } else if(WV.t>44 || ground(S.x, WV.z-22)>-1.3 || WV.lb<WV.cx+WV.X0+60) waveDone(WV.ws<15 ? WT.miss : ""); else if(u<-WV.Wb-25 && WV.t>12) waveDone(WT.miss); }
 function waveHud(){ return "🌊 "+Math.min(3, Math.max(1, WV.n))+" / 3  ·  "+Math.round(WV.sc+(WV.act ? WV.ws : 0))+" "+WT.pts+(S.wvM>1 ? "  ·  ×"+S.wvM+" "+(S.thr<0.15 ? WT.off : WT.tube) : ""); }
 function waveEnd(){ S.st="end"; var rec=+lget("wv_"+SP.id)||0, nr=WV.sc>rec; if(nr){ rec=WV.sc; lset("wv_"+SP.id, rec); } var gain=Math.min(150, 10+Math.round(WV.sc/12));
   $("eTitle").textContent=nr ? "🏆 "+TX.rec : WT.end; $("eTime").textContent=WV.sc+" "+WT.pts; $("eMed").textContent=""; $("eBest").textContent=WT.rec+rec+" "+WT.pts; $("eDuel").textContent=""; $("bDuel").hidden=true; $("bAgain").textContent=TX.again; S.cNext="";
   $("eRank").innerHTML=tableHtml(WV.rows, function(r){ return r.t+" "+WT.pts; }); COINS+=gain; try{ localStorage.setItem("lf.jeu.coins", COINS); }catch(e){} $("eCoin").textContent="+"+gain+" "+GT.cr+"  ·  "+COINS+" "+GT.cr; $("pEnd").hidden=false; ding(784); }
+window.__lfWV=WV;
 function waveSetup(){ WV.act=0; WV.n=0; WV.sc=0; WV.ws=0; WV.rows=[]; WV.gap=4; WV.tp=0; S.wvOn=0; S.wvM=0; S.wvTip=0; S.wvTip2=0; if(WV.m) WV.m.visible=false; if(waveOn()){ gates.forEach(function(G){ if(G.m) G.m.forEach(function(m){ m.visible=false; }); }); CUR.forEach(function(c){ c.m.visible=false; }); } document.body.classList.toggle("inwv", waveOn()); }
 function arenaSetup(){ var on=arenaOn(), i; arG.visible=on; document.body.classList.toggle("inar", on); gates.forEach(function(G){ if(G.m) G.m.forEach(function(m){ m.visible=!on; }); }); CUR.forEach(function(c){ c.m.visible=!on; });
   BT.cr.forEach(function(c, k){ if(c.rx===undefined){ c.rx=c.x; c.rz=c.z; } if(!on){ c.x=c.rx; c.z=c.rz; return; } if(k>=18){ c.t=1e9; return; } var a=k*2.4, r=AR.R*(0.2+0.7*((k*0.618)%1)), x=AR.x+Math.cos(a)*r, z=AR.z+Math.sin(a)*r, n=0; while(!arFree(x, z) && n++<8){ a+=0.4; x=AR.x+Math.cos(a)*r; z=AR.z+Math.sin(a)*r; } c.x=x; c.z=z; });
@@ -880,7 +888,7 @@ function frame(){
   else if(S.rear || keys.KeyV){ /* rétroviseur : tant qu'on appuie, la caméra passe devant et regarde derrière */
     tmp.set(S.x+fx*5.2, Math.max(by+1.7, 0.9), S.z+fz*5.2); camPos.lerp(tmp, Math.min(1, dt*14)); tmp.set(S.x-fx*6, by+0.9, S.z-fz*6); camLook.lerp(tmp, Math.min(1, dt*14)); }
   else { tmp.set(S.x-fx*cd+fz*S.roll*1.6, Math.max(by+ch, 0.9), S.z-fz*cd-fx*S.roll*1.6); camPos.lerp(tmp, Math.min(1, dt*(fp ? 16 : S.camM===3 ? 2 : 4.2))); tmp.set(S.x+fx*(fp ? 16 : 5), by+(fp ? 1.1 : 0.95), S.z+fz*(fp ? 16 : 5)); camLook.lerp(tmp, Math.min(1, dt*(fp ? 14 : 7))); }
-  var cw=waveH(camPos.x, camPos.z, time)+0.45; if(camPos.y<cw) camPos.y=cw;
+  var cw=waveH(camPos.x, camPos.z, time)+0.45; if(camPos.y<cw) camPos.y=cw; if(WV.act){ var cwv=wvH(camPos.x, camPos.z)+2.2; if(camPos.y<cwv) camPos.y=cwv; } /* jamais sous la vague */
   var sk=Math.max(0, S.v-9)*0.0016; cam.position.copy(camPos); cam.position.x+=Math.sin(time*37)*sk; cam.position.y+=Math.sin(time*43+1)*sk;
   var fov=(innerWidth<innerHeight ? 76 : 60)+S.v*0.75; if(Math.abs(cam.fov-fov)>0.05){ cam.fov+=(fov-cam.fov)*Math.min(1, dt*3); cam.updateProjectionMatrix(); }
   cam.lookAt(camLook); cam.rotation.z+=-S.roll*0.20; cam.updateMatrixWorld();
