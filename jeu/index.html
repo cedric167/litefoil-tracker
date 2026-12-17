@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04121c">
+<title>Lite Foil : course 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+#spd{left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));font-weight:800;font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
+#spd small{font-size:15px;font-weight:600;opacity:.85;margin-left:4px}
+#spd i{display:block;font-style:normal;font-size:12px;font-weight:600;opacity:.8;letter-spacing:.08em;margin-top:4px}
+#top{left:0;right:0;top:max(10px,env(safe-area-inset-top));text-align:center}
+#chrono{display:inline-block;font-weight:800;font-size:34px;font-variant-numeric:tabular-nums;background:rgba(4,18,28,.45);border-radius:12px;padding:4px 16px;backdrop-filter:blur(6px)}
+#gate{font-size:13px;font-weight:700;letter-spacing:.1em;margin-top:5px;opacity:.95}
+#arrow{left:50%;top:22%;width:54px;height:54px;margin-left:-27px;transition:opacity .2s}
+#msg{left:0;right:0;top:36%;text-align:center;font-weight:800;font-size:64px;opacity:0;transition:opacity .25s}
+#msg.s{font-size:26px}
+#map{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:118px;height:118px;border-radius:14px;background:rgba(4,18,28,.45);backdrop-filter:blur(6px)}
+#btns{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}
+#btns button{width:42px;height:42px;border-radius:12px;border:0;background:rgba(4,18,28,.5);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
+#gaz{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:190px;border-radius:32px;background:rgba(4,18,28,.42);border:1.5px solid rgba(255,255,255,.35);overflow:hidden;backdrop-filter:blur(6px);display:none}
+#gaz b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#35e0d0,#12a5b8)}
+#gaz span{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.08em}
+.pan{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,18,28,.55);backdrop-filter:blur(3px);padding:18px}
+.card{width:min(420px,100%);background:rgba(6,24,36,.92);border:1px solid rgba(53,224,208,.35);border-radius:22px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card img{width:150px;max-width:60%;margin-bottom:4px}
+.card h1{font-size:24px;margin:6px 0 4px}
+.card p{font-size:14px;line-height:1.45;opacity:.9;margin:8px 0}
+.card .big{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0}
+.card .med{font-size:15px;font-weight:700;color:#ffd66b}
+.go{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:#35e0d0;color:#04202a;font-size:18px;font-weight:800}
+.alt{display:block;width:100%;margin-top:8px;padding:11px;border:1px solid rgba(255,255,255,.3);border-radius:14px;background:transparent;color:#fff;font-size:14px;font-weight:600}
+.tm{display:flex;justify-content:center;gap:14px;font-size:12px;opacity:.9;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="top"><div id="chrono">0:00.00</div><div id="gate"></div></div>
+<svg class="hud" id="arrow" viewBox="0 0 54 54"><path d="M27 5 L46 44 L27 35 L8 44 Z" fill="#35e0d0" stroke="#04202a" stroke-width="2" stroke-linejoin="round"/></svg>
+<div class="hud" id="msg"></div>
+<div class="hud" id="spd"><span id="kmh">0</span><small>km/h</small><i id="mode"></i></div>
+<canvas class="hud" id="map" width="236" height="236"></canvas>
+<div id="btns"><button id="bQuit" aria-label="Quitter">✕</button><button id="bRe" aria-label="Recommencer">↻</button><button id="bCam" aria-label="Caméra">◉</button><button id="bSnd" aria-label="Son">♪</button></div>
+<div id="gaz"><span id="gazT"></span><b id="gazB"></b></div>
+<div class="pan" id="pStart"><div class="card">
+  <img src="../onb-logo.png" alt="Lite Foil">
+  <h1 id="tTitle"></h1>
+  <p id="tIntro"></p>
+  <div class="tm" id="tMed"></div>
+  <p id="tBest"></p>
+  <button class="go" id="bGo"></button>
+  <button class="alt" id="bTilt"></button>
+  <p id="tHow" style="font-size:12px;opacity:.75"></p>
+</div></div>
+<div class="pan" id="pEnd" hidden><div class="card">
+  <img src="../onb-logo.png" alt="Lite Foil">
+  <h1 id="eTitle"></h1>
+  <div class="big" id="eTime"></div>
+  <div class="med" id="eMed"></div>
+  <p id="eBest"></p>
+  <button class="go" id="bAgain"></button>
+  <button class="alt" id="bBack"></button>
+</div></div>
+<div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script src="jeu.js?v=3"></script>
+</body>
+</html>
