@@ -7,9 +7,9 @@
 var $=function(id){ return document.getElementById(id); };
 var LG=(function(){ var l=""; try{ l=localStorage.getItem("lf.lang")||localStorage.getItem("lang")||""; }catch(e){} l=(l||navigator.language||"fr").slice(0,2).toLowerCase(); return (l==="en"||l==="es") ? l : "fr"; })();
 var TX={
- fr:{ title:"Course 3D", intro:"Tu pars couché sur la planche. Accélère : tu te lèves vers 10 km/h, puis la planche décolle. Passe les bouées dans l'ordre. Ne coupe jamais les gaz d'un coup : tu passes par-dessus.", go:"Jouer", tiltOn:"Direction : en penchant le téléphone", tiltOff:"Direction : au pouce (à gauche de l'écran)", how:"Téléphone : pouce droit sur la gâchette, penche pour tourner. Ordinateur : flèches du clavier.", best:"Ton meilleur temps : ", noBest:"Pas encore de temps.", gate:"BOUÉE", fin:"Arrivée", end:"Terminé", rec:"Nouveau record !", again:"Rejouer", back:"Retour à l'appli", go2:"PARTEZ", gaz:"GAZ", foil:"EN VOL", hull:"SUR L'EAU", gold:"Or", silver:"Argent", bronze:"Bronze", spotNote:"Décor inspiré du lieu, pas une carte exacte", spd:"Vitesse annoncée : ", srcOk:"source : site de la marque", srcNo:"chiffre à confirmer, pas trouvé sur le site de la marque", hit:"Bouée touchée !", fall:"Chute ! Relâche les gaz en douceur", vent:"Décrochage !", land:"Échoué", wrong:"Bouée manquée", err:"3D indisponible", errP:"Cet appareil ne permet pas d'afficher la 3D." },
- en:{ title:"3D Race", intro:"You start lying on the board. Accelerate: you get up around 10 km/h, then the board takes off. Pass the buoys in order. Never cut the throttle at once: you go over the front.", go:"Play", tiltOn:"Steering: tilt the phone", tiltOff:"Steering: thumb (left side of the screen)", how:"Phone: right thumb on the trigger, tilt to turn. Computer: arrow keys.", best:"Your best time: ", noBest:"No time yet.", gate:"BUOY", fin:"Finish", end:"Finished", rec:"New record!", again:"Play again", back:"Back to the app", go2:"GO", gaz:"THROTTLE", foil:"FLYING", hull:"ON WATER", gold:"Gold", silver:"Silver", bronze:"Bronze", spotNote:"Scenery inspired by the place, not an exact map", spd:"Claimed top speed: ", srcOk:"source: the brand's website", srcNo:"figure to be confirmed, not found on the brand's website", hit:"You hit a buoy!", fall:"Fall! Ease off the throttle gently", vent:"Foil breach!", land:"Aground", wrong:"Missed buoy", err:"3D unavailable", errP:"This device cannot display 3D." },
- es:{ title:"Carrera 3D", intro:"Sales tumbado en la tabla. Acelera: te levantas hacia 10 km/h y la tabla despega. Pasa las boyas en orden. Nunca cortes el gas de golpe: sales por delante.", go:"Jugar", tiltOn:"Dirección: inclinando el teléfono", tiltOff:"Dirección: con el pulgar (izquierda de la pantalla)", how:"Teléfono: pulgar derecho en el gatillo, inclina para girar. Ordenador: flechas del teclado.", best:"Tu mejor tiempo: ", noBest:"Aún sin tiempo.", gate:"BOYA", fin:"Meta", end:"Terminado", rec:"¡Nuevo récord!", again:"Otra vez", back:"Volver a la app", go2:"YA", gaz:"GAS", foil:"EN VUELO", hull:"EN EL AGUA", gold:"Oro", silver:"Plata", bronze:"Bronce", spotNote:"Decorado inspirado en el lugar, no un mapa exacto", spd:"Velocidad anunciada: ", srcOk:"fuente: web de la marca", srcNo:"cifra por confirmar, no encontrada en la web de la marca", hit:"¡Boya tocada!", fall:"¡Caída! Suelta el gas con suavidad", vent:"¡Ventilación!", land:"Varado", wrong:"Boya saltada", err:"3D no disponible", errP:"Este dispositivo no puede mostrar 3D." }
+ fr:{ title:"Course 3D", intro:"Tu pars couché sur la planche. Accélère : tu te lèves vers 10 km/h, puis la planche décolle. Passe les bouées dans l'ordre. Ne coupe jamais les gaz d'un coup : tu passes par-dessus.", go:"Jouer", tiltOn:"Direction : en penchant le téléphone", tiltOff:"Direction : au pouce (à gauche de l'écran)", how:"Téléphone : pouce droit sur la gâchette, penche pour tourner. Ordinateur : flèches du clavier.", best:"Ton meilleur temps : ", noBest:"Pas encore de temps.", gate:"BOUÉE", fin:"Arrivée", end:"Terminé", rec:"Nouveau record !", again:"Rejouer", back:"Retour à l'appli", go2:"PARTEZ", gaz:"GAZ", foil:"EN VOL", hull:"SUR L'EAU", gold:"Or", silver:"Argent", bronze:"Bronze", spotNote:"Décor inspiré du lieu, pas une carte exacte", spd:"Vitesse de pointe : ", srcOk:"marque imaginaire du jeu", srcNo:"marque imaginaire du jeu", hit:"Bouée touchée !", fall:"Chute ! Relâche les gaz en douceur", vent:"Décrochage !", land:"Échoué", wrong:"Bouée manquée", err:"3D indisponible", errP:"Cet appareil ne permet pas d'afficher la 3D." },
+ en:{ title:"3D Race", intro:"You start lying on the board. Accelerate: you get up around 10 km/h, then the board takes off. Pass the buoys in order. Never cut the throttle at once: you go over the front.", go:"Play", tiltOn:"Steering: tilt the phone", tiltOff:"Steering: thumb (left side of the screen)", how:"Phone: right thumb on the trigger, tilt to turn. Computer: arrow keys.", best:"Your best time: ", noBest:"No time yet.", gate:"BUOY", fin:"Finish", end:"Finished", rec:"New record!", again:"Play again", back:"Back to the app", go2:"GO", gaz:"THROTTLE", foil:"FLYING", hull:"ON WATER", gold:"Gold", silver:"Silver", bronze:"Bronze", spotNote:"Scenery inspired by the place, not an exact map", spd:"Top speed: ", srcOk:"fictional in-game brand", srcNo:"fictional in-game brand", hit:"You hit a buoy!", fall:"Fall! Ease off the throttle gently", vent:"Foil breach!", land:"Aground", wrong:"Missed buoy", err:"3D unavailable", errP:"This device cannot display 3D." },
+ es:{ title:"Carrera 3D", intro:"Sales tumbado en la tabla. Acelera: te levantas hacia 10 km/h y la tabla despega. Pasa las boyas en orden. Nunca cortes el gas de golpe: sales por delante.", go:"Jugar", tiltOn:"Dirección: inclinando el teléfono", tiltOff:"Dirección: con el pulgar (izquierda de la pantalla)", how:"Teléfono: pulgar derecho en el gatillo, inclina para girar. Ordenador: flechas del teclado.", best:"Tu mejor tiempo: ", noBest:"Aún sin tiempo.", gate:"BOYA", fin:"Meta", end:"Terminado", rec:"¡Nuevo récord!", again:"Otra vez", back:"Volver a la app", go2:"YA", gaz:"GAS", foil:"EN VUELO", hull:"EN EL AGUA", gold:"Oro", silver:"Plata", bronze:"Bronce", spotNote:"Decorado inspirado en el lugar, no un mapa exacto", spd:"Velocidad punta: ", srcOk:"marca imaginaria del juego", srcNo:"marca imaginaria del juego", hit:"¡Boya tocada!", fall:"¡Caída! Suelta el gas con suavidad", vent:"¡Ventilación!", land:"Varado", wrong:"Boya saltada", err:"3D no disponible", errP:"Este dispositivo no puede mostrar 3D." }
 }[LG];
 function fail(){ $("errT").textContent=TX.err; $("errP").textContent=TX.errP; $("pErr").hidden=false; $("pStart").hidden=true; }
 if(!window.THREE){ fail(); return; }
@@ -251,6 +251,49 @@ function makeBoard(){
   return g;
 }
 /* Rider articulé : trois poses (couché, à genoux, debout) et tout ce qu'il y a entre les deux. */
+/* Corps du rider : modèle « Universal Base Characters » de Quaternius (licence CC0), chargé après coup. Son squelette suit les mêmes points
+   d'articulation que le rider dessiné, qui reste affiché tant que le modèle n'est pas arrivé ou s'il ne se charge pas. */
+var SKA=null, RIDERS=[];
+function skAttach(g){ if(!SKA || g.userData.sk || g.userData.noSkin) return; var j=SKA.j, jn=j.skins[0].joints, bones=[], idx={}, par=[], names=[], i, k, hold=new T.Group();
+  for(i=0;i<jn.length;i++){ var nd=j.nodes[jn[i]], b=new T.Bone(); b.name=nd.name; if(nd.translation) b.position.fromArray(nd.translation); if(nd.rotation) b.quaternion.fromArray(nd.rotation); if(nd.scale) b.scale.fromArray(nd.scale); bones.push(b); idx[jn[i]]=i; names.push(nd.name); par.push(-1); }
+  for(i=0;i<jn.length;i++){ (j.nodes[jn[i]].children||[]).forEach(function(c){ if(idx[c]!=null){ bones[i].add(bones[idx[c]]); par[idx[c]]=i; } }); }
+  for(i=0;i<bones.length;i++) if(par[i]<0) hold.add(bones[i]);
+  hold.updateMatrixWorld(true);
+  var sk={ s:0.94, hold:hold, bones:bones, par:par, names:names, ix:{}, R0:[], P0:[], Lq:[], Lp:[], d0:[], kind:[], aim:[], Wq:[], Wp:[] }, sc=new T.Vector3();
+  var AIM={ thigh_l:["calf_l","KF"], calf_l:["foot_l","AF"], foot_l:["ball_l","TF","AF"], thigh_r:["calf_r","KB"], calf_r:["foot_r","AB"], foot_r:["ball_r","TB","AB"], upperarm_l:["lowerarm_l","EF"], lowerarm_l:["hand_l","HF"], upperarm_r:["lowerarm_r","EB"], lowerarm_r:["hand_r","HB"] };
+  var TOR={ pelvis:1, spine_01:1, spine_02:1, spine_03:1, neck_01:1, clavicle_l:1, clavicle_r:1 };
+  for(i=0;i<bones.length;i++){ sk.ix[names[i]]=i; var q=new T.Quaternion(), p=new T.Vector3(); bones[i].matrixWorld.decompose(p, q, sc); sk.R0.push(q); sk.P0.push(p); sk.Lq.push(bones[i].quaternion.clone()); sk.Lp.push(bones[i].position.clone()); sk.Wq.push(new T.Quaternion()); sk.Wp.push(new T.Vector3()); }
+  for(i=0;i<bones.length;i++){ var am=AIM[names[i]]; sk.kind.push(TOR[names[i]] ? 1 : names[i]==="Head" ? 2 : am ? 3 : 0); sk.aim.push(am||null);
+    sk.d0.push(am ? sk.P0[sk.ix[am[0]]].clone().sub(sk.P0[i]).normalize().applyQuaternion(sk.R0[i].clone().invert()) : null); }
+  var skel=new T.Skeleton(bones, SKA.ibm.map(function(m){ return m.clone(); }));
+  SKA.parts.forEach(function(pt){ var m=new T.SkinnedMesh(pt.geo, pt.mat); m.bind(skel, new T.Matrix4()); m.frustumCulled=false; m.castShadow=true; hold.add(m); });
+  hold.scale.setScalar(sk.s); g.add(hold); (g.userData.old||[]).forEach(function(o){ o.visible=false; }); g.userData.sk=sk; if(g.userData.lastPose) g.userData.pose.apply(null, g.userData.lastPose); }
+var skV={ up:new T.Vector3(), le:new T.Vector3(), fw:new T.Vector3(), a:new T.Vector3(), b:new T.Vector3(), c:new T.Vector3(), m:new T.Matrix4(), qT:new T.Quaternion(), qH:new T.Quaternion(), q:new T.Quaternion(), ba:new T.Quaternion(), co:new T.Vector3(), yp:new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI) };
+function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.bones.length, i, p, pass;
+  V.up.subVectors(J.N, J.P).normalize(); V.le.subVectors(J.SF, J.SB).normalize(); V.fw.crossVectors(V.le, V.up).normalize(); V.le.crossVectors(V.up, V.fw); V.m.makeBasis(V.le, V.up, V.fw); V.qT.setFromRotationMatrix(V.m);
+  V.a.copy(U).normalize(); V.b.set(0, 0, -0.75).addScaledVector(V.fw, 0.5); V.c.crossVectors(V.a, V.b).normalize(); V.b.crossVectors(V.c, V.a); V.m.makeBasis(V.c, V.a, V.b); V.qH.setFromRotationMatrix(V.m);
+  V.co.set(0, 0, 0);
+  for(pass=0;pass<2;pass++){
+    for(i=0;i<n;i++){ p=sk.par[i]; if(p<0){ sk.Wq[i].copy(sk.R0[i]); sk.Wp[i].copy(sk.P0[i]); continue; }
+      sk.Wp[i].copy(sk.Lp[i]).applyQuaternion(sk.Wq[p]).add(sk.Wp[p]); if(sk.names[i]==="pelvis") sk.Wp[i].copy(J.P).multiplyScalar(k).add(V.co);
+      var kd=sk.kind[i]; if(kd===1) sk.Wq[i].multiplyQuaternions(V.qT, sk.R0[i]); else if(kd===2) sk.Wq[i].multiplyQuaternions(V.qH, sk.R0[i]);
+      else { V.ba.multiplyQuaternions(sk.Wq[p], sk.Lq[i]); if(kd===3){ var am=sk.aim[i]; V.a.copy(J[am[1]]).multiplyScalar(k); if(am[2]) V.b.copy(J[am[2]]).multiplyScalar(k); else V.b.copy(sk.Wp[i]); V.a.sub(V.b); if(V.a.lengthSq()<1e-8){ sk.Wq[i].copy(V.ba); continue; } V.a.normalize();
+          V.b.copy(sk.d0[i]).applyQuaternion(V.ba); V.q.setFromUnitVectors(V.b, V.a); sk.Wq[i].multiplyQuaternions(V.q, V.ba); } else sk.Wq[i].copy(V.ba); } }
+    if(pass===0){ V.co.copy(J.AF).add(J.AB).multiplyScalar(k).sub(sk.Wp[sk.ix.foot_l]).sub(sk.Wp[sk.ix.foot_r]).multiplyScalar(0.5); } }
+  for(i=0;i<n;i++){ p=sk.par[i]; if(p<0) continue; V.q.copy(sk.Wq[p]).invert(); sk.bones[i].quaternion.multiplyQuaternions(V.q, sk.Wq[i]); if(sk.names[i]==="pelvis") sk.bones[i].position.copy(sk.Wp[i]).sub(sk.Wp[p]).applyQuaternion(V.q); }
+  i=sk.ix.Head; hd.position.set(0, 0.105, 0.02).applyQuaternion(V.qH).add(sk.Wp[i]).multiplyScalar(sk.s); hd.quaternion.multiplyQuaternions(V.qH, V.yp);
+  rem.position.copy(sk.Wp[sk.ix.hand_r]).multiplyScalar(sk.s); }
+(function(){ if(!window.fetch) return; Promise.all([fetch("rider/corps.gltf").then(function(r){ if(!r.ok) throw 0; return r.json(); }), fetch("rider/corps.bin").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })]).then(function(R){ var j=R[0], dv=new DataView(R[1]);
+  function acc(ai){ var a=j.accessors[ai], bv=j.bufferViews[a.bufferView], nc={ SCALAR:1, VEC2:2, VEC3:3, VEC4:4, MAT4:16 }[a.type], ct=a.componentType, sz=ct===5126 || ct===5125 ? 4 : ct===5123 ? 2 : 1, st=bv.byteStride||nc*sz, o0=(bv.byteOffset||0)+(a.byteOffset||0), out=ct===5126 ? new Float32Array(a.count*nc) : ct===5125 ? new Uint32Array(a.count*nc) : new Uint16Array(a.count*nc), x, c;
+    for(x=0;x<a.count;x++) for(c=0;c<nc;c++){ var o=o0+x*st+c*sz; out[x*nc+c]=ct===5126 ? dv.getFloat32(o, true) : ct===5125 ? dv.getUint32(o, true) : ct===5123 ? dv.getUint16(o, true) : dv.getUint8(o); } return { a:out, n:nc, ct:ct, norm:!!a.normalized }; }
+  var TL=new T.TextureLoader(); function tex(u, srgb){ var t=TL.load("rider/"+u); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; if(srgb) t.encoding=T.sRGBEncoding; return t; }
+  var mats=[new T.MeshStandardMaterial({ map:tex("sourcil.png", 1), roughness:0.8, side:T.DoubleSide }), new T.MeshStandardMaterial({ map:tex("oeil.jpg", 1), roughness:0.3 }), new T.MeshStandardMaterial({ map:tex("peau.jpg", 1), normalMap:tex("peau_n.jpg", 0), roughness:0.58, envMapIntensity:0.7 })];
+  var parts=[]; j.nodes.forEach(function(nd){ if(nd.mesh==null || nd.skin==null) return; j.meshes[nd.mesh].primitives.forEach(function(pr){ var geo=new T.BufferGeometry(), A=pr.attributes, w=acc(A.WEIGHTS_0), wa=w.a, x;
+      geo.setAttribute("position", new T.BufferAttribute(acc(A.POSITION).a, 3)); geo.setAttribute("normal", new T.BufferAttribute(acc(A.NORMAL).a, 3)); geo.setAttribute("uv", new T.BufferAttribute(acc(A.TEXCOORD_0).a, 2));
+      geo.setAttribute("skinIndex", new T.BufferAttribute(new Uint16Array(acc(A.JOINTS_0).a), 4)); if(w.ct!==5126){ var f=new Float32Array(wa.length), dvd=w.ct===5123 ? 65535 : 255; for(x=0;x<wa.length;x++) f[x]=wa[x]/dvd; wa=f; } geo.setAttribute("skinWeight", new T.BufferAttribute(wa, 4));
+      geo.setIndex(new T.BufferAttribute(acc(pr.indices).a, 1)); parts.push({ geo:geo, mat:mats[pr.material]||mats[2] }); }); });
+  var ib=acc(j.skins[0].inverseBindMatrices).a, ibm=[]; for(var q=0;q<ib.length/16;q++) ibm.push(new T.Matrix4().fromArray(ib, q*16));
+  SKA={ j:j, parts:parts, ibm:ibm, mats:mats }; RIDERS.forEach(function(g){ try{ skAttach(g); }catch(e){ g.userData.noSkin=1; } }); window.__lfSk=1; }).catch(function(){}); })();
 function makeRider(){
   var g=new T.Group(), suit=new T.MeshPhysicalMaterial({ color:0x0c0e11, roughness:0.55, clearcoat:0.35, clearcoatRoughness:0.5 }), suit2=new T.MeshPhysicalMaterial({ color:0x0c7f86, roughness:0.55, clearcoat:0.3, clearcoatRoughness:0.5 }), skin=new T.MeshStandardMaterial({ color:0xc18f6c, roughness:0.62 }), vest=new T.MeshStandardMaterial({ color:0x12b4bb, roughness:0.72 }), white=new T.MeshPhysicalMaterial({ color:0xf4f5f6, roughness:0.22, clearcoat:1 }), dark=new T.MeshPhysicalMaterial({ color:0x050608, roughness:0.08, metalness:0.6, clearcoat:1 });
   var POSE=[
@@ -280,7 +323,8 @@ function makeRider(){
   g.add(pel, ch, belt, j1, j2, h1, h2, rem, hd);
   var vx=new T.Vector3(), vy=new T.Vector3(), vz=new T.Vector3(), d=new T.Vector3(), mt=new T.Matrix4(), qT=new T.Quaternion(), a=new T.Vector3(), b=new T.Vector3();
   function basis(y, zr, q){ vy.copy(y).normalize(); vx.crossVectors(vy, zr).normalize(); vz.crossVectors(vx, vy).normalize(); mt.makeBasis(vx, vy, vz); q.setFromRotationMatrix(mt); }
-  g.userData.pose=function(u, rl, cr, tt){ u=Math.max(0, Math.min(1.9999, u)); var w=Math.max(0, Math.min(1, u-1)); rl=(rl||0)*w; cr=(cr||0)*w; tt=tt||0; var i=Math.floor(u), f=u-i, A=POSE[i], B=POSE[i+1], s; f=f*f*(3-2*f);
+  g.userData.old=segs.map(function(x){ return x.m; }).concat([pel, ch, belt, j1, j2, h1, h2, head, vis, nose, jaw], hd.children.slice(7));
+  g.userData.pose=function(u, rl, cr, tt){ g.userData.lastPose=[u, rl, cr, tt]; u=Math.max(0, Math.min(1.9999, u)); var w=Math.max(0, Math.min(1, u-1)); rl=(rl||0)*w; cr=(cr||0)*w; tt=tt||0; var i=Math.floor(u), f=u-i, A=POSE[i], B=POSE[i+1], s; f=f*f*(3-2*f);
     for(k in J){ a.fromArray(A[k]); b.fromArray(B[k]); J[k].lerpVectors(a, b, f); }
     if(w>0){ var dy=cr*0.13+Math.sin(tt*1.6)*0.004*w, ar=Math.abs(rl), sw=Math.sin(tt*2.3)*0.012*w, up=["P","N","H","SF","SB","EF","EB","HF","HB"];
       for(i=0;i<up.length;i++){ J[up[i]].y-=dy*(up[i]==="P" ? 1 : 1.12); J[up[i]].x+=rl*(up[i]==="P" ? 0.05 : 0.16); }
@@ -290,13 +334,13 @@ function makeRider(){
     for(i=0;i<segs.length;i++){ s=segs[i]; d.subVectors(J[s.b], J[s.a]); var L=d.length(); s.m.position.copy(J[s.a]).addScaledVector(d, 0.5); if(s.t) s.m.quaternion.copy(qT); else s.m.quaternion.setFromUnitVectors(UP, d.normalize()); s.m.scale.set(s.sx, L/s.L, s.sz); }
     pel.position.copy(J.P); pel.quaternion.copy(qT); ch.position.lerpVectors(J.P, J.N, 0.72); ch.quaternion.copy(qT); belt.position.lerpVectors(J.P, J.N, 0.5); belt.quaternion.copy(qT);
     j1.position.copy(J.SF); j2.position.copy(J.SB); h1.position.copy(J.HF); h2.position.copy(J.HB); d.subVectors(J.HF, J.EF).normalize(); h1.quaternion.setFromUnitVectors(UP, d); h1.position.addScaledVector(d, -0.03); d.subVectors(J.HB, J.EB).normalize(); h2.quaternion.setFromUnitVectors(UP, d); h2.position.addScaledVector(d, -0.03); rem.position.copy(J.HB); rem.position.y+=0.02;
-    hd.position.copy(J.H); a.set(0,0,1); basis(J.U, a, hd.quaternion); };
-  g.userData.mats={ su:suit2, ve:vest, he:white, sk:skin }; g.userData.pose(2); return g;
+    hd.position.copy(J.H); a.set(0,0,1); basis(J.U, a, hd.quaternion); if(g.userData.sk) skPose(g, J, J.U, hd, rem); };
+  g.userData.mats={ su:suit2, ve:vest, he:white, sk:skin }; g.userData.pose(2); RIDERS.push(g); try{ skAttach(g); }catch(e){ g.userData.noSkin=1; } return g;
 }
 function shadows(o){ o.traverse(function(m){ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); return o; }
 var rig=new T.Group(), board=shadows(makeBoard()), rider=shadows(makeRider()); rig.add(board, rider); scene.add(rig);
 var ghost=new T.Group(), gMat=new T.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.26, depthWrite:false });
-(function(){ var b=makeBoard(), r=makeRider(); ghost.userData.r=r; ghost.add(b, r); ghost.traverse(function(o){ if(o.isMesh) o.material=gMat; }); ghost.visible=false; scene.add(ghost); })();
+(function(){ var b=makeBoard(), r=makeRider(); r.userData.noSkin=1; ghost.userData.r=r; ghost.add(b, r); ghost.traverse(function(o){ if(o.isMesh) o.material=gMat; }); ghost.visible=false; scene.add(ghost); })();
 
 /* ---------- parcours ---------- */
 var TRK=[[[0,231],[-119,217],[-231,154],[-280,42],[-224,-84],[-105,-161],[28,-189],[161,-147],[238,-49],[301,63],[266,168],[140,231],[0,231]],
@@ -389,8 +433,8 @@ function lget(k){ try{ return JSON.parse(localStorage.getItem(K+k)); }catch(e){ 
 function lset(k, v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e){} }
 /* Marques : seulement le nom et la vitesse de pointe annoncée. Aucun logo ni dessin d'une autre marque : la planche reste la même, seule sa couleur change.
    ok:1 = chiffre lu sur le site de la marque ; ok:0 = chiffre trouvé ailleurs (presse, forum), à confirmer. */
-var BRANDS=[{ id:"lf", n:"Lite Foil", v:50, c:0x10b9c0, ok:1, logo:1 }, { id:"flite", n:"Fliteboard", v:55, c:0xdcdcd6, ok:1 }, { id:"waydoo", n:"Waydoo", v:52, c:0x30353d, ok:1 },
-  { id:"pwr", n:"PWR-Foil", v:60, c:0xb89a3a, ok:0 }, { id:"lift", n:"Lift Foils", v:50, c:0x1d3557, ok:0 }, { id:"manta", n:"Manta Foils", v:40, c:0x5b6b3a, ok:0 }];
+var BRANDS=[{ id:"lf", n:"Lite Foil", v:50, c:0x10b9c0, ok:1, logo:1 }, { id:"flite", n:"Glideboard", v:55, c:0xdcdcd6, ok:1 }, { id:"waydoo", n:"Wavoo", v:52, c:0x30353d, ok:1 },
+  { id:"pwr", n:"NRG-Foil", v:60, c:0xb89a3a, ok:0 }, { id:"lift", n:"Rise Foils", v:50, c:0x1d3557, ok:0 }, { id:"manta", n:"Raya Foils", v:40, c:0x5b6b3a, ok:0 }];
 var BR=BRANDS[0], best=null, ghostRec=null;
 function vrFor(kmh){ var v=kmh/3.6; return v/(1-(0.0035*v*v+0.05)/(3.5*MOTS[CFG.m].acc*BOARDS[CFG.bd].acc)); }
 function topKmh(){ return Math.round(BR.v*WINGS[CFG.w].top*MOTS[CFG.m].top*BOARDS[CFG.bd].top); }
@@ -557,7 +601,7 @@ function podOff(){ S.podT=0; document.body.classList.remove("inpod"); if(POD.g){
 function podEnd(){ if(!(S.podT>0)) return; podOff(); if(S.st==="end") $("pEnd").hidden=false; }
 function podShow(rows){ if(!POD.g) podBuild(); podOff(); var fx=-Math.sin(S.yaw), fz=-Math.cos(S.yaw), g=POD.g;
   POD.x=S.x+fx*30-fz*12; POD.z=S.z+fz*30+fx*12; POD.ry=Math.atan2(S.x-POD.x, S.z-POD.z); g.position.set(POD.x, 0, POD.z); g.rotation.y=POD.ry; g.visible=true;
-  rows.slice(0, 3).forEach(function(r, i){ var src=r.me ? rider : (bots[r.k-1] && bots[r.k-1].r); if(!src) return; src.userData.pose(1.99, 0, 0, 0); var c=src.clone(true); c.position.set(POD.xs[i], 0.45, -1.5); c.rotation.set(0, 0, 0); c.visible=true; c.userData={ i:i, t0:[3.2, 1.9, 0.6][i] }; g.add(c); POD.cl.push(c);
+  rows.slice(0, 3).forEach(function(r, i){ var src=r.me ? rider : (bots[r.k-1] && bots[r.k-1].r); if(!src) return; var c=makeRider(); ["su", "ve", "he", "sk"].forEach(function(mk){ c.userData.mats[mk].color.copy(src.userData.mats[mk].color); }); c.userData.pose(1.99, 0, 0, 0); c.position.set(POD.xs[i], 0.45, -1.5); c.rotation.set(0, 0, 0); c.visible=true; c.userData={ i:i, t0:[3.2, 1.9, 0.6][i] }; g.add(c); POD.cl.push(c);
     /* récompense : coupe pour le premier, médaille pour les deux autres */
     var aw=new T.Group(), met=new T.MeshStandardMaterial({ color:[0xf2c230, 0xc9d1d9, 0xc8793a][i], roughness:0.25, metalness:0.85 });
     if(i===0){ var pts=[[0.07,0],[0.09,0.02],[0.025,0.06],[0.025,0.16],[0.07,0.2],[0.13,0.3],[0.15,0.42]].map(function(p){ return new T.Vector2(p[0], p[1]); }); aw.add(new T.Mesh(new T.LatheGeometry(pts, 20), met));
