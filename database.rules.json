@@ -1,5 +1,32 @@
 {
   "rules": {
+    "jeu": {
+      "rooms": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && !newData.exists() && data.child('meta/host').val() === auth.uid",
+          "meta": {
+            ".write": "auth != null && $code.length === 4 && (data.exists() ? data.child('host').val() === auth.uid : newData.child('host').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['host','spot','c','st','t0']) && newData.child('host').val() === auth.uid",
+            "host": { ".validate": "newData.isString()" },
+            "spot": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "c": { ".validate": "newData.isNumber()" },
+            "st": { ".validate": "newData.isString() && newData.val().length <= 8" },
+            "t0": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          },
+          "players": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('jeu/rooms/'+$code+'/meta').exists())",
+              ".validate": "newData.hasChildren(['n','s'])",
+              "n": { ".validate": "newData.isString() && newData.val().length <= 16" },
+              "s": { ".validate": "newData.isString() && newData.val().length < 140" },
+              "$other": { ".validate": false }
+            }
+          }
+        }
+      }
+    },
     "precise": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('friends/'+$uid+'/'+auth.uid).exists())",
