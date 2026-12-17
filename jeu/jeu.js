@@ -37,10 +37,16 @@ var SPOTS=(function(){ var B={ hor:[0.62,0.76,0.90], zen:[0.07,0.27,0.66], cloud
         rel:0.18, hmax:90, cliff:34, bw:10, sand:[0.70,0.66,0.58], veg:[0.16,0.34,0.10], dry:[0.06,0.06,0.02], rock:[0.90,0.89,0.85], tree:{ n:900, thr:0.62, hmax:90, col:[0.08,0.20,0.06] }, cyp:0, islH:0,
         b:{ n:90, sp:430, sl:2.6, hm:70, tw:0, th:0, roof:0x4a4f57, pal:[0xf2efe8, 0xd9d4c8, 0xb9654a, 0xc9b79c, 0xe8e4da] } }),
    mk({ id:"usa", n:{ fr:"États-Unis · Floride", en:"USA · Florida", es:"EE. UU. · Florida" }, zen:TROP.zen, deep:[0.004,0.08,0.18], shal:[0.03,0.50,0.50], lag:[0.40,0.80,0.72], wav:0.8, rel:0.05, hmax:20, bw:55, sand:[0.93,0.88,0.76],
-        tree:{ n:600, thr:0.56, hmax:60, col:[0.08,0.24,0.07] }, palm:650, cyp:0, islH:0, b:{ n:300, sp:900, sl:2.6, hm:40, tw:0.6, th:95, roof:0, pal:[0xf4f6f8, 0xcfe3ee, 0x9fc4d6, 0xe8eef2, 0xf7efe0, 0x7fb0c9] } }) ]; })();
-var SP=(function(){ var id=""; try{ id=localStorage.getItem("lf.jeu.spot")||""; }catch(e){} for(var i=0;i<SPOTS.length;i++) if(SPOTS[i].id===id) return SPOTS[i]; return SPOTS[0]; })();
+        tree:{ n:600, thr:0.56, hmax:60, col:[0.08,0.24,0.07] }, palm:650, cyp:0, islH:0, b:{ n:300, sp:900, sl:2.6, hm:40, tw:0.6, th:95, roof:0, pal:[0xf4f6f8, 0xcfe3ee, 0x9fc4d6, 0xe8eef2, 0xf7efe0, 0x7fb0c9] } }),
+   mk({ id:"dubai", n:{ fr:"Dubaï · canaux", en:"Dubai · canals", es:"Dubái · canales" }, city:1, hor:[0.82,0.80,0.74], zen:[0.12,0.34,0.70], cloud:1.3, sun:[-0.42,0.50,-0.55], sunC:0xffe6c4, sunI:3.4, deep:[0.006,0.16,0.20], shal:[0.02,0.46,0.46], lag:[0.40,0.78,0.70], wav:0.35,
+        rel:0.05, hmax:20, bw:60, sand:[0.88,0.78,0.58], veg:[0.66,0.52,0.34], dry:[0.12,0.10,0.07], rock:[0.66,0.48,0.34], tree:{ n:0, thr:9, hmax:0, col:[0,0,0] }, palm:0, cyp:0, islH:0,
+        b:{ n:0, sp:430, sl:2.6, hm:40, tw:0, th:0, roof:0, pal:[0xdfeaf0, 0x9fc4d6, 0x7fa8c4, 0xe9e2d0, 0xc8d6de, 0x5f8fb0, 0xf2ead8] } }) ]; })();
+var DUEL=(function(){ var m=/^#defi-([a-z]+)-([0-2])-(\d{3,6})-(.{0,40})$/.exec(location.hash||""); if(!m) return null; var nm=""; try{ nm=decodeURIComponent(m[4]); }catch(e){} nm=nm.replace(/[<>&"']/g, "").slice(0, 16)||"?"; for(var i=0;i<SPOTS.length;i++) if(SPOTS[i].id===m[1]) return { spot:m[1], c:+m[2], t:+m[3]/100, name:nm }; return null; })();
+function reloadTo(scr){ try{ sessionStorage.setItem("lf.jeu.scr", scr||"setup"); }catch(e){} location.reload(); }
+var SP=(function(){ var id=""; try{ id=localStorage.getItem("lf.jeu.spot")||""; }catch(e){} if(DUEL) id=DUEL.spot; try{ }catch(e){} for(var i=0;i<SPOTS.length;i++) if(SPOTS[i].id===id) return SPOTS[i]; return SPOTS[0]; })();
 /* Personnalisation : circuit, aile, moteur (catégories génériques, pas des produits), couleurs de la planche et du rider. */
 var CFG=(function(){ var c=null; try{ c=JSON.parse(localStorage.getItem("lf.jeu.cfg")); }catch(e){} c=c||{}; function n(k, d, m){ var v=c[k]; c[k]=(typeof v==="number" && v>=0 && v<m) ? Math.floor(v) : d; } n("c",0,3); n("r",1,3); n("b",0,2); n("w",1,3); n("m",2,3); n("bc",0,9); n("su",0,6); n("ve",0,7); n("he",0,5); n("sk",0,4); return c; })();
+if(DUEL) CFG.c=DUEL.c;
 var WINGS=[{ to:3.8, tr:0.85, rr:0.78, top:0.84 }, { to:4.4, tr:1, rr:1, top:0.94 }, { to:5.2, tr:1.14, rr:1.28, top:1 }], MOTS=[{ acc:0.72, top:0.88 }, { acc:1, top:0.95 }, { acc:1.22, top:1 }];
 var COLS={ bc:[0, 0x10b9c0, 0xf2f2ee, 0x16181c, 0xe0483a, 0xf2c230, 0x2c6fd6, 0xe86fb0, 0x3aa655], su:[0x0c7f86, 0x0c0e11, 0xc23b3b, 0x2c56b8, 0xd9a520, 0x8a3fb0], ve:[0x12b4bb, 0xe0483a, 0xf2c230, 0xf26b1d, 0x1b1d22, 0xf2f2ee, 0xe86fb0], he:[0xf4f5f6, 0x16181c, 0x12b4bb, 0xe0483a, 0xf2c230], sk:[0xc18f6c, 0xf0c8a8, 0x8d5a3c, 0x5a3a28] };
 var CT={ fr:{ c:["Circuit : grand tour", "Circuit : sprint", "Circuit : slalom"], w:["Grande aile · stable", "Aile moyenne", "Petite aile · course"], m:["Moteur éco", "Moteur standard", "Moteur puissant"], bc:"Planche", su:"Combinaison", ve:"Gilet", he:"Casque", sk:"Peau", cfg:" · ce réglage : ", r:["Sans adversaire", "3 adversaires", "5 adversaires"], b:["Mode battle : non", "Mode battle : oui"], it:["Turbo", "Vague", "Bouclier"], hitU:"Touché !", map:"Toucher pour ouvrir la carte", mapT:"Choisis ton spot", you:"Vous", champ:"Championnat · 8 manches", quit:"Quitter le championnat", rnd:"Manche", next:"Manche suivante", pts:"pts", fin:"Classement final", win:"Vous êtes champion !", menu:"Retour au menu", gen:"Classement général" },
@@ -67,7 +73,9 @@ function vnoise(x, y){ var xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi,
 function fbm(x, y){ var s=0, a=0.5; for(var i=0;i<4;i++){ s+=a*vnoise(x,y); x*=2.03; y*=2.03; a*=0.5; } return s; }
 var COAST=330, ISL={ x:470, z:40, r:95, h:SP.islH };
 function inland(x, z){ return -(z+COAST) + 80*Math.sin(x/300) + 45*Math.sin(x/121+1.3); }
+function distTrack(x, z){ var m=1e9; for(var i=1;i<PTS.length;i++){ var a=PTS[i-1], b=PTS[i], dx=b[0]-a[0], dz=b[1]-a[1], t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz); t=t<0 ? 0 : t>1 ? 1 : t; var d=Math.hypot(x-a[0]-dx*t, z-a[1]-dz*t); if(d<m) m=d; } return m; }
 function ground(x, z){
+  if(SP.city && typeof PTS!=="undefined" && PTS){ var dc=distTrack(x, z); if(dc>21 && dc<92) return 1.4; }
   var d=inland(x, z), h;
   if(d>0){ var n=fbm(x/260+3.1, z/260+7.7), n2=fbm(x/38+1.7, z/38+4.2); h=Math.pow(d, 0.86)*(0.35+1.05*n)*SP.rel+Math.min(1, d/40)*(n2-0.5)*9*Math.min(1, SP.rel*2.5); h=Math.min(h, SP.hmax*(1+0.2*n)); if(d<26) h*=d/26; h=Math.max(h, d*0.03, Math.min(3.2, d*0.12));
     if(SP.cliff){ var cf=Math.max(0, Math.min(1, (d-9)/13)); h=Math.max(h, SP.cliff*cf*cf*(3-2*cf)*(0.75+0.5*fbm(x/170+9, 2.2))); } } else h=d*0.07;
@@ -276,6 +284,19 @@ function buoy(big){ var g=new T.Group(), s=big?1.6:1, pts=[], i; for(i=0;i<=14;i
   ban.position.set(G0.x, 6.2, G0.z); ban.rotation.y=Math.atan2(G0.dx, G0.dz)+Math.PI; scene.add(ban);
   [0,1].forEach(function(k){ var po=new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 6.4, 10), bWh); po.position.set(k?G0.bx:G0.ax, 3.8, k?G0.bz:G0.az); scene.add(po); });
 })();
+if(SP.city) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(), v=new T.Vector3(), i, x, z, d;
+  var geo=new T.PlaneGeometry(960, 780, 240, 195).rotateX(-Math.PI/2); geo.translate(10, 0, 25); var p=geo.attributes.position, col=new Float32Array(p.count*3);
+  for(i=0;i<p.count;i++){ x=p.getX(i); z=p.getZ(i); d=distTrack(x, z); var on=d>21 && d<92, n=fbm(x/9, z/9); p.setY(i, on ? 1.4 : -3); var g=on ? 0.70+0.14*n : 0.4; col[i*3]=g*1.02; col[i*3+1]=g*0.97; col[i*3+2]=g*0.86; }
+  geo.setAttribute("color", new T.BufferAttribute(col, 3)); geo.computeVertexNormals(); var quay=new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors:true, roughness:0.9, envMapIntensity:0.5 })); quay.receiveShadow=true; scene.add(quay);
+  var N=460, k=0, tw=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(0,0.5,0), detail(new T.MeshStandardMaterial({ roughness:0.35, metalness:0.25, envMapIntensity:1.1 }), 0.8, true), N), pal=SP.b.pal;
+  for(i=0;i<40000 && k<N;i++){ x=-460+hash(i,81)*940; z=-350+hash(i,83)*760; d=distTrack(x, z); if(d<36 || d>80 || hash(i,85)>0.5) continue; var w=12+hash(i,87)*13, hh=28+Math.pow(hash(i,89), 2.2)*190; if(d<46) hh=Math.min(hh, 70);
+    q.setFromAxisAngle(UP, Math.floor(hash(i,91)*4)*0.39); sc.set(w, hh, w*(0.8+hash(i,93)*0.5)); v.set(x, 1.3, z); m.compose(v, q, sc); tw.setMatrixAt(k, m); tw.setColorAt(k, c.setHex(pal[Math.floor(hash(i,95)*pal.length)])); k++; }
+  tw.count=k; scene.add(tw);
+  var cx=0, cz=0; for(i=0;i<PTS.length-1;i++){ cx+=PTS[i][0]; cz+=PTS[i][1]; } cx/=PTS.length-1; cz/=PTS.length-1; /* grande flèche au centre de la boucle : forme de notre invention */
+  var sp=new T.Group(), sm=new T.MeshStandardMaterial({ color:0xcfdde6, roughness:0.25, metalness:0.5, envMapIntensity:1.2 }), hh0=0, R=[[26,120],[19,100],[12,90],[5,70],[1.2,60]]; R.forEach(function(r){ var e=new T.Mesh(new T.CylinderGeometry(r[0]*0.72, r[0], r[1], 7), sm); e.position.y=hh0+r[1]/2; hh0+=r[1]; sp.add(e); }); sp.position.set(cx, 1.3, cz); scene.add(sp);
+  var PN=260, pk=0, tr=new T.InstancedMesh(new T.CylinderGeometry(0.16, 0.26, 7, 6).translate(0, 3.5, 0), new T.MeshStandardMaterial({ color:0x6b5540, roughness:1 }), PN), cr=new T.InstancedMesh(new T.IcosahedronGeometry(2.6, 1).scale(1, 0.38, 1).translate(0, 7.2, 0), new T.MeshStandardMaterial({ color:0x2f6b22, roughness:0.85, flatShading:true }), PN);
+  for(i=0;i<30000 && pk<PN;i++){ x=-430+hash(i,61)*880; z=-320+hash(i,63)*700; d=distTrack(x, z); if(d<24 || d>29) continue; var s2=0.8+hash(i,65)*0.5; q.setFromAxisAngle(UP, hash(i,67)*6.28); sc.set(s2, s2, s2); v.set(x, 1.3, z); m.compose(v, q, sc); tr.setMatrixAt(pk, m); cr.setMatrixAt(pk, m); pk++; }
+  tr.count=cr.count=pk; scene.add(tr, cr); })();
 var mark=new T.Mesh(new T.ConeGeometry(1.1, 2.2, 4), new T.MeshBasicMaterial({ color:0x35e0d0, transparent:true, opacity:0.9 })); mark.rotation.x=Math.PI; scene.add(mark);
 
 /* ---------- sillage et embruns ---------- */
@@ -355,6 +376,9 @@ function say(txt, small, dur){ var e=$("msg"); e.textContent=txt; e.className="h
 /* ---------- adversaires (pilotés par le jeu) et championnat ---------- */
 var CHAMP=lget("champ"); if(!(CHAMP && CHAMP.on && Array.isArray(CHAMP.pts) && CHAMP.pts.length===6 && CHAMP.round>=0 && CHAMP.round<8)) CHAMP=null;
 var bots=[], PTSC=[10, 8, 6, 5, 4, 3];
+var HT={ fr:{ sub:"COURSE 3D", m1:"Course simple", d1:"Un spot, un circuit, tes réglages", m2:"Championnat du monde", d2:"8 manches, 8 spots, des points à chaque arrivée", d2b:"Reprendre · manche ", d4:"Attrape les caisses dans l'eau : turbo, vague à tirer, bouclier", m3:"Multijoueur", d3:"Défie un ami : ton temps à battre, envoyé par lien", menu:"‹ Menu", mt:"Multijoueur", mp:"Fais un temps, envoie le lien à un ami : il court sur le même spot et le même circuit et doit te battre. La course en direct à plusieurs arrive plus tard.", nm:"Ton pseudo", mgo:"Faire un temps à envoyer", send:"Défier un ami avec ce temps", copied:"Lien copié : colle-le dans un message", duel:"Défi de ", take:"Relever le défi", quitD:"Quitter le défi", won:"Défi gagné !", lost:"Défi perdu", shareT:"Bats mon temps sur Lite Foil Course 3D : " },
+  en:{ sub:"3D RACE", m1:"Single race", d1:"One spot, one track, your setup", m2:"World championship", d2:"8 rounds, 8 spots, points at every finish", d2b:"Resume · round ", d4:"Grab the crates on the water: turbo, wave to shoot, shield", m3:"Multiplayer", d3:"Challenge a friend: your time to beat, sent by link", menu:"‹ Menu", mt:"Multiplayer", mp:"Set a time, send the link to a friend: they race on the same spot and track and must beat you. Live multiplayer racing comes later.", nm:"Your nickname", mgo:"Set a time to send", send:"Challenge a friend with this time", copied:"Link copied: paste it in a message", duel:"Challenge from ", take:"Take the challenge", quitD:"Quit the challenge", won:"Challenge won!", lost:"Challenge lost", shareT:"Beat my time on Lite Foil 3D Race: " },
+  es:{ sub:"CARRERA 3D", m1:"Carrera simple", d1:"Un spot, un circuito, tus ajustes", m2:"Campeonato del mundo", d2:"8 mangas, 8 spots, puntos en cada llegada", d2b:"Continuar · manga ", d4:"Coge las cajas en el agua: turbo, ola para disparar, escudo", m3:"Multijugador", d3:"Reta a un amigo: tu tiempo a batir, enviado por enlace", menu:"‹ Menú", mt:"Multijugador", mp:"Haz un tiempo, envía el enlace a un amigo: corre en el mismo spot y circuito y debe ganarte. La carrera en directo llegará más adelante.", nm:"Tu apodo", mgo:"Hacer un tiempo para enviar", send:"Retar a un amigo con este tiempo", copied:"Enlace copiado: pégalo en un mensaje", duel:"Reto de ", take:"Aceptar el reto", quitD:"Salir del reto", won:"¡Reto ganado!", lost:"Reto perdido", shareT:"Bate mi tiempo en Lite Foil Carrera 3D: " } }[LG];
 (function(){ var oth=BRANDS.filter(function(b){ return !b.logo; }); for(var i=0;i<5;i++){ var br=oth[i%oth.length], g=new T.Group(), n0=LOGOS.length, bd=makeBoard(), rd=makeRider(), mat=turq.clone(); mat.color.setHex(br.c);
     LOGOS.splice(n0).forEach(function(l){ l.visible=false; }); g.add(bd, rd); g.traverse(function(o){ if(o.isMesh && o.material===turq) o.material=mat; });
     var mm=rd.userData.mats; mm.su.color.setHex(COLS.su[(i+1)%6]); mm.ve.color.setHex(COLS.ve[(i+1)%7]); mm.he.color.setHex(COLS.he[(i+1)%5]); mm.sk.color.setHex(COLS.sk[(i+2)%4]);
@@ -403,8 +427,12 @@ function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); if(rec){ b
     if(CHAMP){ rows.forEach(function(r, i){ CHAMP.pts[r.k]+=PTSC[i]||0; }); CHAMP.round++; var gen=[{ n:CT.you, me:1, k:0 }].concat(bots.map(function(b, i){ return { n:b.br.n, k:i+1 }; })); gen.sort(function(a, b){ return CHAMP.pts[b.k]-CHAMP.pts[a.k]; });
       var last=CHAMP.round>=8; er.innerHTML+='<div style="margin:10px 0 4px;font-weight:800;opacity:.85">'+(last ? CT.fin : CT.gen+" · "+CT.rnd.toLowerCase()+" "+CHAMP.round+" / 8")+'</div>'+tableHtml(gen, function(r){ return CHAMP.pts[r.k]+" "+CT.pts; });
       if(last){ if(gen[0].me) $("eTitle").textContent=CT.win; lset("champ", null); $("bAgain").textContent=CT.menu; S.cNext="menu"; } else { lset("champ", CHAMP); $("bAgain").textContent=CT.next; S.cNext="next"; } } }
+  var bd=$("bDuel"), ed=$("eDuel"); ed.textContent=DUEL ? (HT.duel+DUEL.name+" : "+fmt(DUEL.t)+"  →  "+(t<DUEL.t ? HT.won : HT.lost)) : ""; bd.hidden=!!CHAMP; bd.textContent=HT.send;
+  bd.onclick=function(){ var nm=""; try{ nm=localStorage.getItem("lf.jeu.name")||""; }catch(e){} var url=location.origin+location.pathname+"#defi-"+SP.id+"-"+CFG.c+"-"+Math.round(t*100)+"-"+encodeURIComponent(nm||"?"), txt=HT.shareT+fmt(t);
+    function cp(){ try{ navigator.clipboard.writeText(txt+" "+url).then(function(){ bd.textContent=HT.copied; }, function(){ window.prompt(HT.copied, url); }); }catch(e){ window.prompt(HT.copied, url); } }
+    if(navigator.share){ navigator.share({ text:txt, url:url }).catch(function(){}); } else cp(); };
   $("pEnd").hidden=false; ding(520); ding(784); }
-function champGo(round){ try{ localStorage.setItem("lf.jeu.spot", SPOTS[round%SPOTS.length].id); }catch(e){} CFG.c=round%3; saveCfg(); location.reload(); }
+function champGo(round){ try{ localStorage.setItem("lf.jeu.spot", SPOTS[round%SPOTS.length].id); }catch(e){} CFG.c=round%3; saveCfg(); reloadTo(); }
 
 /* ---------- commandes ---------- */
 addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") S.camM=(S.camM+1)%3; if(e.code==="KeyM" || e.code==="KeyB") nextMode(); if(e.code==="KeyE" || e.code==="ShiftLeft" || e.code==="ShiftRight") useItem(); if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
@@ -421,8 +449,20 @@ function askTilt(){ try{ if(window.DeviceOrientationEvent && DeviceOrientationEv
 function tiltLabel(){ $("bTilt").textContent=S.tilt ? TX.tiltOn : TX.tiltOff; }
 $("bTilt").onclick=function(){ S.tilt=!S.tilt; lset("tilt", S.tilt); if(S.tilt) askTilt(); tiltLabel(); };
 $("bGo").onclick=function(){ audio(); if(S.tilt) askTilt(); reset(); };
-$("bAgain").onclick=function(){ if(S.cNext==="next"){ champGo(CHAMP.round); return; } if(S.cNext==="menu"){ location.reload(); return; } audio(); if(S.tilt) askTilt(); reset(); };
-(function(){ var b=$("bChamp"), inf=$("chI"); if(CHAMP){ b.textContent=CT.quit; inf.textContent=CT.champ.split(" · ")[0]+" · "+CT.rnd.toLowerCase()+" "+(CHAMP.round+1)+" / 8 · "+CHAMP.pts[0]+" "+CT.pts; $("sPrev").style.visibility=$("sNext").style.visibility="hidden"; b.onclick=function(){ lset("champ", null); location.reload(); }; }
+(function(){ var scr=""; try{ scr=sessionStorage.getItem("lf.jeu.scr")||""; sessionStorage.removeItem("lf.jeu.scr"); }catch(e){}
+  function home(on){ $("pHome").hidden=!on; $("pStart").hidden=on; $("pMulti").hidden=true; }
+  $("hSub").textContent=HT.sub; $("h1t").textContent=HT.m1; $("h1d").textContent=HT.d1; $("h2t").textContent=HT.m2; $("h2d").textContent=CHAMP ? HT.d2b+(CHAMP.round+1)+" / 8 · "+CHAMP.pts[0]+" "+CT.pts : HT.d2; $("h3t").textContent=HT.m3; $("h3d").textContent=HT.d3;
+  $("bMenu").textContent=HT.menu; $("bMenu").onclick=function(){ home(true); }; $("mlT").textContent=HT.mt; $("mlP").textContent=HT.mp; $("mlN").placeholder=HT.nm; $("mlGo").textContent=HT.mgo; $("mlBack").textContent=HT.menu;
+  try{ $("mlN").value=localStorage.getItem("lf.jeu.name")||""; }catch(e){} $("mlN").oninput=function(){ try{ localStorage.setItem("lf.jeu.name", this.value.replace(/[<>&"']/g, "").slice(0, 16)); }catch(e){} };
+  $("hm1").onclick=function(){ if(CHAMP || CFG.b){ lset("champ", null); CFG.b=0; saveCfg(); reloadTo("setup"); return; } home(false); };
+  $("h4t").textContent="Battle"; $("h4d").textContent=HT.d4; $("hm4").onclick=function(){ lset("champ", null); CFG.b=1; if(!CFG.r) CFG.r=1; saveCfg(); reloadTo("setup"); };
+  $("hm2").onclick=function(){ if(CHAMP) home(false); else $("bChamp").onclick(); };
+  $("hm3").onclick=function(){ $("pHome").hidden=true; $("pMulti").hidden=false; }; $("mlBack").onclick=function(){ home(true); }; $("mlGo").onclick=function(){ if(CHAMP){ lset("champ", null); reloadTo("setup"); return; } home(false); };
+  var hd=$("hDuel"); if(DUEL){ var ds=SPOTS.filter(function(p){ return p.id===DUEL.spot; })[0]; hd.hidden=false; $("hDt").textContent=HT.duel+DUEL.name+" : "+fmt(DUEL.t)+" · "+(ds.n[LG]||ds.n.fr); $("hDgo").textContent=HT.take; $("hDq").textContent=HT.quitD;
+    $("hDgo").onclick=function(){ home(false); }; $("hDq").onclick=function(){ try{ history.replaceState(null, "", location.pathname); }catch(e){ location.hash=""; } reloadTo("home"); }; $("sPrev").style.visibility=$("sNext").style.visibility="hidden"; }
+  home(scr!=="setup"); })();
+$("bAgain").onclick=function(){ if(S.cNext==="next"){ champGo(CHAMP.round); return; } if(S.cNext==="menu"){ reloadTo("home"); return; } audio(); if(S.tilt) askTilt(); reset(); };
+(function(){ var b=$("bChamp"), inf=$("chI"); if(CHAMP){ b.textContent=CT.quit; inf.textContent=CT.champ.split(" · ")[0]+" · "+CT.rnd.toLowerCase()+" "+(CHAMP.round+1)+" / 8 · "+CHAMP.pts[0]+" "+CT.pts; $("sPrev").style.visibility=$("sNext").style.visibility="hidden"; b.onclick=function(){ lset("champ", null); reloadTo("home"); }; }
   else { b.textContent=CT.champ; inf.textContent=""; b.onclick=function(){ lset("champ", { on:1, round:0, pts:[0, 0, 0, 0, 0, 0] }); champGo(0); }; } })();
 $("bRe").onclick=function(){ audio(); reset(); }; $("bCam").onclick=function(){ S.camM=(S.camM+1)%3; };
 $("bSnd").onclick=function(){ sndOn=!sndOn; this.style.opacity=sndOn?1:0.45; if(AU) AU.mg.gain.value=sndOn ? 0.9 : 0; else audio(); };
@@ -435,25 +475,25 @@ $("tTitle").textContent=TX.title; $("tIntro").textContent=TX.intro; $("bGo").tex
 $("tMed").innerHTML="<span>● "+TX.gold+" "+fmt(MED[0])+"</span><span>● "+TX.silver+" "+fmt(MED[1])+"</span><span>● "+TX.bronze+" "+fmt(MED[2])+"</span>";
 (function(){ var id=lget("brand"), i=0; BRANDS.forEach(function(b, k){ if(b.id===id) i=k; }); setBrand(i); })();
 (function(){ var i=SPOTS.indexOf(SP), tm=0; function show(){ var p=SPOTS[i]; $("spN").textContent="📍 "+(p.n[LG]||p.n.fr); $("spD").textContent=CHAMP ? TX.spotNote : CT.map; } show();
-  function go(d){ i=(i+d+SPOTS.length)%SPOTS.length; show(); try{ localStorage.setItem("lf.jeu.spot", SPOTS[i].id); }catch(e){} clearTimeout(tm); tm=setTimeout(function(){ location.reload(); }, 900); }
+  function go(d){ i=(i+d+SPOTS.length)%SPOTS.length; show(); try{ localStorage.setItem("lf.jeu.spot", SPOTS[i].id); }catch(e){} clearTimeout(tm); tm=setTimeout(function(){ reloadTo(); }, 900); }
   $("sPrev").onclick=function(){ go(-1); }; $("sNext").onclick=function(){ go(1); };
   /* carte du monde dessinée à la main (contours très simplifiés), une épingle par spot */
-  var W=340, H=200, PIN={ canet:[3, 42.7, 196, 92], nice:[7.3, 43.7, 292, 74], monaco:[8.6, 44.6, 288, 42], angleterre:[-1.3, 50.9, 186, 20], egypte:[33.8, 27.2, 288, 142], martinique:[-61, 14.2, 140, 176], guadeloupe:[-61.6, 16.6, 132, 142], usa:[-80.1, 25.8, 62, 96] };
-  function X(lo){ return (lo+100)*W/150; } function Y(la){ return (62-la)*H/60; }
+  var W=340, H=200, PIN={ canet:[3, 42.7, 196, 92], nice:[7.3, 43.7, 292, 74], monaco:[8.6, 44.6, 288, 42], angleterre:[-1.3, 50.9, 186, 20], egypte:[33.8, 27.2, 262, 150], dubai:[55.3, 25.2, 300, 108], martinique:[-61, 14.2, 140, 176], guadeloupe:[-61.6, 16.6, 132, 142], usa:[-80.1, 25.8, 62, 96] };
+  function X(lo){ return (lo+100)*W/160; } function Y(la){ return (62-la)*H/60; }
   var LAND=[[[-100,62],[-65,62],[-55,52],[-66,44],[-70,41],[-76,35],[-81,31],[-80,25],[-82,26],[-84,30],[-90,29],[-97,26],[-97,20],[-92,15],[-88,16],[-84,10],[-78,8],[-75,11],[-62,10],[-52,5],[-50,2],[-100,2]],
     [[-85,22],[-75,20],[-74,21],[-82,23]], [[-74,18.5],[-68.5,18.3],[-70,20]], [[-5.5,50],[1.5,51],[0,53.5],[-2,56],[-5,58.5],[-6,56],[-3,54],[-5,52]], [[-10,52],[-6,52],[-6,55],[-9,54.5]],
-    [[-9,43],[-9,37],[-5.5,36],[-2,36.7],[0,38.7],[3,41.8],[3.2,43.3],[6.5,43],[9,44.3],[12.5,41.5],[16,38],[18,40],[13,45.5],[19.5,41.5],[23,37],[24,40.5],[29,41],[36,36.5],[36,32],[34.5,31],[35,29.5],[39,21],[43,13],[50,15],[50,62],[5,62],[8,54],[4,52],[1.5,50.5],[-4.5,48.5],[-1.5,47],[-1.5,43.5]],
-    [[-6,35.8],[10,37],[11,33.5],[20,32.5],[32,31.2],[34,29.5],[35.5,24],[37.5,18],[43,11.5],[50,11],[50,2],[-8,2],[-8,5],[-15,11],[-17,15],[-17,21],[-10,29]]];
+    [[-9,43],[-9,37],[-5.5,36],[-2,36.7],[0,38.7],[3,41.8],[3.2,43.3],[6.5,43],[9,44.3],[12.5,41.5],[16,38],[18,40],[13,45.5],[19.5,41.5],[23,37],[24,40.5],[29,41],[36,36.5],[36,32],[34.5,31],[35,29.5],[39,21],[43,13],[52,17],[59,22],[56,25.5],[51,24.5],[48,29.5],[51,30],[57,26],[60,25.5],[60,62],[5,62],[8,54],[4,52],[1.5,50.5],[-4.5,48.5],[-1.5,47],[-1.5,43.5]],
+    [[-6,35.8],[10,37],[11,33.5],[20,32.5],[32,31.2],[34,29.5],[35.5,24],[37.5,18],[43,11.5],[51,11.5],[47,3],[47,2],[-8,2],[-8,5],[-15,11],[-17,15],[-17,21],[-10,29]]];
   function drawMapW(){ var cv=$("wm"), c=cv.getContext("2d"), k, j; c.setTransform(2,0,0,2,0,0); c.fillStyle="#0a3a55"; c.fillRect(0,0,W,H); c.fillStyle="#1f6f5c"; c.strokeStyle="#35e0d0"; c.lineWidth=0.8;
     LAND.forEach(function(P){ c.beginPath(); P.forEach(function(q, n){ if(n) c.lineTo(X(q[0]), Y(q[1])); else c.moveTo(X(q[0]), Y(q[1])); }); c.closePath(); c.fill(); c.stroke(); });
     for(k in PIN){ var q=PIN[k], px=X(q[0]), py=Y(q[1]), me=k===SPOTS[i].id; c.strokeStyle="rgba(255,255,255,.7)"; c.lineWidth=1; c.beginPath(); c.moveTo(px, py); c.lineTo(q[2], q[3]); c.stroke(); c.fillStyle=me ? "#ffd66b" : "#fff"; c.beginPath(); c.arc(px, py, me ? 4 : 3, 0, 7); c.fill(); } }
   var mw=$("mapW"); SPOTS.forEach(function(p, n){ var q=PIN[p.id], b=document.createElement("button"); b.textContent=(p.n[LG]||p.n.fr).split(" · ")[0]; b.className="pin"+(p===SP ? " on" : ""); b.style.left=(q[2]/W*100)+"%"; b.style.top=(q[3]/H*100)+"%";
-    b.onclick=function(){ try{ localStorage.setItem("lf.jeu.spot", p.id); }catch(e){} location.reload(); }; mw.appendChild(b); });
-  $("mT").textContent=CT.mapT; $("spN").parentNode.onclick=function(){ if(CHAMP) return; drawMapW(); $("pMap").hidden=false; }; $("mClose").onclick=function(){ $("pMap").hidden=true; };
+    b.onclick=function(){ try{ localStorage.setItem("lf.jeu.spot", p.id); }catch(e){} reloadTo(); }; mw.appendChild(b); });
+  $("mT").textContent=CT.mapT; $("spN").parentNode.onclick=function(){ if(CHAMP || DUEL) return; drawMapW(); $("pMap").hidden=false; }; $("mClose").onclick=function(){ $("pMap").hidden=true; };
   $("bItem").onclick=useItem; })();
 (function(){ var box=$("cfg"); function chip(k){ var c=COLS[k][CFG[k]] || BR.c; return '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-left:6px;border:1px solid rgba(255,255,255,.6);background:#'+("00000"+c.toString(16)).slice(-6)+'"></span>'; }
-  function draw(){ box.innerHTML=""; ["c","r","b","w","m","bc","su","ve","he","sk"].forEach(function(k){ if(CHAMP && (k==="c" || k==="r")) return; var b=document.createElement("button"), col=!!COLS[k]; if(col) b.innerHTML=CT[k]+chip(k); else b.textContent=CT[k][CFG[k]]; if(!col) b.className="w";
-      b.onclick=function(){ CFG[k]=(CFG[k]+1)%(col ? COLS[k].length : CT[k].length); saveCfg(); if(k==="c"){ b.textContent=CT.c[CFG.c]; setTimeout(function(){ location.reload(); }, 500); return; } applyCfg(); draw(); }; box.appendChild(b); }); }
+  function draw(){ box.innerHTML=""; ["c","r","b","w","m","bc","su","ve","he","sk"].forEach(function(k){ if((CHAMP && (k==="c" || k==="r")) || (DUEL && k==="c")) return; var b=document.createElement("button"), col=!!COLS[k]; if(col) b.innerHTML=CT[k]+chip(k); else b.textContent=CT[k][CFG[k]]; if(!col) b.className="w";
+      b.onclick=function(){ CFG[k]=(CFG[k]+1)%(col ? COLS[k].length : CT[k].length); saveCfg(); if(k==="c"){ b.textContent=CT.c[CFG.c]; setTimeout(function(){ reloadTo(); }, 500); return; } applyCfg(); draw(); }; box.appendChild(b); }); }
   draw(); $("bPrev").addEventListener("click", draw); $("bNext").addEventListener("click", draw); })();
 $("bPrev").onclick=function(){ setBrand(BRANDS.indexOf(BR)-1); }; $("bNext").onclick=function(){ setBrand(BRANDS.indexOf(BR)+1); };
 S.tilt=touch && lget("tilt")!==false; if(!touch) $("bTilt").hidden=true; tiltLabel();
