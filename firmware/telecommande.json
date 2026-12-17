@@ -1,9 +1,9 @@
 {
   "product": "telecommande",
-  "version": "1.18.8",
-  "file": "telecommande-1.18.8.bin",
-  "size": 1760416,
-  "md5": "7f5d1250e0c05dffc43eba850bf22e79",
-  "date": "2026-12-15",
-  "notes": "Écran RACE refait : chiffres de course lissés, tout est écarté des coins. Les modes montent puis redescendent (L M H R, puis R H M L)."
+  "version": "1.18.9",
+  "file": "telecommande-1.18.9.bin",
+  "size": 1775600,
+  "md5": "fca248e1a2fccd79340b821cd03315a3",
+  "date": "2026-12-17",
+  "notes": "Écrans LOW, MED et HIGH recalés : arc de vitesse plus vif, vitesse, km/h, watts et minutes mieux espacés."
 }
