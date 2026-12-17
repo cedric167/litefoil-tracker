@@ -582,6 +582,7 @@ $("tMed").innerHTML="<span>● "+TX.gold+" "+fmt(MED[0])+"</span><span>● "+TX.
   SPOTS.forEach(function(p, n){ var q=NODE[p.id], b=document.createElement("button"); b.innerHTML='<i>'+q[2]+'</i><b>'+(p.n[LG]||p.n.fr).split(" · ")[0]+'</b>'; b.style.left=q[0]+"%"; b.style.top=q[1]+"%"; b.onclick=function(){ sel=n; drawMapW(); }; btn[p.id]=b; mw.appendChild(b); });
   $("mGo").onclick=function(){ if(SPOTS[sel]===SP){ $("pMap").hidden=true; return; } try{ localStorage.setItem("lf.jeu.spot", SPOTS[sel].id); }catch(e){} reloadTo(); };
   $("mT").textContent=CT.mapT; $("spN").parentNode.onclick=function(){ if(CHAMP || DUEL) return; drawMapW(); $("pMap").hidden=false; }; $("mClose").onclick=function(){ $("pMap").hidden=true; };
+  (function(){ var rb=$("bRear"); function on(e){ e.preventDefault(); e.stopPropagation(); S.rear=1; } function off(e){ if(e) e.preventDefault(); S.rear=0; } ["pointerdown", "touchstart"].forEach(function(ev){ rb.addEventListener(ev, on, { passive:false }); }); ["pointerup", "pointercancel", "pointerleave", "touchend", "touchcancel"].forEach(function(ev){ rb.addEventListener(ev, off, { passive:false }); }); })();
   $("bJump").textContent=JT.j; ["pointerdown", "touchstart"].forEach(function(ev){ $("bJump").addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); S.jq=1; }, { passive:false }); });
   $("bItem").onclick=useItem; ["pointerdown", "touchstart"].forEach(function(ev){ $("bItem").addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); useItem(); }, { passive:false }); }); })();
 (function(){ var box=$("cfg"); function chip(k){ var c=COLS[k][CFG[k]] || BR.c; return '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-left:6px;border:1px solid rgba(255,255,255,.6);background:#'+("00000"+c.toString(16)).slice(-6)+'"></span>'; }
@@ -600,7 +601,7 @@ var CUR=[], curTex=(function(){ var cv=document.createElement("canvas"); cv.widt
 function step(dt){
   botsStep(dt); bump(dt); battleStep(dt); if(MP.on) mpSend(dt);
   if(S.boost>0 && !battleOn()) S.boost-=dt; if(S.boost>0 && S.st==="run") splash(S.x+Math.sin(S.hd)*1.2, 0.3, S.z+Math.cos(S.hd)*1.2, 0, 0, 7, 4.5); curTex.offset.y-=dt*1.6;
-  var jb=$("bJump"), jshow=touch && S.st==="run"; if(jb.hidden===jshow) jb.hidden=!jshow;
+  var jb=$("bJump"), jshow=touch && S.st==="run"; if(jb.hidden===jshow){ jb.hidden=!jshow; $("bRear").hidden=!jshow; if(!jshow) S.rear=0; }
   var thr=0, st=0;
   if(S.st==="run"){ thr=Math.max(tThr, (keys.ArrowUp||keys.KeyW||keys.Space) ? 1 : 0); st=(keys.ArrowLeft||keys.KeyA ? 1 : 0)-(keys.ArrowRight||keys.KeyD ? 1 : 0); if(st===0) st=-(stId!=null ? tSteer : (S.tilt && S.tiltOk ? S.tv : 0)); if(keys.ArrowDown||keys.KeyS) thr=0; }
   if(S.fall>0){ thr=0; st=0; }
@@ -736,6 +737,8 @@ function frame(){
     else { if(S.rpSh!==sh){ S.rpSh=sh; S.rpX=S.x+fx*34-fz*5; S.rpZ=S.z+fz*34+fx*5; } camPos.set(S.rpX, 2.2, S.rpZ); }
     if(st0<0.05 && sk!==3 && S.rpSh!==sh){ S.rpSh=sh; camPos.copy(tmp); }
     camLook.set(S.x, by+0.9, S.z); }
+  else if(S.rear || keys.KeyV){ /* rétroviseur : tant qu'on appuie, la caméra passe devant et regarde derrière */
+    tmp.set(S.x+fx*5.2, Math.max(by+1.7, 0.9), S.z+fz*5.2); camPos.lerp(tmp, Math.min(1, dt*14)); tmp.set(S.x-fx*6, by+0.9, S.z-fz*6); camLook.lerp(tmp, Math.min(1, dt*14)); }
   else { tmp.set(S.x-fx*cd+fz*S.roll*1.6, Math.max(by+ch, 0.9), S.z-fz*cd-fx*S.roll*1.6); camPos.lerp(tmp, Math.min(1, dt*(fp ? 16 : S.camM===3 ? 2 : 4.2))); tmp.set(S.x+fx*(fp ? 16 : 5), by+(fp ? 1.1 : 0.95), S.z+fz*(fp ? 16 : 5)); camLook.lerp(tmp, Math.min(1, dt*(fp ? 14 : 7))); }
   var cw=waveH(camPos.x, camPos.z, time)+0.45; if(camPos.y<cw) camPos.y=cw;
   var sk=Math.max(0, S.v-9)*0.0016; cam.position.copy(camPos); cam.position.x+=Math.sin(time*37)*sk; cam.position.y+=Math.sin(time*43+1)*sk;
