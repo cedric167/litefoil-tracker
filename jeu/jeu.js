@@ -214,15 +214,23 @@ function makeRider(){
    { P:[0,0.43,0.22], N:[0,0.87,0.03], H:[0,1.03,-0.02], SF:[-0.19,0.84,0.04], SB:[0.19,0.84,0.04], EF:[-0.255,0.59,-0.11], EB:[0.255,0.59,-0.11], HF:[-0.235,0.37,-0.30], HB:[0.235,0.37,-0.30], KF:[-0.10,0.085,-0.05], KB:[0.10,0.085,-0.05], AF:[-0.10,0.075,0.42], AB:[0.10,0.075,0.42], TF:[-0.10,0.045,0.56], TB:[0.10,0.045,0.56], U:[0,1,-0.12] },
    { P:[0.035,0.92,0.06], N:[0.07,1.42,-0.02], H:[0.082,1.60,-0.05], SF:[0.065,1.385,-0.185], SB:[0.065,1.385,0.185], EF:[0.165,1.175,-0.39], EB:[0.155,1.165,0.39], HF:[0.27,1.10,-0.565], HB:[0.30,1.05,0.495], KF:[0.075,0.51,-0.19], KB:[0.085,0.51,0.30], AF:[0.01,0.10,-0.27], AB:[0.02,0.10,0.38], TF:[0.14,0.05,-0.29], TB:[0.15,0.05,0.40], U:[0,1,0] } ];
   var J={}, k, segs=[], ST=POSE[2]; for(k in ST) J[k]=new T.Vector3();
-  function seg(a, b, r, mat, r2, sx, sz, torso){ var va=new T.Vector3().fromArray(ST[a]), L=va.distanceTo(new T.Vector3().fromArray(ST[b])), m=limb([0,-L/2,0],[0,L/2,0], r, mat, r2); g.add(m); segs.push({ m:m, a:a, b:b, L:L, sx:sx||1, sz:sz||1, t:!!torso }); }
-  seg("AF","KF",0.043,suit,0.058); seg("KF","P",0.06,suit,0.082); seg("AB","KB",0.043,suit,0.058); seg("KB","P",0.06,suit,0.082);
-  seg("AF","TF",0.045,suit); seg("AB","TB",0.045,suit); seg("P","N",0.118,suit,0.125,0.86,1.12,true);
-  seg("SF","EF",0.050,suit2,0.040); seg("EF","HF",0.040,suit,0.031); seg("SB","EB",0.050,suit2,0.040); seg("EB","HB",0.040,suit,0.031); seg("N","H",0.047,skin);
-  var pel=new T.Mesh(new T.SphereGeometry(0.135, 18, 14), suit); pel.scale.set(0.95,0.82,1.12); var ch=new T.Mesh(new T.SphereGeometry(0.165, 20, 16), vest); ch.scale.set(0.80,0.95,1.16);
+  function lathe(L, pr, mat){ var pts=[new T.Vector2(0.001, -L/2-pr[0][1]*0.6)], i; for(i=0;i<pr.length;i++) pts.push(new T.Vector2(pr[i][1], -L/2+pr[i][0]*L)); pts.push(new T.Vector2(0.001, L/2+pr[pr.length-1][1]*0.6)); var sp=new T.SplineCurve(pts).getPoints(26); return new T.Mesh(new T.LatheGeometry(sp, 18), mat); }
+  function seg(a, b, r, mat, r2, sx, sz, torso){ var va=new T.Vector3().fromArray(ST[a]), L=va.distanceTo(new T.Vector3().fromArray(ST[b])), m=Array.isArray(r) ? lathe(L, r, mat) : limb([0,-L/2,0],[0,L/2,0], r, mat, r2); g.add(m); segs.push({ m:m, a:a, b:b, L:L, sx:sx||1, sz:sz||1, t:!!torso }); }
+  var CALF=[[0,0.038],[0.25,0.044],[0.62,0.064],[0.85,0.056],[1,0.054]], THIGH=[[0,0.056],[0.2,0.064],[0.6,0.084],[0.9,0.092],[1,0.085]], UARM=[[0,0.054],[0.3,0.052],[0.55,0.049],[1,0.040]], FARM=[[0,0.041],[0.25,0.046],[0.7,0.036],[1,0.030]];
+  seg("AF","KF",CALF,suit); seg("KF","P",THIGH,suit); seg("AB","KB",CALF,suit); seg("KB","P",THIGH,suit);
+  seg("AF","TF",[[0,0.050],[0.5,0.052],[1,0.040]],dark,0,1.25,0.7); seg("AB","TB",[[0,0.050],[0.5,0.052],[1,0.040]],dark,0,1.25,0.7);
+  seg("P","N",[[0,0.120],[0.22,0.108],[0.40,0.112],[0.68,0.140],[0.86,0.128],[0.95,0.085],[1,0.055]],suit,0,0.80,1.16,true);
+  seg("P","N",[[0.30,0.118],[0.42,0.122],[0.68,0.151],[0.84,0.140],[0.90,0.118]],vest,0,0.86,1.14,true); /* gilet d'impact */
+  seg("P","N",[[0.40,0.128],[0.44,0.130],[0.48,0.128]],dark,0,0.86,1.14,true); seg("P","N",[[0.60,0.150],[0.64,0.153],[0.68,0.152]],dark,0,0.86,1.14,true); /* sangles */
+  seg("SF","EF",UARM,suit2); seg("EF","HF",FARM,suit); seg("SB","EB",UARM,suit2); seg("EB","HB",FARM,suit); seg("N","H",0.047,skin);
+  var pel=new T.Mesh(new T.SphereGeometry(0.135, 18, 14), suit); pel.scale.set(0.95,0.82,1.12); var ch=new T.Mesh(new T.SphereGeometry(0.165, 20, 16), vest); ch.scale.set(0.001,0.001,0.001);
   var belt=new T.Group(), st1=new T.Mesh(new T.TorusGeometry(0.143, 0.012, 8, 28), dark); st1.rotation.x=Math.PI/2; st1.scale.set(0.82,1.14,1); belt.add(st1);
   var j1=new T.Mesh(new T.SphereGeometry(0.062, 14, 10), suit2), j2=j1.clone(), h1=new T.Mesh(new T.SphereGeometry(0.042, 12, 10), skin), h2=h1.clone(), rem=new T.Mesh(new T.CapsuleGeometry(0.022, 0.07, 4, 10), turq);
   var hd=new T.Group(), head=new T.Mesh(new T.SphereGeometry(0.1, 22, 18), skin); head.scale.set(0.90,1.10,1.0); var helm=new T.Mesh(new T.SphereGeometry(0.117, 24, 16, 0, Math.PI*2, 0, Math.PI*0.55), white); helm.position.set(0,0.018,0.005); helm.rotation.x=0.10;
-  var vis=new T.Mesh(new T.BoxGeometry(0.105, 0.034, 0.022), dark); vis.position.set(0.003,0.012,-0.098); hd.add(head, helm, vis);
+  var vis=new T.Mesh(new T.BoxGeometry(0.105, 0.034, 0.022), dark); vis.position.set(0.003,0.012,-0.098); vis.scale.set(1.25, 0.9, 1); vis.position.set(0, 0.012, -0.090);
+  var nose=new T.Mesh(new T.ConeGeometry(0.014, 0.036, 8), skin); nose.rotation.x=-Math.PI/2+0.5; nose.position.set(0, -0.022, -0.096); var jaw=new T.Mesh(new T.SphereGeometry(0.062, 14, 10), skin); jaw.scale.set(0.95, 0.7, 0.9); jaw.position.set(0, -0.07, -0.03);
+  var brim=new T.Mesh(new T.CylinderGeometry(0.10, 0.118, 0.012, 20, 1, false, Math.PI*0.75, Math.PI*0.5), white); brim.position.set(0, 0.045, -0.02); var strap=new T.Mesh(new T.TorusGeometry(0.098, 0.006, 6, 20, Math.PI), dark); strap.rotation.set(0, Math.PI/2, Math.PI); strap.position.set(0, -0.005, 0.0);
+  hd.add(head, helm, vis, nose, jaw, brim, strap);
   [0.062,-0.062].forEach(function(o){ var e=new T.Mesh(new T.SphereGeometry(0.03, 10, 8), white); e.position.set(o*1.55,0,0); e.scale.set(0.5,1.2,1.1); hd.add(e); });
   g.add(pel, ch, belt, j1, j2, h1, h2, rem, hd);
   var vx=new T.Vector3(), vy=new T.Vector3(), vz=new T.Vector3(), d=new T.Vector3(), mt=new T.Matrix4(), qT=new T.Quaternion(), a=new T.Vector3(), b=new T.Vector3();
