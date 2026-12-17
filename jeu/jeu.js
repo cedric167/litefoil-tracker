@@ -47,6 +47,10 @@ var SP=(function(){ var id=""; try{ id=localStorage.getItem("lf.jeu.spot")||""; 
 /* Personnalisation : circuit, aile, moteur (catégories génériques, pas des produits), couleurs de la planche et du rider. */
 var CFG=(function(){ var c=null; try{ c=JSON.parse(localStorage.getItem("lf.jeu.cfg")); }catch(e){} c=c||{}; function n(k, d, m){ var v=c[k]; c[k]=(typeof v==="number" && v>=0 && v<m) ? Math.floor(v) : d; } n("c",0,3); n("r",1,3); n("b",0,2); n("w",1,3); n("m",2,3); n("bc",0,9); n("su",0,6); n("ve",0,7); n("he",0,5); n("sk",0,4); return c; })();
 if(DUEL) CFG.c=DUEL.c;
+var BOARDS=[{ id:"cruiser", n:"Cruiser", L:0.84, W:0.35, top:0.90, acc:0.92, tr:0.88, cost:0, col:0x10b9c0 }, { id:"sport", n:"Sport", L:0.76, W:0.31, top:0.94, acc:1, tr:1, cost:0, col:0x10b9c0 },
+  { id:"free", n:"Freestyle", L:0.66, W:0.30, top:0.93, acc:1.06, tr:1.16, cost:150, col:0xf2c230 }, { id:"race", n:"Race", L:0.75, W:0.26, top:0.98, acc:1.06, tr:0.97, cost:400, col:0xe0483a }, { id:"pro", n:"Carbone Pro", L:0.71, W:0.275, top:1, acc:1.14, tr:1.08, cost:900, col:0x16181c }];
+var OWN=(function(){ var o=null; try{ o=JSON.parse(localStorage.getItem("lf.jeu.own")); }catch(e){} return Array.isArray(o) ? o : ["cruiser", "sport"]; })(), COINS=(function(){ var c=0; try{ c=+localStorage.getItem("lf.jeu.coins")||0; }catch(e){} return Math.max(0, Math.floor(c)); })();
+(function(){ var v=CFG.bd; CFG.bd=(typeof v==="number" && v>=0 && v<BOARDS.length && OWN.indexOf(BOARDS[Math.floor(v)].id)>=0) ? Math.floor(v) : 1; })();
 var WINGS=[{ to:3.8, tr:0.85, rr:0.78, top:0.84 }, { to:4.4, tr:1, rr:1, top:0.94 }, { to:5.2, tr:1.14, rr:1.28, top:1 }], MOTS=[{ acc:0.72, top:0.88 }, { acc:1, top:0.95 }, { acc:1.22, top:1 }];
 var COLS={ bc:[0, 0x10b9c0, 0xf2f2ee, 0x16181c, 0xe0483a, 0xf2c230, 0x2c6fd6, 0xe86fb0, 0x3aa655], su:[0x0c7f86, 0x0c0e11, 0xc23b3b, 0x2c56b8, 0xd9a520, 0x8a3fb0], ve:[0x12b4bb, 0xe0483a, 0xf2c230, 0xf26b1d, 0x1b1d22, 0xf2f2ee, 0xe86fb0], he:[0xf4f5f6, 0x16181c, 0x12b4bb, 0xe0483a, 0xf2c230], sk:[0xc18f6c, 0xf0c8a8, 0x8d5a3c, 0x5a3a28] };
 var CT={ fr:{ c:["Circuit : grand tour", "Circuit : sprint", "Circuit : slalom"], w:["Grande aile · stable", "Aile moyenne", "Petite aile · course"], m:["Moteur éco", "Moteur standard", "Moteur puissant"], bc:"Planche", su:"Combinaison", ve:"Gilet", he:"Casque", sk:"Peau", cfg:" · ce réglage : ", r:["Sans adversaire", "3 adversaires", "5 adversaires"], b:["Mode battle : non", "Mode battle : oui"], it:["Turbo", "Vague", "Bouclier"], hitU:"Touché !", map:"Toucher pour ouvrir la carte", mapT:"Choisis ton spot", you:"Vous", champ:"Championnat · 8 manches", quit:"Quitter le championnat", rnd:"Manche", next:"Manche suivante", pts:"pts", fin:"Classement final", win:"Vous êtes champion !", menu:"Retour au menu", gen:"Classement général" },
@@ -194,15 +198,17 @@ var turq=new T.MeshPhysicalMaterial({ color:0x10b9c0, roughness:0.35, metalness:
 function limb(a, b, r, mat, r2){ var va=new T.Vector3(a[0],a[1],a[2]), vb=new T.Vector3(b[0],b[1],b[2]), d=vb.clone().sub(va), L=d.length(), geo;
   if(r2){ geo=new T.CylinderGeometry(r2, r, L, 14, 1); var g=new T.Group(), c=new T.Mesh(geo, mat), s1=new T.Mesh(new T.SphereGeometry(r, 14, 10), mat), s2=new T.Mesh(new T.SphereGeometry(r2, 14, 10), mat); s1.position.y=-L/2; s2.position.y=L/2; g.add(c, s1, s2); g.position.copy(va).addScaledVector(d, 0.5); g.quaternion.setFromUnitVectors(UP, d.normalize()); return g; }
   var me=new T.Mesh(new T.CapsuleGeometry(r, L, 8, 16), mat); me.position.copy(va).addScaledVector(d, 0.5); me.quaternion.setFromUnitVectors(UP, d.normalize()); return me; }
+function hullGeo(L, W){ var sh=new T.Shape(), n=64, i, a; for(i=0;i<=n;i++){ a=i/n*Math.PI*2; var cs=Math.cos(a), sn=Math.sin(a), y=L*sn, w=W*Math.sign(cs)*Math.pow(Math.abs(cs), 0.62)*(sn>0 ? 1-0.42*Math.pow(sn, 2.4) : 1-0.12*sn*sn); if(i===0) sh.moveTo(w, y); else sh.lineTo(w, y); }
+  return new T.ExtrudeGeometry(sh, { depth:0.07, bevelEnabled:true, bevelThickness:0.032, bevelSize:0.034, bevelSegments:6, curveSegments:10 }); }
 function makeBoard(){
-  var g=new T.Group(), sh=new T.Shape(), n=64, i, a;
-  for(i=0;i<=n;i++){ a=i/n*Math.PI*2; var cs=Math.cos(a), sn=Math.sin(a), y=0.76*sn, w=0.31*Math.sign(cs)*Math.pow(Math.abs(cs), 0.62)*(sn>0 ? 1-0.42*Math.pow(sn, 2.4) : 1-0.12*sn*sn); if(i===0) sh.moveTo(w, y); else sh.lineTo(w, y); }
-  var hull=new T.Mesh(new T.ExtrudeGeometry(sh, { depth:0.07, bevelEnabled:true, bevelThickness:0.032, bevelSize:0.034, bevelSegments:6, curveSegments:10 }), turq);
+  var g=new T.Group(), n=64, i, a;
+  var hull=new T.Mesh(hullGeo(0.76, 0.31), turq); g.userData.hull=hull;
+  g.userData.shape=function(L, W){ hull.geometry.dispose(); hull.geometry=hullGeo(L, W); if(g.userData.pad) g.userData.pad.scale.set(W/0.31, L/0.76, 1); };
   hull.rotation.x=-Math.PI/2; hull.position.y=-0.105; g.add(hull);
   var ps=new T.Shape(); for(i=0;i<=n;i++){ a=i/n*Math.PI*2; var px=0.235*Math.cos(a), py=-0.12+0.52*Math.sin(a); if(i===0) ps.moveTo(px, py); else ps.lineTo(px, py); }
   var pcv=document.createElement("canvas"); pcv.width=pcv.height=128; var px2=pcv.getContext("2d"); px2.fillStyle="#1a1d21"; px2.fillRect(0,0,128,128); px2.strokeStyle="#0b0d0f"; px2.lineWidth=3; for(i=-128;i<256;i+=16){ px2.beginPath(); px2.moveTo(i,0); px2.lineTo(i+128,128); px2.stroke(); px2.beginPath(); px2.moveTo(i+128,0); px2.lineTo(i,128); px2.stroke(); }
   var ptx=new T.CanvasTexture(pcv); ptx.wrapS=ptx.wrapT=T.RepeatWrapping; ptx.repeat.set(9, 9); ptx.encoding=T.sRGBEncoding;
-  var pad=new T.Mesh(new T.ShapeGeometry(ps), new T.MeshStandardMaterial({ map:ptx, roughness:0.97, envMapIntensity:0.3 })); pad.rotation.x=-Math.PI/2; pad.position.y=0.0015; g.add(pad);
+  var pad=new T.Mesh(new T.ShapeGeometry(ps), new T.MeshStandardMaterial({ map:ptx, roughness:0.97, envMapIntensity:0.3 })); pad.rotation.x=-Math.PI/2; pad.position.y=0.0015; g.add(pad); g.userData.pad=pad;
   new T.TextureLoader().load("../onb-logo.png", function(tx){ tx.encoding=T.sRGBEncoding; var r=tx.image.height/tx.image.width, lg=new T.Mesh(new T.PlaneGeometry(0.34, 0.34*r), new T.MeshBasicMaterial({ map:tx, transparent:true, toneMapped:false, color:0xd9f3f3 }));
     lg.rotation.x=-Math.PI/2; lg.rotation.z=Math.PI; lg.position.set(0, 0.004, -0.5); lg.visible=LOGO_ON; LOGOS.push(lg); g.add(lg); });
   var mast=new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.78, 24), carbon); mast.scale.set(0.016, 1, 0.12); mast.position.set(0, -0.5, 0.42); g.add(mast);
@@ -354,10 +360,11 @@ function lset(k, v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e
 var BRANDS=[{ id:"lf", n:"Lite Foil", v:50, c:0x10b9c0, ok:1, logo:1 }, { id:"flite", n:"Fliteboard", v:55, c:0xdcdcd6, ok:1 }, { id:"waydoo", n:"Waydoo", v:52, c:0x30353d, ok:1 },
   { id:"pwr", n:"PWR-Foil", v:60, c:0xb89a3a, ok:0 }, { id:"lift", n:"Lift Foils", v:50, c:0x1d3557, ok:0 }, { id:"manta", n:"Manta Foils", v:40, c:0x5b6b3a, ok:0 }];
 var BR=BRANDS[0], best=null, ghostRec=null;
-function vrFor(kmh){ var v=kmh/3.6; return v/(1-(0.0035*v*v+0.05)/(3.5*MOTS[CFG.m].acc)); }
-function topKmh(){ return Math.round(BR.v*WINGS[CFG.w].top*MOTS[CFG.m].top); }
-function applyCfg(){ var r=[0.5, 0.6875, 0.875, 1], tp=BR.v*WINGS[CFG.w].top*MOTS[CFG.m].top; for(var k=0;k<4;k++) MODES[k].vr=vrFor(Math.max(k===0 ? 22 : 0, tp*r[k]));
-  turq.color.setHex(COLS.bc[CFG.bc] || BR.c); var mm=rider.userData.mats; ["su","ve","he","sk"].forEach(function(k){ mm[k].color.setHex(COLS[k][CFG[k]]); });
+function vrFor(kmh){ var v=kmh/3.6; return v/(1-(0.0035*v*v+0.05)/(3.5*MOTS[CFG.m].acc*BOARDS[CFG.bd].acc)); }
+function topKmh(){ return Math.round(BR.v*WINGS[CFG.w].top*MOTS[CFG.m].top*BOARDS[CFG.bd].top); }
+function showBoard(i){ var b=BOARDS[i]; board.userData.shape(b.L, b.W); turq.color.setHex(BR.logo ? (COLS.bc[CFG.bc] || b.col) : BR.c); }
+function applyCfg(){ var r=[0.5, 0.6875, 0.875, 1], tp=BR.v*WINGS[CFG.w].top*MOTS[CFG.m].top*BOARDS[CFG.bd].top; showBoard(CFG.bd); for(var k=0;k<4;k++) MODES[k].vr=vrFor(Math.max(k===0 ? 22 : 0, tp*r[k]));
+  var mm=rider.userData.mats; ["su","ve","he","sk"].forEach(function(k){ mm[k].color.setHex(COLS[k][CFG[k]]); });
   if($("brV")) $("brV").textContent=TX.spd+BR.v+" km/h"+CT.cfg+topKmh()+" km/h"; }
 function saveCfg(){ lset("cfg", CFG); }
 function setBrand(i){ BR=BRANDS[(i+BRANDS.length)%BRANDS.length]; lset("brand", BR.id);
@@ -376,6 +383,9 @@ function say(txt, small, dur){ var e=$("msg"); e.textContent=txt; e.className="h
 /* ---------- adversaires (pilotés par le jeu) et championnat ---------- */
 var CHAMP=lget("champ"); if(!(CHAMP && CHAMP.on && Array.isArray(CHAMP.pts) && CHAMP.pts.length===6 && CHAMP.round>=0 && CHAMP.round<8)) CHAMP=null;
 var bots=[], PTSC=[10, 8, 6, 5, 4, 3];
+var GT={ fr:{ cr:"crédits", g:"Garage", gd:"Tes planches : gagne des crédits en course pour en débloquer", st:["Vitesse", "Accélération", "Virage", "Stabilité"], sel:"Choisir cette planche", cur:"Planche sélectionnée ✓", buy:"Débloquer · ", miss:"Il manque " },
+  en:{ cr:"credits", g:"Garage", gd:"Your boards: earn credits in races to unlock more", st:["Speed", "Acceleration", "Turning", "Stability"], sel:"Choose this board", cur:"Board selected ✓", buy:"Unlock · ", miss:"Missing " },
+  es:{ cr:"créditos", g:"Garaje", gd:"Tus tablas: gana créditos en carrera para desbloquear más", st:["Velocidad", "Aceleración", "Giro", "Estabilidad"], sel:"Elegir esta tabla", cur:"Tabla seleccionada ✓", buy:"Desbloquear · ", miss:"Faltan " } }[LG];
 var HT={ fr:{ sub:"COURSE 3D", m1:"Course simple", d1:"Un spot, un circuit, tes réglages", m2:"Championnat du monde", d2:"8 manches, 8 spots, des points à chaque arrivée", d2b:"Reprendre · manche ", d4:"Attrape les caisses dans l'eau : turbo, vague à tirer, bouclier", m3:"Multijoueur", d3:"Défie un ami : ton temps à battre, envoyé par lien", menu:"‹ Menu", mt:"Multijoueur", mp:"Fais un temps, envoie le lien à un ami : il court sur le même spot et le même circuit et doit te battre. La course en direct à plusieurs arrive plus tard.", nm:"Ton pseudo", mgo:"Faire un temps à envoyer", send:"Défier un ami avec ce temps", copied:"Lien copié : colle-le dans un message", duel:"Défi de ", take:"Relever le défi", quitD:"Quitter le défi", won:"Défi gagné !", lost:"Défi perdu", shareT:"Bats mon temps sur Lite Foil Course 3D : " },
   en:{ sub:"3D RACE", m1:"Single race", d1:"One spot, one track, your setup", m2:"World championship", d2:"8 rounds, 8 spots, points at every finish", d2b:"Resume · round ", d4:"Grab the crates on the water: turbo, wave to shoot, shield", m3:"Multiplayer", d3:"Challenge a friend: your time to beat, sent by link", menu:"‹ Menu", mt:"Multiplayer", mp:"Set a time, send the link to a friend: they race on the same spot and track and must beat you. Live multiplayer racing comes later.", nm:"Your nickname", mgo:"Set a time to send", send:"Challenge a friend with this time", copied:"Link copied: paste it in a message", duel:"Challenge from ", take:"Take the challenge", quitD:"Quit the challenge", won:"Challenge won!", lost:"Challenge lost", shareT:"Beat my time on Lite Foil 3D Race: " },
   es:{ sub:"CARRERA 3D", m1:"Carrera simple", d1:"Un spot, un circuito, tus ajustes", m2:"Campeonato del mundo", d2:"8 mangas, 8 spots, puntos en cada llegada", d2b:"Continuar · manga ", d4:"Coge las cajas en el agua: turbo, ola para disparar, escudo", m3:"Multijugador", d3:"Reta a un amigo: tu tiempo a batir, enviado por enlace", menu:"‹ Menú", mt:"Multijugador", mp:"Haz un tiempo, envía el enlace a un amigo: corre en el mismo spot y circuito y debe ganarte. La carrera en directo llegará más adelante.", nm:"Tu apodo", mgo:"Hacer un tiempo para enviar", send:"Retar a un amigo con este tiempo", copied:"Enlace copiado: pégalo en un mensaje", duel:"Reto de ", take:"Aceptar el reto", quitD:"Salir del reto", won:"¡Reto ganado!", lost:"Reto perdido", shareT:"Bate mi tiempo en Lite Foil Carrera 3D: " } }[LG];
@@ -427,6 +437,8 @@ function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); if(rec){ b
     if(CHAMP){ rows.forEach(function(r, i){ CHAMP.pts[r.k]+=PTSC[i]||0; }); CHAMP.round++; var gen=[{ n:CT.you, me:1, k:0 }].concat(bots.map(function(b, i){ return { n:b.br.n, k:i+1 }; })); gen.sort(function(a, b){ return CHAMP.pts[b.k]-CHAMP.pts[a.k]; });
       var last=CHAMP.round>=8; er.innerHTML+='<div style="margin:10px 0 4px;font-weight:800;opacity:.85">'+(last ? CT.fin : CT.gen+" · "+CT.rnd.toLowerCase()+" "+CHAMP.round+" / 8")+'</div>'+tableHtml(gen, function(r){ return CHAMP.pts[r.k]+" "+CT.pts; });
       if(last){ if(gen[0].me) $("eTitle").textContent=CT.win; lset("champ", null); $("bAgain").textContent=CT.menu; S.cNext="menu"; } else { lset("champ", CHAMP); $("bAgain").textContent=CT.next; S.cNext="next"; } } }
+  var gain=20+(t<=MED[0] ? 60 : t<=MED[1] ? 35 : t<=MED[2] ? 20 : 0); if(rows){ rows.forEach(function(r, i){ if(r.me) gain+=[50, 30, 15][i]||0; }); if(CHAMP===null && S.cNext==="menu" && $("eTitle").textContent===CT.win) gain+=200; }
+  COINS+=gain; try{ localStorage.setItem("lf.jeu.coins", COINS); }catch(e){} $("eCoin").textContent="+"+gain+" "+GT.cr+"  ·  "+COINS+" "+GT.cr;
   var bd=$("bDuel"), ed=$("eDuel"); ed.textContent=DUEL ? (HT.duel+DUEL.name+" : "+fmt(DUEL.t)+"  →  "+(t<DUEL.t ? HT.won : HT.lost)) : ""; bd.hidden=!!CHAMP; bd.textContent=HT.send;
   bd.onclick=function(){ var nm=""; try{ nm=localStorage.getItem("lf.jeu.name")||""; }catch(e){} var url=location.origin+location.pathname+"#defi-"+SP.id+"-"+CFG.c+"-"+Math.round(t*100)+"-"+encodeURIComponent(nm||"?"), txt=HT.shareT+fmt(t);
     function cp(){ try{ navigator.clipboard.writeText(txt+" "+url).then(function(){ bd.textContent=HT.copied; }, function(){ window.prompt(HT.copied, url); }); }catch(e){ window.prompt(HT.copied, url); } }
@@ -457,6 +469,14 @@ $("bGo").onclick=function(){ audio(); if(S.tilt) askTilt(); reset(); };
   $("hm1").onclick=function(){ if(CHAMP || CFG.b){ lset("champ", null); CFG.b=0; saveCfg(); reloadTo("setup"); return; } home(false); };
   $("h4t").textContent="Battle"; $("h4d").textContent=HT.d4; $("hm4").onclick=function(){ lset("champ", null); CFG.b=1; if(!CFG.r) CFG.r=1; saveCfg(); reloadTo("setup"); };
   $("hm2").onclick=function(){ if(CHAMP) home(false); else $("bChamp").onclick(); };
+  var gi=CFG.bd; function gdraw(){ var b=BOARDS[gi], own=OWN.indexOf(b.id)>=0, v=[b.top, b.acc/1.14, b.tr/1.16, (2.04-b.tr)/1.16]; showBoard(gi); $("gN").textContent=b.n; $("gC").textContent=COINS+" "+GT.cr;
+    $("gS").innerHTML=GT.st.map(function(t, k){ return '<div><span>'+t+'</span><i><u style="width:'+Math.round(Math.min(1, v[k])*100)+'%"></u></i></div>'; }).join("");
+    var a=$("gA"); a.disabled=false; if(own){ a.textContent=gi===CFG.bd ? GT.cur : GT.sel; } else if(COINS>=b.cost){ a.textContent=GT.buy+b.cost+" "+GT.cr; } else { a.textContent=GT.miss+(b.cost-COINS)+" "+GT.cr; a.disabled=true; } }
+  $("h5t").textContent=GT.g; $("h5d").textContent=GT.gd; $("gBack").textContent=HT.menu;
+  $("hm5").onclick=function(){ $("pHome").hidden=true; $("pGar").hidden=false; S.gar=1; if(S.st==="end") S.st="menu"; gi=CFG.bd; gdraw(); };
+  $("gBack").onclick=function(){ $("pGar").hidden=true; S.gar=0; showBoard(CFG.bd); home(true); };
+  $("gP").onclick=function(){ gi=(gi+BOARDS.length-1)%BOARDS.length; gdraw(); }; $("gX").onclick=function(){ gi=(gi+1)%BOARDS.length; gdraw(); };
+  $("gA").onclick=function(){ var b=BOARDS[gi]; if(OWN.indexOf(b.id)<0){ if(COINS<b.cost) return; COINS-=b.cost; OWN.push(b.id); try{ localStorage.setItem("lf.jeu.coins", COINS); localStorage.setItem("lf.jeu.own", JSON.stringify(OWN)); }catch(e){} ding(880); } CFG.bd=gi; saveCfg(); applyCfg(); gdraw(); };
   $("hm3").onclick=function(){ $("pHome").hidden=true; $("pMulti").hidden=false; }; $("mlBack").onclick=function(){ home(true); }; $("mlGo").onclick=function(){ if(CHAMP){ lset("champ", null); reloadTo("setup"); return; } home(false); };
   var hd=$("hDuel"); if(DUEL){ var ds=SPOTS.filter(function(p){ return p.id===DUEL.spot; })[0]; hd.hidden=false; $("hDt").textContent=HT.duel+DUEL.name+" : "+fmt(DUEL.t)+" · "+(ds.n[LG]||ds.n.fr); $("hDgo").textContent=HT.take; $("hDq").textContent=HT.quitD;
     $("hDgo").onclick=function(){ home(false); }; $("hDq").onclick=function(){ try{ history.replaceState(null, "", location.pathname); }catch(e){ location.hash=""; } reloadTo("home"); }; $("sPrev").style.visibility=$("sNext").style.visibility="hidden"; }
@@ -504,16 +524,16 @@ function step(dt){
   var thr=0, st=0;
   if(S.st==="run"){ thr=Math.max(tThr, (keys.ArrowUp||keys.KeyW||keys.Space) ? 1 : 0); st=(keys.ArrowLeft||keys.KeyA ? 1 : 0)-(keys.ArrowRight||keys.KeyD ? 1 : 0); if(st===0) st=-(stId!=null ? tSteer : (S.tilt && S.tiltOk ? S.tv : 0)); if(keys.ArrowDown||keys.KeyS) thr=0; }
   if(S.fall>0){ thr=0; st=0; }
-  var M=MODES[mode], WG=WINGS[CFG.w], MO=MOTS[CFG.m]; S.thr+=(thr-S.thr)*Math.min(1, dt*(mode===3 ? 14 : 6)); S.steer+=(st-S.steer)*Math.min(1, dt*9);
+  var M=MODES[mode], WG=WINGS[CFG.w], MO=MOTS[CFG.m], BD=BOARDS[CFG.bd]; S.thr+=(thr-S.thr)*Math.min(1, dt*(mode===3 ? 14 : 6)); S.steer+=(st-S.steer)*Math.min(1, dt*9);
   var kmh=S.v*3.6, ut=Math.max(0, Math.min(1, (kmh-10)/6))*2; if(ut<S.u) ut=Math.min(S.u, Math.max(0, Math.min(1, (kmh-4)/5))*2); if(S.fall>0.7) ut=0;
   S.u+=Math.max(-2.2*dt, Math.min(1.25*dt, ut-S.u)); /* couché, puis à genoux, puis debout */
   var lift=Math.max(0, Math.min(1, (S.v-WG.to)/1.6)); lift=lift*lift*(3-2*lift)*Math.max(0, Math.min(1, (S.u-1.5)*2.5)); /* on ne vole que debout */
   if(S.st==="run" && !S.fall && thr<0.05 && S.thr<0.12 && S.v>5.5 && lift>0.5){ S.cut+=dt; if(S.cut>0.8){ S.fall=0.001; S.fv=S.v; S.spl=0; say(TX.fall, true, 1.8); beep(140, 0.5); } } else S.cut=0;
   if(S.st==="run" && !S.fall && S.v>2){ for(var bi=0;bi<gates.length-1;bi++){ var BG=gates[bi], br=(bi===0 ? 1.5 : 1.05); for(var sd=-1;sd<=1;sd+=2){ var bx=sd<0 ? BG.ax : BG.bx, bz=sd<0 ? BG.az : BG.bz, ex=S.x-bx, ez=S.z-bz, ed=Math.hypot(ex, ez);
         if(ed<br){ ed=Math.max(ed, 0.01); S.x=bx+ex/ed*(br+0.6); S.z=bz+ez/ed*(br+0.6); S.fall=0.001; S.fv=S.v; S.spl=0; S.v*=0.3; say(TX.hit, true, 1.8); beep(140, 0.4); } } } } /* toucher une bouée fait tomber */
-  var rt=S.steer*0.66*WG.tr*(0.35+0.65*lift); S.rv+=((rt-S.roll)*26*WG.rr-S.rv*8.2)*dt; S.roll+=S.rv*dt; /* la planche s'incline avec de l'inertie, puis elle tourne */
+  var rt=S.steer*0.66*WG.tr*BD.tr*(0.35+0.65*lift); S.rv+=((rt-S.roll)*26*WG.rr-S.rv*8.2)*dt; S.roll+=S.rv*dt; /* la planche s'incline avec de l'inertie, puis elle tourne */
   var tn=Math.tan(S.roll), yr=lift*9.81*tn/Math.max(S.v, 4)*0.82+(1-lift)*S.steer*0.75*Math.min(1, S.v/2+0.25); yr=Math.max(-1.25, Math.min(1.25, yr)); S.yaw+=yr*dt;
-  var bo=S.boost>0, acc=S.thr*3.5*MO.acc*(bo ? 1.7 : 1)*(1-S.v/(M.vr*(bo ? 1.22 : 1)))-0.0035*S.v*S.v-(1-lift)*(0.16*S.v+0.02*S.v*S.v)-0.75*lift*tn*tn*S.v*0.11-0.05;
+  var bo=S.boost>0, acc=S.thr*3.5*MO.acc*BD.acc*(bo ? 1.7 : 1)*(1-S.v/(M.vr*(bo ? 1.22 : 1)))-0.0035*S.v*S.v-(1-lift)*(0.16*S.v+0.02*S.v*S.v)-0.75*lift*tn*tn*S.v*0.11-0.05;
   acc-=(1-S.thr)*(1-S.thr)*(0.9+0.40*S.v)*lift+(1-S.thr)*(1-lift)*0.35; /* gaz relâchés : le foil freine fort */
   if(S.fall>0){ S.fall+=dt; acc-=S.v*2.0; if(S.fall>3.1){ S.fall=0; S.u=0; } }
   if(S.vent>0){ S.vent-=dt; acc-=3.2; }
@@ -595,7 +615,7 @@ function frame(){
   if(S.fall>0){ var ft=S.fall; if(ft<0.7){ k=ft/0.7; rider.visible=true; rider.position.set(0, 0.55*Math.sin(k*Math.PI)-0.75*k*k, -(0.6+S.fv*0.16)*k*2.2); rider.rotation.set(-k*2.0, 0, 0); }
     else if(ft<1.7){ rider.visible=false; S.u=0; if(!S.spl){ S.spl=1; var dz=(0.6+S.fv*0.16)*2.2; splash(S.x+fx*dz, wh+0.1, S.z+fz*dz, fx*2, fz*2, 220, 6.5); plouf(true); } }
     else { k=Math.min(1, (ft-1.7)/1.3); k=k*k*(3-2*k); rider.visible=true; rider.position.set((1-k)*0.6, -(1-k)*0.28, (1-k)*0.2); rider.rotation.set(0, 0, (1-k)*0.5); } rider.scale.y=1; }
-  else { rider.visible=true; rider.position.set(0, 0, 0); rider.rotation.z=(-S.roll*0.28+Math.sin(time*1.7)*0.012)*up; rider.rotation.x=(-S.pitch*0.5+Math.sin(time*2.9)*0.008)*up; rider.rotation.y=0; rider.scale.y=1-(0.035*Math.min(1, S.v/13)+0.03*Math.abs(S.roll))*up; }
+  else { rider.visible=!S.gar; rider.position.set(0, 0, 0); rider.rotation.z=(-S.roll*0.28+Math.sin(time*1.7)*0.012)*up; rider.rotation.x=(-S.pitch*0.5+Math.sin(time*2.9)*0.008)*up; rider.rotation.y=0; rider.scale.y=1-(0.035*Math.min(1, S.v/13)+0.03*Math.abs(S.roll))*up; }
   rider.userData.pose(S.u, S.roll, Math.min(1, S.v/14)*0.55+Math.abs(S.roll)*0.9, time); board.userData.prop.rotation.z+=S.thr*70*dt;
   sun.target.position.set(S.x, by, S.z); sun.position.copy(sun.target.position).addScaledVector(SUN, 40);
   uShad.value.set(S.x-SUN.x/SUN.y*(S.hgt+0.75), S.z-SUN.z/SUN.y*(S.hgt+0.75), 1.5+S.hgt, 1/(1+S.hgt*0.9));
@@ -618,7 +638,7 @@ function frame(){
   pGeo.attributes.position.needsUpdate=true; pGeo.attributes.life.needsUpdate=true;
   /* caméra */
   var cd=[5.4, 3.4, 14][S.camM], ch=[1.9, 0.95, 12][S.camM];
-  if(S.st==="menu"){ var an=time*0.12+2.2; tmp.set(S.x+Math.cos(an)*5.2, 1.5+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*5.2); camPos.lerp(tmp, 0.05); camLook.set(S.x, by+0.85, S.z); }
+  if(S.st==="menu"){ var an=time*0.12+2.2; var gr=S.gar ? 2.5 : 5.2; if(S.gar) an=time*0.45; tmp.set(S.x+Math.cos(an)*gr, (S.gar ? 1.7 : 1.5)+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*gr); camPos.lerp(tmp, S.gar ? 0.12 : 0.05); camLook.set(S.x, by+0.85, S.z); }
   else { tmp.set(S.x-fx*cd+fz*S.roll*1.6, Math.max(by+ch, 0.9), S.z-fz*cd-fx*S.roll*1.6); camPos.lerp(tmp, Math.min(1, dt*(S.camM===2?2:4.2))); tmp.set(S.x+fx*5, by+0.95, S.z+fz*5); camLook.lerp(tmp, Math.min(1, dt*7)); }
   var cw=waveH(camPos.x, camPos.z, time)+0.45; if(camPos.y<cw) camPos.y=cw;
   var sk=Math.max(0, S.v-9)*0.0016; cam.position.copy(camPos); cam.position.x+=Math.sin(time*37)*sk; cam.position.y+=Math.sin(time*43+1)*sk;
