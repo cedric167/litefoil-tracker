@@ -7,9 +7,9 @@
 var $=function(id){ return document.getElementById(id); };
 var LG=(function(){ var l=""; try{ l=localStorage.getItem("lf.lang")||localStorage.getItem("lang")||""; }catch(e){} l=(l||navigator.language||"fr").slice(0,2).toLowerCase(); return (l==="en"||l==="es") ? l : "fr"; })();
 var TX={
- fr:{ title:"Course 3D", intro:"Passe entre les bouées dans l'ordre, le plus vite possible. Garde les gaz pour décoller sur le foil.", go:"Jouer", tiltOn:"Direction : en penchant le téléphone", tiltOff:"Direction : au pouce (à gauche de l'écran)", how:"Téléphone : pouce droit sur la gâchette, penche pour tourner. Ordinateur : flèches du clavier.", best:"Ton meilleur temps : ", noBest:"Pas encore de temps.", gate:"BOUÉE", fin:"Arrivée", end:"Terminé", rec:"Nouveau record !", again:"Rejouer", back:"Retour à l'appli", go2:"PARTEZ", gaz:"GAZ", foil:"EN VOL", hull:"SUR L'EAU", gold:"Or", silver:"Argent", bronze:"Bronze", vent:"Décrochage !", land:"Échoué", wrong:"Bouée manquée", err:"3D indisponible", errP:"Cet appareil ne permet pas d'afficher la 3D." },
- en:{ title:"3D Race", intro:"Ride between the buoys in order, as fast as you can. Keep the throttle on to take off on the foil.", go:"Play", tiltOn:"Steering: tilt the phone", tiltOff:"Steering: thumb (left side of the screen)", how:"Phone: right thumb on the trigger, tilt to turn. Computer: arrow keys.", best:"Your best time: ", noBest:"No time yet.", gate:"BUOY", fin:"Finish", end:"Finished", rec:"New record!", again:"Play again", back:"Back to the app", go2:"GO", gaz:"THROTTLE", foil:"FLYING", hull:"ON WATER", gold:"Gold", silver:"Silver", bronze:"Bronze", vent:"Foil breach!", land:"Aground", wrong:"Missed buoy", err:"3D unavailable", errP:"This device cannot display 3D." },
- es:{ title:"Carrera 3D", intro:"Pasa entre las boyas en orden, lo más rápido posible. Mantén el gas para despegar sobre el foil.", go:"Jugar", tiltOn:"Dirección: inclinando el teléfono", tiltOff:"Dirección: con el pulgar (izquierda de la pantalla)", how:"Teléfono: pulgar derecho en el gatillo, inclina para girar. Ordenador: flechas del teclado.", best:"Tu mejor tiempo: ", noBest:"Aún sin tiempo.", gate:"BOYA", fin:"Meta", end:"Terminado", rec:"¡Nuevo récord!", again:"Otra vez", back:"Volver a la app", go2:"YA", gaz:"GAS", foil:"EN VUELO", hull:"EN EL AGUA", gold:"Oro", silver:"Plata", bronze:"Bronce", vent:"¡Ventilación!", land:"Varado", wrong:"Boya saltada", err:"3D no disponible", errP:"Este dispositivo no puede mostrar 3D." }
+ fr:{ title:"Course 3D", intro:"Tu pars couché sur la planche. Accélère : tu te lèves vers 10 km/h, puis la planche décolle. Passe les bouées dans l'ordre. Ne coupe jamais les gaz d'un coup : tu passes par-dessus.", go:"Jouer", tiltOn:"Direction : en penchant le téléphone", tiltOff:"Direction : au pouce (à gauche de l'écran)", how:"Téléphone : pouce droit sur la gâchette, penche pour tourner. Ordinateur : flèches du clavier.", best:"Ton meilleur temps : ", noBest:"Pas encore de temps.", gate:"BOUÉE", fin:"Arrivée", end:"Terminé", rec:"Nouveau record !", again:"Rejouer", back:"Retour à l'appli", go2:"PARTEZ", gaz:"GAZ", foil:"EN VOL", hull:"SUR L'EAU", gold:"Or", silver:"Argent", bronze:"Bronze", fall:"Chute ! Relâche les gaz en douceur", vent:"Décrochage !", land:"Échoué", wrong:"Bouée manquée", err:"3D indisponible", errP:"Cet appareil ne permet pas d'afficher la 3D." },
+ en:{ title:"3D Race", intro:"You start lying on the board. Accelerate: you get up around 10 km/h, then the board takes off. Pass the buoys in order. Never cut the throttle at once: you go over the front.", go:"Play", tiltOn:"Steering: tilt the phone", tiltOff:"Steering: thumb (left side of the screen)", how:"Phone: right thumb on the trigger, tilt to turn. Computer: arrow keys.", best:"Your best time: ", noBest:"No time yet.", gate:"BUOY", fin:"Finish", end:"Finished", rec:"New record!", again:"Play again", back:"Back to the app", go2:"GO", gaz:"THROTTLE", foil:"FLYING", hull:"ON WATER", gold:"Gold", silver:"Silver", bronze:"Bronze", fall:"Fall! Ease off the throttle gently", vent:"Foil breach!", land:"Aground", wrong:"Missed buoy", err:"3D unavailable", errP:"This device cannot display 3D." },
+ es:{ title:"Carrera 3D", intro:"Sales tumbado en la tabla. Acelera: te levantas hacia 10 km/h y la tabla despega. Pasa las boyas en orden. Nunca cortes el gas de golpe: sales por delante.", go:"Jugar", tiltOn:"Dirección: inclinando el teléfono", tiltOff:"Dirección: con el pulgar (izquierda de la pantalla)", how:"Teléfono: pulgar derecho en el gatillo, inclina para girar. Ordenador: flechas del teclado.", best:"Tu mejor tiempo: ", noBest:"Aún sin tiempo.", gate:"BOYA", fin:"Meta", end:"Terminado", rec:"¡Nuevo récord!", again:"Otra vez", back:"Volver a la app", go2:"YA", gaz:"GAS", foil:"EN VUELO", hull:"EN EL AGUA", gold:"Oro", silver:"Plata", bronze:"Bronce", fall:"¡Caída! Suelta el gas con suavidad", vent:"¡Ventilación!", land:"Varado", wrong:"Boya saltada", err:"3D no disponible", errP:"Este dispositivo no puede mostrar 3D." }
 }[LG];
 function fail(){ $("errT").textContent=TX.err; $("errP").textContent=TX.errP; $("pErr").hidden=false; $("pStart").hidden=true; }
 if(!window.THREE){ fail(); return; }
@@ -161,31 +161,40 @@ function makeBoard(){
   prop.position.set(0, -0.9, 0.67); g.add(prop); g.userData.prop=prop;
   return g;
 }
+/* Rider articulé : trois poses (couché, à genoux, debout) et tout ce qu'il y a entre les deux. */
 function makeRider(){
   var g=new T.Group(), suit=new T.MeshPhysicalMaterial({ color:0x0c0e11, roughness:0.55, clearcoat:0.35, clearcoatRoughness:0.5 }), suit2=new T.MeshPhysicalMaterial({ color:0x0c7f86, roughness:0.55, clearcoat:0.3, clearcoatRoughness:0.5 }), skin=new T.MeshStandardMaterial({ color:0xc18f6c, roughness:0.62 }), vest=new T.MeshStandardMaterial({ color:0x12b4bb, roughness:0.72 }), white=new T.MeshPhysicalMaterial({ color:0xf4f5f6, roughness:0.22, clearcoat:1 }), dark=new T.MeshPhysicalMaterial({ color:0x050608, roughness:0.08, metalness:0.6, clearcoat:1 });
-  var hip=[0.03,0.90,0.06], kF=[0.075,0.51,-0.19], kB=[0.085,0.51,0.30], aF=[0.01,0.10,-0.27], aB=[0.02,0.10,0.38];
-  g.add(limb(aF,kF,0.043,suit,0.058), limb(kF,[0.03,0.88,-0.01],0.06,suit,0.082), limb(aB,kB,0.043,suit,0.058), limb(kB,[0.04,0.88,0.13],0.06,suit,0.082));
-  var f1=limb([0.0,0.045,-0.33],[0.0,0.045,-0.19],0.046,suit); f1.scale.set(1,1,0.75); var f2=limb([0.01,0.045,0.33],[0.01,0.045,0.47],0.046,suit); f2.scale.set(1,1,0.75); g.add(f1, f2);
-  var pel=new T.Mesh(new T.SphereGeometry(0.135, 18, 14), suit); pel.position.set(0.035,0.93,0.06); pel.scale.set(0.95,0.82,1.12); g.add(pel);
-  var ab=limb([0.04,0.98,0.05],[0.06,1.2,0.02],0.118,suit,0.14); ab.scale.set(0.86,1,1.12); g.add(ab);
-  var ch=new T.Mesh(new T.SphereGeometry(0.165, 20, 16), vest); ch.position.set(0.062,1.27,0.0); ch.scale.set(0.80,0.95,1.16); g.add(ch);
-  var st1=new T.Mesh(new T.TorusGeometry(0.143, 0.012, 8, 28), dark); st1.position.set(0.058,1.16,0.01); st1.rotation.x=Math.PI/2; st1.scale.set(0.82,1.14,1); g.add(st1);
-  var sF=[0.065,1.385,-0.185], sB=[0.065,1.385,0.185], eF=[0.165,1.175,-0.39], eB=[0.155,1.165,0.39], hF=[0.27,1.10,-0.565], hB=[0.30,1.05,0.495];
-  var j1=new T.Mesh(new T.SphereGeometry(0.062, 14, 10), suit2); j1.position.set(sF[0],sF[1],sF[2]); var j2=j1.clone(); j2.position.set(sB[0],sB[1],sB[2]); g.add(j1, j2);
-  g.add(limb(sF,eF,0.050,suit2,0.040), limb(eF,hF,0.040,suit,0.031), limb(sB,eB,0.050,suit2,0.040), limb(eB,hB,0.040,suit,0.031));
-  var h1=new T.Mesh(new T.SphereGeometry(0.042, 12, 10), skin); h1.position.set(0.285,1.09,-0.59); h1.scale.set(0.8,1.05,1.1); var h2=h1.clone(); h2.position.set(0.318,1.04,0.515); g.add(h1, h2);
-  var rem=new T.Mesh(new T.CapsuleGeometry(0.022, 0.07, 4, 10), turq); rem.position.set(0.335,1.075,0.525); rem.rotation.x=0.4; g.add(rem);
-  g.add(limb([0.07,1.41,-0.02],[0.078,1.50,-0.035],0.047,skin));
-  var head=new T.Mesh(new T.SphereGeometry(0.1, 22, 18), skin); head.position.set(0.082,1.60,-0.05); head.scale.set(0.90,1.10,1.0); g.add(head);
-  var helm=new T.Mesh(new T.SphereGeometry(0.117, 24, 16, 0, Math.PI*2, 0, Math.PI*0.55), white); helm.position.set(0.082,1.618,-0.045); helm.rotation.x=0.10; g.add(helm);
-  var vis=new T.Mesh(new T.BoxGeometry(0.105, 0.034, 0.022), dark); vis.position.set(0.085,1.612,-0.148); g.add(vis);
-  [0.062,-0.062].forEach(function(o){ var e=new T.Mesh(new T.SphereGeometry(0.03, 10, 8), white); e.position.set(0.082+o*1.55,1.60,-0.05); e.scale.set(0.5,1.2,1.1); g.add(e); });
-  return g;
+  var POSE=[
+   { P:[0,0.115,0.25], N:[0,0.175,-0.25], H:[0,0.27,-0.40], SF:[-0.19,0.155,-0.22], SB:[0.19,0.155,-0.22], EF:[-0.275,0.10,-0.39], EB:[0.275,0.10,-0.39], HF:[-0.245,0.065,-0.57], HB:[0.245,0.065,-0.57], KF:[-0.09,0.085,0.63], KB:[0.09,0.085,0.63], AF:[-0.09,0.085,1.0], AB:[0.09,0.085,1.0], TF:[-0.09,0.05,1.13], TB:[0.09,0.05,1.13], U:[0,0.5,-0.87] },
+   { P:[0,0.43,0.22], N:[0,0.87,0.03], H:[0,1.03,-0.02], SF:[-0.19,0.84,0.04], SB:[0.19,0.84,0.04], EF:[-0.255,0.59,-0.11], EB:[0.255,0.59,-0.11], HF:[-0.235,0.37,-0.30], HB:[0.235,0.37,-0.30], KF:[-0.10,0.085,-0.05], KB:[0.10,0.085,-0.05], AF:[-0.10,0.075,0.42], AB:[0.10,0.075,0.42], TF:[-0.10,0.045,0.56], TB:[0.10,0.045,0.56], U:[0,1,-0.12] },
+   { P:[0.035,0.92,0.06], N:[0.07,1.42,-0.02], H:[0.082,1.60,-0.05], SF:[0.065,1.385,-0.185], SB:[0.065,1.385,0.185], EF:[0.165,1.175,-0.39], EB:[0.155,1.165,0.39], HF:[0.27,1.10,-0.565], HB:[0.30,1.05,0.495], KF:[0.075,0.51,-0.19], KB:[0.085,0.51,0.30], AF:[0.01,0.10,-0.27], AB:[0.02,0.10,0.38], TF:[0.14,0.05,-0.29], TB:[0.15,0.05,0.40], U:[0,1,0] } ];
+  var J={}, k, segs=[], ST=POSE[2]; for(k in ST) J[k]=new T.Vector3();
+  function seg(a, b, r, mat, r2, sx, sz, torso){ var va=new T.Vector3().fromArray(ST[a]), L=va.distanceTo(new T.Vector3().fromArray(ST[b])), m=limb([0,-L/2,0],[0,L/2,0], r, mat, r2); g.add(m); segs.push({ m:m, a:a, b:b, L:L, sx:sx||1, sz:sz||1, t:!!torso }); }
+  seg("AF","KF",0.043,suit,0.058); seg("KF","P",0.06,suit,0.082); seg("AB","KB",0.043,suit,0.058); seg("KB","P",0.06,suit,0.082);
+  seg("AF","TF",0.045,suit); seg("AB","TB",0.045,suit); seg("P","N",0.118,suit,0.125,0.86,1.12,true);
+  seg("SF","EF",0.050,suit2,0.040); seg("EF","HF",0.040,suit,0.031); seg("SB","EB",0.050,suit2,0.040); seg("EB","HB",0.040,suit,0.031); seg("N","H",0.047,skin);
+  var pel=new T.Mesh(new T.SphereGeometry(0.135, 18, 14), suit); pel.scale.set(0.95,0.82,1.12); var ch=new T.Mesh(new T.SphereGeometry(0.165, 20, 16), vest); ch.scale.set(0.80,0.95,1.16);
+  var belt=new T.Group(), st1=new T.Mesh(new T.TorusGeometry(0.143, 0.012, 8, 28), dark); st1.rotation.x=Math.PI/2; st1.scale.set(0.82,1.14,1); belt.add(st1);
+  var j1=new T.Mesh(new T.SphereGeometry(0.062, 14, 10), suit2), j2=j1.clone(), h1=new T.Mesh(new T.SphereGeometry(0.042, 12, 10), skin), h2=h1.clone(), rem=new T.Mesh(new T.CapsuleGeometry(0.022, 0.07, 4, 10), turq);
+  var hd=new T.Group(), head=new T.Mesh(new T.SphereGeometry(0.1, 22, 18), skin); head.scale.set(0.90,1.10,1.0); var helm=new T.Mesh(new T.SphereGeometry(0.117, 24, 16, 0, Math.PI*2, 0, Math.PI*0.55), white); helm.position.set(0,0.018,0.005); helm.rotation.x=0.10;
+  var vis=new T.Mesh(new T.BoxGeometry(0.105, 0.034, 0.022), dark); vis.position.set(0.003,0.012,-0.098); hd.add(head, helm, vis);
+  [0.062,-0.062].forEach(function(o){ var e=new T.Mesh(new T.SphereGeometry(0.03, 10, 8), white); e.position.set(o*1.55,0,0); e.scale.set(0.5,1.2,1.1); hd.add(e); });
+  g.add(pel, ch, belt, j1, j2, h1, h2, rem, hd);
+  var vx=new T.Vector3(), vy=new T.Vector3(), vz=new T.Vector3(), d=new T.Vector3(), mt=new T.Matrix4(), qT=new T.Quaternion(), a=new T.Vector3(), b=new T.Vector3();
+  function basis(y, zr, q){ vy.copy(y).normalize(); vx.crossVectors(vy, zr).normalize(); vz.crossVectors(vx, vy).normalize(); mt.makeBasis(vx, vy, vz); q.setFromRotationMatrix(mt); }
+  g.userData.pose=function(u){ u=Math.max(0, Math.min(1.9999, u)); var i=Math.floor(u), f=u-i, A=POSE[i], B=POSE[i+1], s; f=f*f*(3-2*f);
+    for(k in J){ a.fromArray(A[k]); b.fromArray(B[k]); J[k].lerpVectors(a, b, f); }
+    d.subVectors(J.N, J.P); a.subVectors(J.SB, J.SF).normalize(); basis(d, a, qT);
+    for(i=0;i<segs.length;i++){ s=segs[i]; d.subVectors(J[s.b], J[s.a]); var L=d.length(); s.m.position.copy(J[s.a]).addScaledVector(d, 0.5); if(s.t) s.m.quaternion.copy(qT); else s.m.quaternion.setFromUnitVectors(UP, d.normalize()); s.m.scale.set(s.sx, L/s.L, s.sz); }
+    pel.position.copy(J.P); pel.quaternion.copy(qT); ch.position.lerpVectors(J.P, J.N, 0.72); ch.quaternion.copy(qT); belt.position.lerpVectors(J.P, J.N, 0.5); belt.quaternion.copy(qT);
+    j1.position.copy(J.SF); j2.position.copy(J.SB); h1.position.copy(J.HF); h2.position.copy(J.HB); rem.position.copy(J.HB); rem.position.y+=0.02;
+    hd.position.copy(J.H); a.set(0,0,1); basis(J.U, a, hd.quaternion); };
+  g.userData.pose(2); return g;
 }
 function shadows(o){ o.traverse(function(m){ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); return o; }
 var rig=new T.Group(), board=shadows(makeBoard()), rider=shadows(makeRider()); rig.add(board, rider); scene.add(rig);
 var ghost=new T.Group(), gMat=new T.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.26, depthWrite:false });
-(function(){ var b=makeBoard(), r=makeRider(); ghost.add(b, r); ghost.traverse(function(o){ if(o.isMesh) o.material=gMat; }); ghost.visible=false; scene.add(ghost); })();
+(function(){ var b=makeBoard(), r=makeRider(); ghost.userData.r=r; ghost.add(b, r); ghost.traverse(function(o){ if(o.isMesh) o.material=gMat; }); ghost.visible=false; scene.add(ghost); })();
 
 /* ---------- parcours ---------- */
 var PTS=[[0,231],[-119,217],[-231,154],[-280,42],[-224,-84],[-105,-161],[28,-189],[161,-147],[238,-49],[301,63],[266,168],[140,231],[0,231]], GW=13, gates=[];
@@ -243,12 +252,12 @@ function audio(){ if(AU || !sndOn) return; try{ var C=window.AudioContext||windo
 function beep(f, d){ if(!AU || !sndOn) return; try{ var o=AU.a.createOscillator(), g=AU.a.createGain(); o.frequency.value=f; g.gain.value=0.12; g.gain.exponentialRampToValueAtTime(0.001, AU.a.currentTime+d); o.connect(g); g.connect(AU.a.destination); o.start(); o.stop(AU.a.currentTime+d); }catch(e){} }
 
 /* ---------- état du jeu ---------- */
-var K="lf.jeu.", MED=[125, 145, 175];
+var K="lf.jeu.", MED=[135, 155, 185];
 function lget(k){ try{ return JSON.parse(localStorage.getItem(K+k)); }catch(e){ return null; } }
 function lset(k, v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e){} }
 var best=lget("best1"), ghostRec=lget("ghost1");
 if(!(typeof best==="number" && best>20 && best<3600)) best=null; if(!Array.isArray(ghostRec)) ghostRec=null;
-var S={ x:14, z:231, yaw:Math.PI/2, v:0, roll:0, hgt:0, pitch:0, thr:0, steer:0, t:0, gi:1, st:"menu", cd:0, vent:0, rec:[], recT:0, px:14, pz:231, camM:0, msgT:0, tiltOk:false, tilt:false, tv:0, acc:0, hd:Math.PI/2, rv:0 };
+var S={ x:14, z:231, yaw:Math.PI/2, v:0, roll:0, hgt:0, pitch:0, thr:0, steer:0, t:0, gi:1, st:"menu", cd:0, vent:0, rec:[], recT:0, px:14, pz:231, camM:0, msgT:0, tiltOk:false, tilt:false, tv:0, acc:0, hd:Math.PI/2, rv:0, u:0, fall:0, cut:0, fv:0, spl:0 };
 var MODES=[{ n:"LOW", c:"#35e04a", vr:7.08, w:1150, b:6 }, { n:"MED", c:"#ffd21e", vr:10.17, w:2100, b:8 }, { n:"HIGH", c:"#ff2d3d", vr:13.73, w:3300, b:10 }, { n:"RACE", c:"#2f8fff", vr:16.5, w:4400, b:10 }];
 var mode=lget("mode"); if(!(mode===0 || mode===1 || mode===2 || mode===3)) mode=2;
 var BAT={ soc:1, w:0, temp:27, avg:900, vavg:7, vmax:0 };
@@ -257,7 +266,7 @@ var keys={}, tThr=0, tSteer=0, thrId=null, stId=null, stX0=0;
 var camPos=new T.Vector3(23, 3.2, 232), camLook=new T.Vector3(), tmp=new T.Vector3(), tmp2=new T.Vector3();
 function fmt(t){ var m=Math.floor(t/60), s=t-m*60; return m+":"+(s<10?"0":"")+s.toFixed(2); }
 function say(txt, small, dur){ var e=$("msg"); e.textContent=txt; e.className="hud"+(small?" s":""); e.style.opacity=1; S.msgT=dur||1; }
-function reset(){ S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; S.rv=0; S.v=0; S.roll=0; S.hgt=0; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; BAT.soc=1; BAT.w=0; BAT.temp=27; BAT.vmax=0; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); }
+function reset(){ S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; S.rv=0; S.u=0; S.fall=0; S.cut=0; S.v=0; S.roll=0; S.hgt=0; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; BAT.soc=1; BAT.w=0; BAT.temp=27; BAT.vmax=0; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); }
 function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); if(rec){ best=t; lset("best1", Math.round(t*100)/100); ghostRec=S.rec; lset("ghost1", S.rec); }
   $("eTitle").textContent=rec ? TX.rec : TX.end; $("eTime").textContent=fmt(t); $("eMed").textContent=t<=MED[0] ? "● "+TX.gold : t<=MED[1] ? "● "+TX.silver : t<=MED[2] ? "● "+TX.bronze : ""; $("eBest").textContent=TX.best+fmt(best); $("pEnd").hidden=false; beep(880, 0.5); }
 
@@ -292,11 +301,17 @@ S.tilt=touch && lget("tilt")!==false; if(!touch) $("bTilt").hidden=true; tiltLab
 function step(dt){
   var thr=0, st=0;
   if(S.st==="run"){ thr=Math.max(tThr, (keys.ArrowUp||keys.KeyW||keys.Space) ? 1 : 0); st=(keys.ArrowLeft||keys.KeyA ? 1 : 0)-(keys.ArrowRight||keys.KeyD ? 1 : 0); if(st===0) st=-(stId!=null ? tSteer : (S.tilt && S.tiltOk ? S.tv : 0)); if(keys.ArrowDown||keys.KeyS) thr=0; }
+  if(S.fall>0){ thr=0; st=0; }
   var M=MODES[mode]; S.thr+=(thr-S.thr)*Math.min(1, dt*(mode===3 ? 14 : 6)); S.steer+=(st-S.steer)*Math.min(1, dt*9);
-  var lift=Math.max(0, Math.min(1, (S.v-3.6)/2.2)); lift=lift*lift*(3-2*lift);
+  var kmh=S.v*3.6, ut=Math.max(0, Math.min(1, (kmh-10)/6))*2; if(ut<S.u) ut=Math.min(S.u, Math.max(0, Math.min(1, (kmh-4)/5))*2); if(S.fall>0.7) ut=0;
+  S.u+=Math.max(-2.2*dt, Math.min(1.25*dt, ut-S.u)); /* couché, puis à genoux, puis debout */
+  var lift=Math.max(0, Math.min(1, (S.v-4.4)/1.6)); lift=lift*lift*(3-2*lift)*Math.max(0, Math.min(1, (S.u-1.5)*2.5)); /* on ne vole que debout */
+  if(S.st==="run" && !S.fall && thr<0.05 && S.thr<0.12 && S.v>5.5 && lift>0.5){ S.cut+=dt; if(S.cut>0.8){ S.fall=0.001; S.fv=S.v; S.spl=0; say(TX.fall, true, 1.8); beep(140, 0.5); } } else S.cut=0;
   var rt=S.steer*0.66*(0.35+0.65*lift); S.rv+=((rt-S.roll)*26-S.rv*8.2)*dt; S.roll+=S.rv*dt; /* la planche s'incline avec de l'inertie, puis elle tourne */
   var tn=Math.tan(S.roll), yr=lift*9.81*tn/Math.max(S.v, 4)*0.82+(1-lift)*S.steer*0.75*Math.min(1, S.v/2+0.25); yr=Math.max(-1.25, Math.min(1.25, yr)); S.yaw+=yr*dt;
   var acc=S.thr*3.5*(1-S.v/M.vr)-0.0035*S.v*S.v-(1-lift)*(0.16*S.v+0.02*S.v*S.v)-0.75*lift*tn*tn*S.v*0.11-0.05;
+  acc-=(1-S.thr)*(1-S.thr)*(0.9+0.40*S.v)*lift+(1-S.thr)*(1-lift)*0.35; /* gaz relâchés : le foil freine fort */
+  if(S.fall>0){ S.fall+=dt; acc-=S.v*2.0; if(S.fall>3.1){ S.fall=0; S.u=0; } }
   if(S.vent>0){ S.vent-=dt; acc-=3.2; }
   var pw=M.w*Math.pow(S.thr, 1.4)*(0.45+0.55*Math.min(1, S.v/(M.vr*0.8))); BAT.w+=(pw-BAT.w)*Math.min(1, dt*5); BAT.soc=Math.max(0.05, BAT.soc-pw*dt/3600/1554); BAT.temp+=((27+pw/4400*38)-BAT.temp)*dt*0.03; if(S.v>3){ BAT.avg+=(pw-BAT.avg)*dt*0.12; BAT.vavg+=(S.v-BAT.vavg)*dt*0.12; } if(S.v>BAT.vmax) BAT.vmax=S.v;
   S.v=Math.max(0, S.v+acc*dt); S.acc+=(acc-S.acc)*Math.min(1, dt*4);
@@ -364,11 +379,16 @@ function frame(){
   var by=wh*(1-0.8*lift)+0.05+S.hgt+Math.sin(time*5.1)*0.012*lift;
   S.pitch+=((Math.atan(sl)*(1-lift)+Math.max(-0.05, Math.min(0.16, S.acc*0.035))+(1-lift)*Math.min(0.14, S.v*0.035))-S.pitch)*Math.min(1, dt*5);
   rig.position.set(S.x, by, S.z); rig.rotation.order="YXZ"; rig.rotation.set(S.pitch, S.yaw, S.roll+Math.sin(time*2.3)*0.012*lift);
-  rider.rotation.z=-S.roll*0.28+Math.sin(time*1.7)*0.012; rider.rotation.x=-S.pitch*0.5+Math.sin(time*2.9)*0.008; rider.scale.y=1-0.035*Math.min(1, S.v/13)-0.03*Math.abs(S.roll); board.userData.prop.rotation.z+=S.thr*70*dt;
+  if(S.st==="menu") S.u=0; var up=S.u/2;
+  if(S.fall>0){ var ft=S.fall; if(ft<0.7){ k=ft/0.7; rider.visible=true; rider.position.set(0, 0.55*Math.sin(k*Math.PI)-0.75*k*k, -(0.6+S.fv*0.16)*k*2.2); rider.rotation.set(-k*2.0, 0, 0); }
+    else if(ft<1.7){ rider.visible=false; S.u=0; if(!S.spl){ S.spl=1; var dz=(0.6+S.fv*0.16)*2.2; splash(S.x+fx*dz, wh+0.1, S.z+fz*dz, fx*2, fz*2, 220, 6.5); beep(90, 0.3); } }
+    else { k=Math.min(1, (ft-1.7)/1.3); k=k*k*(3-2*k); rider.visible=true; rider.position.set((1-k)*0.6, -(1-k)*0.28, (1-k)*0.2); rider.rotation.set(0, 0, (1-k)*0.5); } rider.scale.y=1; }
+  else { rider.visible=true; rider.position.set(0, 0, 0); rider.rotation.z=(-S.roll*0.28+Math.sin(time*1.7)*0.012)*up; rider.rotation.x=(-S.pitch*0.5+Math.sin(time*2.9)*0.008)*up; rider.rotation.y=0; rider.scale.y=1-(0.035*Math.min(1, S.v/13)+0.03*Math.abs(S.roll))*up; }
+  rider.userData.pose(S.u); board.userData.prop.rotation.z+=S.thr*70*dt;
   sun.target.position.set(S.x, by, S.z); sun.position.copy(sun.target.position).addScaledVector(SUN, 40);
   uShad.value.set(S.x-SUN.x/SUN.y*(S.hgt+0.75), S.z-SUN.z/SUN.y*(S.hgt+0.75), 1.5+S.hgt, 1/(1+S.hgt*0.9));
   /* fantôme */
-  if(ghostRec && (S.st==="run") && ghostRec.length>2){ var gi=S.t*10, i0=Math.floor(gi), f=gi-i0; if(i0<ghostRec.length-1){ var a=ghostRec[i0], b=ghostRec[i0+1]; var gx=a[0]+(b[0]-a[0])*f, gz=a[1]+(b[1]-a[1])*f; ghost.position.set(gx, waveH(gx, gz, time)*0.2+0.05+a[4], gz); ghost.rotation.order="YXZ"; ghost.rotation.y=a[2]+(b[2]-a[2])*f; ghost.rotation.z=a[3]; ghost.visible=Math.hypot(gx-S.x, gz-S.z)>3; } else ghost.visible=false; }
+  if(ghostRec && (S.st==="run") && ghostRec.length>2){ var gi=S.t*10, i0=Math.floor(gi), f=gi-i0; if(i0<ghostRec.length-1){ var a=ghostRec[i0], b=ghostRec[i0+1]; var gx=a[0]+(b[0]-a[0])*f, gz=a[1]+(b[1]-a[1])*f; ghost.position.set(gx, waveH(gx, gz, time)*0.2+0.05+a[4], gz); ghost.rotation.order="YXZ"; ghost.rotation.y=a[2]+(b[2]-a[2])*f; ghost.rotation.z=a[3]; ghost.userData.r.userData.pose(a[4]>0.2 ? 2 : 0); ghost.visible=Math.hypot(gx-S.x, gz-S.z)>3; } else ghost.visible=false; }
   /* bouées */
   for(i=0;i<gates.length-1;i++){ var G=gates[i]; for(k=0;k<2;k++){ var m=G.m[k], h=waveH(m.position.x, m.position.z, time); m.position.y=h-0.12; m.rotation.x=Math.sin(time*1.3+i)*0.07; m.rotation.z=Math.cos(time*1.1+i*2)*0.07; } }
   bTq.emissiveIntensity=0.4+0.4*Math.sin(time*6);
