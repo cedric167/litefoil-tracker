@@ -389,7 +389,7 @@ var JT={ fr:{ j:"SAUT", sb:"Départ canon !", sl:"Aspiration !", cu:"Courant !",
 var GT={ fr:{ cr:"crédits", g:"Garage", gd:"Tes planches : gagne des crédits en course pour en débloquer", st:["Vitesse", "Accélération", "Virage", "Stabilité"], sel:"Choisir cette planche", cur:"Planche sélectionnée ✓", buy:"Débloquer · ", miss:"Il manque " },
   en:{ cr:"credits", g:"Garage", gd:"Your boards: earn credits in races to unlock more", st:["Speed", "Acceleration", "Turning", "Stability"], sel:"Choose this board", cur:"Board selected ✓", buy:"Unlock · ", miss:"Missing " },
   es:{ cr:"créditos", g:"Garaje", gd:"Tus tablas: gana créditos en carrera para desbloquear más", st:["Velocidad", "Aceleración", "Giro", "Estabilidad"], sel:"Elegir esta tabla", cur:"Tabla seleccionada ✓", buy:"Desbloquear · ", miss:"Faltan " } }[LG];
-var HT={ fr:{ sub:"COURSE 3D", m1:"Course simple", d1:"Un spot, un circuit, tes réglages", m2:"Championnat du monde", d2:"8 manches, 8 spots, des points à chaque arrivée", d2b:"Reprendre · manche ", d4:"Arène : cache-toi derrière les rochers, 3 vies, le dernier debout gagne", m3:"Multijoueur", d3:"Défie un ami : ton temps à battre, envoyé par lien", menu:"‹ Menu", mt:"Multijoueur", mp:"Crée une course et donne le code à tes amis, ou entre le code d'une course. Jusqu'à 6 riders en direct.", nm:"Ton pseudo", mgo:"Faire un temps à envoyer", send:"Défier un ami avec ce temps", copied:"Lien copié : colle-le dans un message", duel:"Défi de ", take:"Relever le défi", quitD:"Quitter le défi", won:"Défi gagné !", lost:"Défi perdu", shareT:"Bats mon temps sur Lite Foil Course 3D : " },
+var HT={ fr:{ sub:"COURSE 3D", m1:"Course simple", d1:"Un spot, un circuit, tes réglages", m2:"Championnat du monde", d2:"8 manches, 8 spots, des points à chaque arrivée", d2b:"Reprendre · manche ", d4:"Arène : cache-toi derrière les rochers, 3 vies, le dernier debout gagne", m3:"Multijoueur", d3:"Course en direct avec un code, ou temps à battre", menu:"‹ Menu", mt:"Multijoueur", mp:"Crée une course et donne le code à tes amis, ou entre le code d'une course. Jusqu'à 6 riders en direct.", nm:"Ton pseudo", mgo:"Faire un temps à envoyer", send:"Défier un ami avec ce temps", copied:"Lien copié : colle-le dans un message", duel:"Défi de ", take:"Relever le défi", quitD:"Quitter le défi", won:"Défi gagné !", lost:"Défi perdu", shareT:"Bats mon temps sur Lite Foil Course 3D : " },
   en:{ sub:"3D RACE", m1:"Single race", d1:"One spot, one track, your setup", m2:"World championship", d2:"8 rounds, 8 spots, points at every finish", d2b:"Resume · round ", d4:"Arena: hide behind the rocks, 3 lives, last one standing wins", m3:"Multiplayer", d3:"Challenge a friend: your time to beat, sent by link", menu:"‹ Menu", mt:"Multiplayer", mp:"Create a race and share the code with friends, or enter a race code. Up to 6 riders live.", nm:"Your nickname", mgo:"Set a time to send", send:"Challenge a friend with this time", copied:"Link copied: paste it in a message", duel:"Challenge from ", take:"Take the challenge", quitD:"Quit the challenge", won:"Challenge won!", lost:"Challenge lost", shareT:"Beat my time on Lite Foil 3D Race: " },
   es:{ sub:"CARRERA 3D", m1:"Carrera simple", d1:"Un spot, un circuito, tus ajustes", m2:"Campeonato del mundo", d2:"8 mangas, 8 spots, puntos en cada llegada", d2b:"Continuar · manga ", d4:"Arena: escóndete tras las rocas, 3 vidas, gana el último en pie", m3:"Multijugador", d3:"Reta a un amigo: tu tiempo a batir, enviado por enlace", menu:"‹ Menú", mt:"Multijugador", mp:"Crea una carrera y comparte el código, o introduce el código de una carrera. Hasta 6 riders en directo.", nm:"Tu apodo", mgo:"Hacer un tiempo para enviar", send:"Retar a un amigo con este tiempo", copied:"Enlace copiado: pégalo en un mensaje", duel:"Reto de ", take:"Aceptar el reto", quitD:"Salir del reto", won:"¡Reto ganado!", lost:"Reto perdido", shareT:"Bate mi tiempo en Lite Foil Carrera 3D: " } }[LG];
 (function(){ var oth=BRANDS.filter(function(b){ return !b.logo; }); for(var i=0;i<5;i++){ var br=oth[i%oth.length], g=new T.Group(), n0=LOGOS.length, bd=makeBoard(), rd=makeRider(), mat=turq.clone(); mat.color.setHex(br.c);
@@ -500,8 +500,8 @@ function rpApply(dt){ S.rpT+=dt; var gi=S.rpT*10, i0=Math.floor(gi), f=gi-i0; if
   function L(p, q, k){ return p[k]+(q[k]-p[k])*f; } function LA(p, q, k){ var d=q[k]-p[k]; d=Math.atan2(Math.sin(d), Math.cos(d)); return p[k]+d*f; }
   S.x=L(a, b, 0); S.z=L(a, b, 1); S.yaw=LA(a, b, 2); S.hd=S.yaw; S.roll=L(a, b, 3); S.hgt=L(a, b, 4); S.jy=L(a, b, 5); S.u=L(a, b, 6); S.fall=a[7]>0 && b[7]>0 ? L(a, b, 7) : 0; S.v=L(a, b, 8); S.fv=S.v; S.thr=0.75; S.acc=0;
   for(var i=0;i<bots.length;i++){ var o=bots[i], p=A[i+1], q=B[i+1]; if(!o.on || !p || !q) continue; o.x=L(p, q, 0); o.z=L(p, q, 1); o.yaw=LA(p, q, 2); o.roll=L(p, q, 3); o.hgt=L(p, q, 4); o.u=L(p, q, 5); o.fall=p[6]>0 && q[6]>0 ? L(p, q, 6) : 0; } }
-function reset(){ RP.length=0; document.body.classList.remove("inrp"); botsReset(); battleReset(); S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; arenaSetup(); S.rv=0; S.u=0; S.fall=0; S.cut=0; S.v=0; S.roll=0; S.hgt=0; S.jy=0; S.jv=0; S.jq=0; S.slip=0; S.sbP=0; S.sbAt=9; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; BAT.soc=1; BAT.w=0; BAT.temp=27; BAT.vmax=0; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); }
-function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); if(rec){ best=t; lset("b4_"+SP.id+"_"+CFG.c+"_"+BR.id, Math.round(t*100)/100); ghostRec=S.rec; lset("g4_"+SP.id+"_"+CFG.c+"_"+BR.id, S.rec); }
+function reset(){ podOff(); RP.length=0; document.body.classList.remove("inrp"); botsReset(); battleReset(); S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; arenaSetup(); S.rv=0; S.u=0; S.fall=0; S.cut=0; S.v=0; S.roll=0; S.hgt=0; S.jy=0; S.jv=0; S.jq=0; S.slip=0; S.sbP=0; S.sbAt=9; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; BAT.soc=1; BAT.w=0; BAT.temp=27; BAT.vmax=0; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); }
+function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); try{ lbSend(t); }catch(e){} if(rec){ best=t; lset("b4_"+SP.id+"_"+CFG.c+"_"+BR.id, Math.round(t*100)/100); ghostRec=S.rec; lset("g4_"+SP.id+"_"+CFG.c+"_"+BR.id, S.rec); }
   $("eTitle").textContent=rec ? TX.rec : TX.end; $("eTime").textContent=fmt(t); $("eMed").textContent=t<=MED[0] ? "● "+TX.gold : t<=MED[1] ? "● "+TX.silver : t<=MED[2] ? "● "+TX.bronze : ""; $("eBest").textContent=TX.best+fmt(best);
   var er=$("eRank"), rows=nBots() ? raceTable() : null; er.innerHTML=""; $("bAgain").textContent=TX.again;
   if(rows){ var pos=1; rows.forEach(function(r, i){ if(r.me) pos=i+1; }); $("eTitle").textContent="P"+pos+" / "+rows.length+(rec ? " · "+TX.rec : ""); er.innerHTML=tableHtml(rows, function(r){ return r.t!=null ? fmt(r.t) : "…"; });
@@ -514,7 +514,31 @@ function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); if(rec){ b
   bd.onclick=function(){ var nm=""; try{ nm=localStorage.getItem("lf.jeu.name")||""; }catch(e){} var url=location.origin+location.pathname+"#defi-"+SP.id+"-"+CFG.c+"-"+Math.round(t*100)+"-"+encodeURIComponent(nm||"?"), txt=HT.shareT+fmt(t);
     function cp(){ try{ navigator.clipboard.writeText(txt+" "+url).then(function(){ bd.textContent=HT.copied; }, function(){ window.prompt(HT.copied, url); }); }catch(e){ window.prompt(HT.copied, url); } }
     if(navigator.share){ navigator.share({ text:txt, url:url }).catch(function(){}); } else cp(); };
-  $("pEnd").hidden=false; ding(520); ding(784); }
+  $("pEnd").hidden=false; ding(520); ding(784); if(rows && rows.length>=2){ try{ podShow(rows); }catch(e){ podOff(); $("pEnd").hidden=false; } } }
+/* ---------- podium : les trois premiers montent sur un ponton à trois marches avant l'écran de fin ---------- */
+var POD={ g:null, cl:[], x:0, z:0, ry:0 };
+function podBuild(){ var g=new T.Group(), wood=new T.MeshStandardMaterial({ color:0xd9c7a3, roughness:0.8 }), cols=[0xf2c230, 0xc9d1d9, 0xc8793a], hs=[1.1, 0.8, 0.6], xs=[0, -1.6, 1.6];
+  var deck=new T.Mesh(new T.BoxGeometry(6, 0.3, 2.6), wood); deck.position.y=0.3; g.add(deck);
+  for(var i=0;i<3;i++){ var m=new T.Mesh(new T.BoxGeometry(1.5, hs[i], 1.5), new T.MeshStandardMaterial({ color:cols[i], roughness:0.35, metalness:0.55 })); m.position.set(xs[i], 0.45+hs[i]/2, 0); g.add(m);
+    var cv=document.createElement("canvas"); cv.width=cv.height=128; var c=cv.getContext("2d"); c.fillStyle="#06141c"; c.font="900 104px Arial"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(String(i+1), 64, 70);
+    var pl=new T.Mesh(new T.PlaneGeometry(0.5, 0.5), new T.MeshBasicMaterial({ map:new T.CanvasTexture(cv), transparent:true })); pl.position.set(xs[i], 0.45+hs[i]/2, 0.76); g.add(pl); }
+  shadows(g); g.visible=false; scene.add(g); POD.g=g; POD.hs=hs; POD.xs=xs; }
+function podOff(){ S.podT=0; document.body.classList.remove("inpod"); if(POD.g){ POD.cl.forEach(function(c){ POD.g.remove(c); }); POD.g.visible=false; } POD.cl=[]; var l=$("podL"); if(l) l.hidden=true; }
+function podEnd(){ if(!(S.podT>0)) return; podOff(); if(S.st==="end") $("pEnd").hidden=false; }
+function podShow(rows){ if(!POD.g) podBuild(); podOff(); var fx=-Math.sin(S.yaw), fz=-Math.cos(S.yaw), g=POD.g;
+  POD.x=S.x+fx*30-fz*12; POD.z=S.z+fz*30+fx*12; POD.ry=Math.atan2(S.x-POD.x, S.z-POD.z); g.position.set(POD.x, 0, POD.z); g.rotation.y=POD.ry; g.visible=true;
+  rows.slice(0, 3).forEach(function(r, i){ var src=r.me ? rider : (bots[r.k-1] && bots[r.k-1].r); if(!src) return; src.userData.pose(1.99, 0, 0, 0); var c=src.clone(true); c.position.set(POD.xs[i], 0.45, -1.5); c.rotation.set(0, 0, 0); c.visible=true; c.userData={ i:i, t0:[3.2, 1.9, 0.6][i] }; g.add(c); POD.cl.push(c);
+    /* récompense : coupe pour le premier, médaille pour les deux autres */
+    var aw=new T.Group(), met=new T.MeshStandardMaterial({ color:[0xf2c230, 0xc9d1d9, 0xc8793a][i], roughness:0.25, metalness:0.85 });
+    if(i===0){ var pts=[[0.07,0],[0.09,0.02],[0.025,0.06],[0.025,0.16],[0.07,0.2],[0.13,0.3],[0.15,0.42]].map(function(p){ return new T.Vector2(p[0], p[1]); }); aw.add(new T.Mesh(new T.LatheGeometry(pts, 20), met));
+      [-1, 1].forEach(function(o){ var hd=new T.Mesh(new T.TorusGeometry(0.06, 0.012, 8, 16), met); hd.position.set(o*0.16, 0.31, 0); aw.add(hd); }); aw.userData={ y:0.45+POD.hs[i]+1.95, z:0.05 }; aw.scale.setScalar(1.5); }
+    else { var md=new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.016, 22), met); md.rotation.x=Math.PI/2; aw.add(md); var rb=new T.Mesh(new T.BoxGeometry(0.035, 0.26, 0.006), new T.MeshStandardMaterial({ color:0x35e0d0, roughness:0.6 })); rb.position.y=0.17; aw.add(rb); aw.userData={ y:0.45+POD.hs[i]+1.12, z:0.2 }; }
+    aw.userData.i=i; aw.userData.aw=1; aw.userData.t0=c.userData.t0+1.1; aw.position.set(POD.xs[i], aw.userData.y+1.5, aw.userData.z); aw.visible=false; g.add(aw); POD.cl.push(aw); });
+  $("podL").innerHTML=rows.slice(0, 3).map(function(r, i){ return '<span'+(r.me ? ' class="me"' : '')+'>'+["🥇", "🥈", "🥉"][i]+" "+lbEsc(r.n)+'</span>'; }).join(""); $("podL").hidden=false; $("pEnd").hidden=true; S.podT=10; POD.snap=1; document.body.classList.add("inpod"); }
+function podAnim(){ var e=10-S.podT; POD.cl.forEach(function(c){ var u=c.userData, k=Math.max(0, Math.min(1, (e-u.t0)/0.8));
+  if(u.aw){ c.visible=k>0; var q=1-(1-k)*(1-k); c.position.y=u.y+1.5*(1-q); c.rotation.y=u.i===0 ? e*1.6 : (1-q)*6; if(k>0 && !u.dg){ u.dg=1; ding([1568, 1319, 1175][u.i]); } }
+  else { var top=0.45+POD.hs[u.i]; c.position.z=-1.5*(1-k); c.position.y=0.45+(top-0.45)*k+Math.sin(Math.PI*k)*0.75+(k>=1 ? Math.abs(Math.sin((e-u.t0)*5))*0.06*(u.i===0 ? 1 : 0) : 0); } }); }
+addEventListener("pointerdown", function(){ if(S.podT>0 && S.podT<8.5) podEnd(); });
 function champGo(round){ try{ localStorage.setItem("lf.jeu.spot", SPOTS[round%SPOTS.length].id); }catch(e){} CFG.c=round%3; saveCfg(); reloadTo(); }
 
 /* ---------- commandes ---------- */
@@ -689,7 +713,7 @@ addEventListener("resize", resize); resize();
 var clock=new T.Clock(), time=0;
 function frame(){
   requestAnimationFrame(frame);
-  var raw=clock.getDelta(), dt=Math.min(0.05, raw), k, i; time+=dt; uT.value=time;
+  var raw=clock.getDelta(), dt=Math.min(0.05, raw), k, i; time+=dt; uT.value=time; if(S.podT>0){ S.podT-=dt; podAnim(); if(S.podT<=0){ S.podT=0.001; podEnd(); } }
   if(raw<0.12 && time>4){ if(raw>0.024){ slow+=raw; fast=0; if(slow>2.5 && QL>0){ QL--; slow=0; resize(); } } else { fast+=raw; if(fast>1) slow=0; } }
   var im=S.st==="menu"; if(S.im!==im){ S.im=im; document.body.classList.toggle("inmenu", im); }
   if(S.st==="count"){ var gp=(tThr>0.3 || keys.ArrowUp || keys.KeyW || keys.Space) ? 1 : 0; if(gp && !S.sbP) S.sbAt=S.cd; if(!gp) S.sbAt=9; S.sbP=gp; var c0=Math.ceil(S.cd); S.cd-=dt; var c1=Math.ceil(S.cd); if(c1!==c0 || c0===4){ if(c1>0 && c1<=3){ say(String(c1), false, 0.8); beep(440, 0.12); } } if(S.cd<=0){ S.st="run"; if(S.sbAt<0.5){ S.boost=2.4; say("🚀 "+JT.sb, false, 1.1); ding(1175); } else say(TX.go2, false, 0.9); beep(880, 0.35); } }
@@ -730,6 +754,7 @@ function frame(){
   /* caméra */
   var cd=[5.4, 3.4, 9.5, 14, -1.7][S.camM], ch=[1.9, 0.95, 3.6, 12, 1.45][S.camM], fp=S.camM===4;
   if(S.st==="menu"){ var an=time*0.12+2.2; var gr=S.gar ? 2.5 : S.setup ? 4.4 : 5.2; if(S.gar) an=time*0.45; if(S.setup) an=time*0.25+2.2; tmp.set(S.x+Math.cos(an)*gr, (S.gar ? 1.7 : 1.5)+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*gr); camPos.lerp(tmp, S.gar ? 0.12 : 0.05); camLook.set(S.x, by+0.85-(S.setup ? 1.35 : S.gar ? 0.45 : 0), S.z); }
+  else if(S.podT>0){ var pa=POD.ry+Math.sin(time*0.45)*0.55; tmp.set(POD.x+Math.sin(pa)*6.2, 2.5, POD.z+Math.cos(pa)*6.2); camPos.lerp(tmp, POD.snap ? 1 : Math.min(1, dt*4)); POD.snap=0; camLook.set(POD.x, 1.75, POD.z); }
   else if(S.st==="replay"){ var sh=Math.floor(S.rpT/4), sk=sh%4, st0=S.rpT-sh*4;
     if(sk===0){ tmp.set(S.x+fz*6.5+fx*2.5, by+1.3, S.z-fx*6.5+fz*2.5); camPos.lerp(tmp, 0.25); }
     else if(sk===1){ tmp.set(S.x+fx*8.5-fz*1.5, by+0.55, S.z+fz*8.5+fx*1.5); camPos.lerp(tmp, 0.25); }
@@ -781,13 +806,15 @@ function mpBackend(cb){ if(MP.be){ cb(MP.be); return; } mpMsg(MT.conn);
     var L={}; function db(){ try{ return JSON.parse(localStorage.getItem("lf.mock.db"))||{}; }catch(e){ return {}; } } function gt(o, p){ p.split("/").forEach(function(k){ o=o && o[k]; }); return o===undefined ? null : o; }
     function fire(){ var o=db(); for(var p in L) L[p](gt(o, p)); } function put(p, v){ var o=db(), a=p.split("/"), c=o; for(var i=0;i<a.length-1;i++){ if(typeof c[a[i]]!=="object" || !c[a[i]]) c[a[i]]={}; c=c[a[i]]; } if(v===null) delete c[a[a.length-1]]; else c[a[a.length-1]]=v; localStorage.setItem("lf.mock.db", JSON.stringify(o)); fire(); }
     addEventListener("storage", function(e){ if(e.key==="lf.mock.db") fire(); });
-    MP.be={ uid:uid, now:function(){ return Date.now(); }, set:put, on:function(p, f){ L[p]=f; f(gt(db(), p)); }, off:function(p){ delete L[p]; }, gone:function(){}, get:function(p, f){ f(gt(db(), p)); } }; mpMsg(""); cb(MP.be); return; }
+    MP.be={ uid:uid, now:function(){ return Date.now(); }, set:put, on:function(p, f){ L[p]=f; f(gt(db(), p)); }, off:function(p){ delete L[p]; }, gone:function(){}, get:function(p, f){ f(gt(db(), p)); },
+      top:function(p, n, f){ var o=gt(db(), p)||{}; f(Object.keys(o).map(function(k){ return { id:k, n:o[k].n, t:o[k].t }; }).sort(function(a, b){ return a.t-b.t; }).slice(0, n)); } }; mpMsg(""); cb(MP.be); return; }
   var V="https://www.gstatic.com/firebasejs/10.12.5/firebase-";
   Promise.all([import(V+"app.js"), import(V+"auth.js"), import(V+"database.js")]).then(function(m){ var app=m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(FBCFG), auth=m[1].getAuth(app), D=m[2], dbs=D.getDatabase(app), off=0, un={};
     return auth.authStateReady().then(function(){ return auth.currentUser || m[1].signInAnonymously(auth).then(function(c){ return c.user; }); }).then(function(u){ /* on garde la session de l'appli si elle existe ; sinon un compte anonyme */
       D.onValue(D.ref(dbs, ".info/serverTimeOffset"), function(sn){ off=sn.val()||0; });
       MP.be={ uid:u.uid, now:function(){ return Date.now()+off; }, set:function(p, v){ D.set(D.ref(dbs, p), v).catch(function(){ mpMsg(MT.err); }); }, on:function(p, f){ un[p]=D.onValue(D.ref(dbs, p), function(sn){ f(sn.val()); }, function(){ mpMsg(MT.err); f(null); }); }, off:function(p){ if(un[p]){ un[p](); delete un[p]; } },
-        gone:function(p){ D.onDisconnect(D.ref(dbs, p)).remove(); }, get:function(p, f){ D.get(D.ref(dbs, p)).then(function(sn){ f(sn.val()); }, function(){ mpMsg(MT.err); }); } }; mpMsg(""); cb(MP.be); }); }).catch(function(){ mpMsg(MT.err); }); }
+        gone:function(p){ D.onDisconnect(D.ref(dbs, p)).remove(); }, get:function(p, f){ D.get(D.ref(dbs, p)).then(function(sn){ f(sn.val()); }, function(){ mpMsg(MT.err); f(null, true); }); },
+        top:function(p, n, f){ D.get(D.query(D.ref(dbs, p), D.orderByChild("t"), D.limitToFirst(n))).then(function(sn){ var a=[]; sn.forEach(function(c){ var v=c.val()||{}; a.push({ id:c.key, n:v.n, t:v.t }); }); f(a); }, function(){ f(null); }); } }; mpMsg(""); cb(MP.be); }); }).catch(function(){ mpMsg(MT.err); }); }
 function mpNick(){ var n=($("mlN").value||"").trim().slice(0, 16)||"Rider"; try{ localStorage.setItem("lf.jeu.name", n); }catch(e){} return n; }
 function mpCreate(){ mpBackend(function(be){ var A="ABCDEFGHJKLMNPQRSTUVWXYZ", c=""; for(var i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; be.set("jeu/rooms/"+c+"/meta", { host:be.uid, spot:SP.id, c:CFG.c, st:"lobby", t0:0 }); mpEnter(c, true); }); }
 function mpJoin(code){ code=String(code||"").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4); if(code.length!==4){ mpMsg(MT.nf); return; }
@@ -816,6 +843,23 @@ function mpUi(home){ $("mpNew").textContent=MT.nw; $("mpJoin").textContent=MT.jn
   var rc=""; try{ rc=sessionStorage.getItem("lf.jeu.room")||""; sessionStorage.removeItem("lf.jeu.room"); }catch(e){} var hm=/^#salle-([A-Za-z]{4})$/.exec(location.hash||""); if(hm) rc=hm[1];
   if(rc){ try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){} $("pHome").hidden=true; $("pStart").hidden=true; $("pMulti").hidden=false; $("mpCode").value=rc.toUpperCase(); mpJoin(rc); } }
 mpUi(); window.__lfMP=MP;
+/* ---------- classement mondial : meilleur temps de chaque rider par spot et circuit (hors battle) ---------- */
+var LT={ fr:{ t:"Classement", b:"🏆 Classement", l:"Chargement…", e:"Classement indisponible pour l'instant", v:"Personne encore : fais le premier temps !", nm:"Ton pseudo", ok:"OK", x:"Fermer", you:"toi" },
+  en:{ t:"Leaderboard", b:"🏆 Leaderboard", l:"Loading…", e:"Leaderboard unavailable for now", v:"Nobody yet: set the first time!", nm:"Your name", ok:"OK", x:"Close", you:"you" },
+  es:{ t:"Clasificación", b:"🏆 Clasificación", l:"Cargando…", e:"Clasificación no disponible por ahora", v:"Nadie todavía: ¡haz el primer tiempo!", nm:"Tu nombre", ok:"OK", x:"Cerrar", you:"tú" } }; LT=LT[LG]||LT.en;
+function lbKey(){ return "jeu/top/"+SP.id+"_"+CFG.c; }
+function lbNick(){ var n=""; try{ n=localStorage.getItem("lf.jeu.name")||""; }catch(e){} return (n.trim().slice(0, 16))||"Rider"; }
+function lbEsc(x){ return String(x==null ? "" : x).replace(/[&<>"']/g, function(c){ return "&#"+c.charCodeAt(0)+";"; }); }
+function lbSend(t, force){ if(CFG.b || CHAMP || !(t>20) || !(t<3600)) return; t=Math.round(t*100)/100;
+  mpBackend(function(be){ var p=lbKey()+"/"+be.uid; be.get(p, function(v, err){ if(err) return; if(!v || !(v.t<=t)) be.set(p, { n:lbNick(), t:t }); else if(force || v.n!==lbNick()) be.set(p, { n:lbNick(), t:v.t }); }); }); }
+function lbShow(){ var P=$("pTop"), box=$("tpL"); P.hidden=false; $("tpT").textContent=LT.t+" · "+String($("spN").textContent||SP.id).replace("📍 ", ""); $("tpN").value=lbNick(); box.textContent=LT.l; var done=false;
+  var tm=setTimeout(function(){ if(!done) box.textContent=LT.e; }, 7000);
+  mpBackend(function(be){ be.top(lbKey(), 20, function(a){ done=true; clearTimeout(tm); if(!a){ box.textContent=LT.e; return; } if(!a.length){ box.textContent=LT.v; return; }
+    box.innerHTML=tableHtml(a.map(function(r){ var me=r.id===be.uid; return { n:lbEsc(String(r.n||"Rider").slice(0, 16))+(me ? " · "+LT.you : ""), t:+r.t||0, me:me }; }), function(r){ return fmt(r.t); }); }); }); }
+(function(){ $("bTop").textContent=LT.b; $("hmTop").textContent=LT.t; $("tpN").placeholder=LT.nm; $("tpOk").textContent=LT.ok; $("tpX").textContent=LT.x;
+  $("bTop").onclick=lbShow; $("hmTopB").onclick=lbShow; $("tpX").onclick=function(){ $("pTop").hidden=true; };
+  $("tpOk").onclick=function(){ var n=($("tpN").value||"").trim().slice(0, 16); if(!n) return; try{ localStorage.setItem("lf.jeu.name", n); }catch(e){} $("mlN").value=n;
+    mpBackend(function(be){ var p=lbKey()+"/"+be.uid; be.get(p, function(v, err){ if(!err && v && v.t) be.set(p, { n:n, t:v.t }); setTimeout(lbShow, 400); }); }); }; })();
 window.__lfJeu={ S:S, reset:reset, keys:keys, step:step, gates:gates, post:POST, q:function(){ return QL; } };
 frame();
 })();
