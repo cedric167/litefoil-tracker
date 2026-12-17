@@ -616,7 +616,8 @@ $("bAgain").onclick=function(){ if(MP.on){ mpLobby(); return; } if(S.cNext==="ne
   else { b.style.display="none"; inf.style.display="none"; b.textContent=CT.champ; inf.textContent=""; b.onclick=function(){ lset("champ", { on:1, round:0, pts:[0, 0, 0, 0, 0, 0] }); champGo(0); }; } })();
 $("bRe").onclick=function(){ audio(); reset(); }; $("bCam").onclick=nextCam; $("bCam").textContent="🎥";
 $("bSnd").onclick=function(){ sndOn=!sndOn; this.style.opacity=sndOn?1:0.45; if(AU) AU.mg.gain.value=sndOn ? 0.9 : 0; else audio(); };
-function quit(){ try{ if(history.length>1 && document.referrer) history.back(); else location.href="../index.html"; }catch(e){ location.href="../index.html"; } }
+function toApp(){ try{ location.replace("../index.html"); }catch(e){ location.href="../index.html"; } }
+function quit(){ if($("pHome").hidden){ try{ if(MP.on) mpLeave(); }catch(e){} reloadTo("home"); } else toApp(); } /* en course : retour au menu du jeu ; au menu : retour à l'appli */
 $("bQuit").onclick=$("bBack").onclick=function(){ document.body.classList.remove("inrp"); quit(); };
 $("bReplay").textContent="▶ Replay"; $("bReplay").onclick=rpPlay; $("bRp").onclick=rpStop;
 $("rem").addEventListener("pointerdown", function(e){ audio(); nextMode(); e.preventDefault(); e.stopPropagation(); });
@@ -887,7 +888,7 @@ function lbShow(){ var P=$("pTop"), box=$("tpL"); P.hidden=false; $("tpT").textC
   mpBackend(function(be){ be.top(lbKey(), 20, function(a){ done=true; clearTimeout(tm); if(!a){ box.textContent=LT.e; return; } if(!a.length){ box.textContent=LT.v; return; }
     box.innerHTML=tableHtml(a.map(function(r){ var me=r.id===be.uid; return { n:lbEsc(String(r.n||"Rider").slice(0, 16))+(me ? " · "+LT.you : ""), t:+r.t||0, me:me }; }), function(r){ return fmt(r.t); }); }); }); }
 (function(){ $("bTop").textContent=LT.b; $("hmTop").textContent=LT.t; $("tpN").placeholder=LT.nm; $("tpOk").textContent=LT.ok; $("tpX").textContent=LT.x;
-  $("bTop").onclick=lbShow; $("hmTopB").onclick=lbShow; $("tpX").onclick=function(){ $("pTop").hidden=true; };
+  $("bTop").onclick=lbShow; $("hmTopB").onclick=lbShow; $("hmApp").textContent=LG==="fr" ? "‹ Retour à l'appli Lite Foil" : LG==="es" ? "‹ Volver a la app Lite Foil" : "‹ Back to the Lite Foil app"; $("hmApp").onclick=toApp; $("tpX").onclick=function(){ $("pTop").hidden=true; };
   $("tpOk").onclick=function(){ var n=($("tpN").value||"").trim().slice(0, 16); if(!n) return; try{ localStorage.setItem("lf.jeu.name", n); }catch(e){} $("mlN").value=n;
     mpBackend(function(be){ var p=lbKey()+"/"+be.uid; be.get(p, function(v, err){ if(!err && v && v.t) be.set(p, { n:n, t:v.t }); setTimeout(lbShow, 400); }); }); }; })();
 window.__lfJeu={ S:S, reset:reset, keys:keys, step:step, gates:gates, post:POST, q:function(){ return QL; } };
