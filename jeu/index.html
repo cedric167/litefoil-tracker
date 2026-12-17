@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#04121c">
 <title>Lite Foil : course 3D</title>
 <style>
+:root{--rw:min(clamp(124px,30vw,190px),36vh)}
 html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.55)}
-#rem{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:clamp(124px,30vw,190px);height:auto;border-radius:16%/14%;box-shadow:0 8px 26px rgba(0,0,0,.5);touch-action:none}
+#rem{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:var(--rw);height:auto;border-radius:16%/14%;box-shadow:0 8px 26px rgba(0,0,0,.5);touch-action:none}
 #top{left:0;right:0;top:max(10px,env(safe-area-inset-top));text-align:center}
 #chrono{display:inline-block;font-weight:800;font-size:34px;font-variant-numeric:tabular-nums;background:rgba(4,18,28,.45);border-radius:12px;padding:4px 16px;backdrop-filter:blur(6px)}
 #gate{font-size:13px;font-weight:700;letter-spacing:.1em;margin-top:5px;opacity:.95}
@@ -20,7 +21,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #btns{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}
 #btns button{width:42px;height:42px;border-radius:12px;border:0;background:rgba(4,18,28,.5);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
 #gaz{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:190px;border-radius:32px;background:rgba(4,18,28,.42);border:1.5px solid rgba(255,255,255,.35);overflow:hidden;backdrop-filter:blur(6px);display:none}
-#bJump{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(238px,calc(env(safe-area-inset-bottom) + 228px));width:86px;height:86px;border-radius:50%;border:3px solid #fff;background:rgba(53,224,208,.32);color:#fff;font-size:15px;font-weight:900;font-style:italic;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bJump:active{background:rgba(53,224,208,.75)}
+#bJump{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + var(--rw) + 12px);bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;border:3px solid #fff;background:rgba(53,224,208,.32);color:#fff;font-size:15px;font-weight:900;font-style:italic;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bJump:active{background:rgba(53,224,208,.75)}
 .inmenu #top,.inmenu #map,.inmenu #rem,.inmenu #gaz,.inmenu #arrow,.inmenu #bRe,.inmenu #bCam,.inmenu #msg{display:none!important}
 @media(max-width:560px){#top{top:max(62px,calc(env(safe-area-inset-top) + 54px))}}
 /* carte « spot » des réglages : une vraie tuile, sans flèches */
@@ -37,7 +38,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #mlN,.mprow input{box-sizing:border-box}#pMulti .card{overflow-x:hidden}.mprow{display:flex;gap:8px;margin:8px 0}.mprow input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid rgba(53,224,208,.5);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:900;letter-spacing:.3em;text-align:center;text-transform:uppercase}.mprow button{flex:0 0 42%;margin:0}
 .mpcode{margin:6px 0 10px;padding:10px;border-radius:16px;background:linear-gradient(120deg,#0e6f9c,#35e0d0)}.mpcode small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.9}.mpcode b{font-size:40px;font-weight:900;font-style:italic;letter-spacing:.22em}
 #mpL div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.07)}#mpL i{font-style:normal;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.1em}#mpW{font-size:13px;opacity:.8;min-height:18px;margin:6px 0}
-#bRear{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(170px,calc(env(safe-area-inset-bottom) + 160px));width:72px;height:56px;border-radius:18px;border:2px solid rgba(255,255,255,.7);background:rgba(4,18,28,.55);color:#fff;font-size:17px;font-weight:900;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bRear:active{background:rgba(53,224,208,.6)}.inrp #bRear{display:none!important}
+#bRear{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + var(--rw) + 12px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 98px);width:84px;height:56px;border-radius:18px;border:2px solid rgba(255,255,255,.7);background:rgba(4,18,28,.55);color:#fff;font-size:17px;font-weight:900;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bRear:active{background:rgba(53,224,208,.6)}.inrp #bRear{display:none!important}
 .inpod #gaz,.inpod #rem,.inpod #top,.inpod #map,.inpod #arrow,.inpod #bRe,.inpod #bCam,.inpod #bJump,.inpod #bItem,.inpod #msg,.inpod #bRear{display:none!important}
 #podL{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#podL span{background:rgba(4,18,28,.72);color:#fff;font-weight:900;font-size:17px;padding:6px 16px;border-radius:14px}#podL span.me{background:rgba(53,224,208,.85);color:#06141c}
 #gaz b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#35e0d0,#12a5b8)}
@@ -119,6 +120,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="mbtn" id="hm1"><span><i>🏁</i><b id="h1t"></b><em id="h1d"></em></span></button>
   <button class="mbtn gold" id="hm2"><span><i>🏆</i><b id="h2t"></b><em id="h2d"></em></span></button>
   <button class="mbtn red" id="hm4"><span><i>💥</i><b id="h4t"></b><em id="h4d"></em></span></button>
+  <button class="mbtn blue" id="hm6"><span><i>🌊</i><b id="h6t"></b><em id="h6d"></em></span></button>
   <button class="mbtn" id="hm5" style="border-left-color:#b48cff"><span><i>🛠</i><b id="h5t"></b><em id="h5d"></em></span></button>
   <button class="mbtn blue" id="hm3"><span><i>👥</i><b id="h3t"></b><em id="h3d"></em></span></button>
   <button class="mbtn gold" id="hmTopB"><span><i>🥇</i><b id="hmTop"></b><em></em></span></button>
@@ -169,6 +171,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=40"></script>
+<script src="jeu.js?v=42"></script>
 </body>
 </html>
