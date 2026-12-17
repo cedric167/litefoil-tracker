@@ -409,10 +409,10 @@ function botsStep(dt){ if(S.st!=="run") return; for(var i=0;i<bots.length;i++){ 
     b.x-=Math.sin(b.yaw)*b.v*dt; b.z-=Math.cos(b.yaw)*b.v*dt; if((b.x-G.x)*G.dx+(b.z-G.z)*G.dz>=0){ b.gi++; if(b.gi>=gates.length){ b.done=1; b.t=S.t; } } } }
 /* contacts : on se pousse, on perd de la vitesse ; un choc violent fait tomber */
 function bump(dt){ if(S.st!=="run") return; var E=[{ me:1, x:S.x, z:S.z, v:S.v, yaw:S.yaw, f:S.fall>0 }], i, j; bots.forEach(function(b){ if(b.on && !b.done) E.push(b); }); S.bumpT=Math.max(0, (S.bumpT||0)-dt);
-  for(i=0;i<E.length;i++) for(j=i+1;j<E.length;j++){ var a=E[i], b=E[j]; if((a.me ? a.f : a.fall>0) || b.fall>0) continue; var dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx, dz); if(d>=1.9 || d<0.001) continue;
-      var nx=dx/d, nz=dz/d, ov=(1.9-d)/2, va=-(Math.sin(a.yaw)*nx+Math.cos(a.yaw)*nz)*a.v, vb=-(Math.sin(b.yaw)*nx+Math.cos(b.yaw)*nz)*b.v, cl=va-vb; /* vitesse de rapprochement */
-      a.x-=nx*ov; a.z-=nz*ov; b.x+=nx*ov; b.z+=nz*ov; if(cl>0){ a.v*=0.86; b.v*=0.86; b.yaw+=(Math.random()-0.5)*0.12; }
-      if(a.me){ S.x=a.x; S.z=a.z; S.v=a.v; if(cl>0 && !S.bumpT){ S.bumpT=0.6; beep(110, 0.18); splash((a.x+b.x)/2, 0.3, (a.z+b.z)/2, 0, 0, 30, 3.5); S.rv+=(Math.random()-0.5)*1.6; }
+  for(i=0;i<E.length;i++) for(j=i+1;j<E.length;j++){ var a=E[i], b=E[j]; if((a.me ? a.f : a.fall>0) || b.fall>0) continue; var dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx, dz); if(d>=1.7 || d<0.001) continue; var fx=-Math.sin(a.yaw), fz=-Math.cos(a.yaw); if(Math.abs(dx*fx+dz*fz)>1.5 || Math.abs(dx*fz-dz*fx)>0.62) continue;
+      var nx=dx/d, nz=dz/d, ov=Math.max(0.02, Math.min(0.1, (1.62-d)/2)), va=-(Math.sin(a.yaw)*nx+Math.cos(a.yaw)*nz)*a.v, vb=-(Math.sin(b.yaw)*nx+Math.cos(b.yaw)*nz)*b.v, cl=va-vb; /* vitesse de rapprochement */
+      a.x-=nx*ov; a.z-=nz*ov; b.x+=nx*ov; b.z+=nz*ov; if(cl>1.5){ a.v*=0.95; b.v*=0.95; b.yaw+=(Math.random()-0.5)*0.12; }
+      if(a.me){ S.x=a.x; S.z=a.z; S.v=a.v; if(cl>1.5 && !S.bumpT){ S.bumpT=0.6; beep(110, 0.18); splash((a.x+b.x)/2, 0.3, (a.z+b.z)/2, 0, 0, 30, 3.5); S.rv+=(Math.random()-0.5)*1.6; }
         if(cl>7){ b.fall=2.6; splash(b.x, 0.3, b.z, 0, 0, 120, 5); hitMe(); } }
       else if(cl>7){ a.fall=2.6; b.fall=2.6; } } }
 function botsDraw(){ for(var i=0;i<bots.length;i++){ var b=bots[i]; if(!b.on) continue; b.g.position.set(b.x, waveH(b.x, b.z, time)*0.2+0.05+b.hgt, b.z); b.g.rotation.set(0, b.yaw, b.roll); b.r.visible=!(b.fall>0.6); b.r.userData.pose(b.u, b.roll, Math.min(1, b.v/14)*0.55+Math.abs(b.roll)*0.9, time+i*1.7); } }
