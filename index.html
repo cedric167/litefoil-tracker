@@ -115,6 +115,7 @@ body.uni-bonride #bnav [data-nav="dash"]{order:1}body.uni-bonride #bnav [data-na
 body.uni-bonride .bnav .bn-comm,body.uni-bonride .bnav button.on{color:#a86a00}body.uni-bonride .bnav button.on::after{background:#a86a00}body.uni-bonride .bnav .bn-comm .bn-big{background:linear-gradient(145deg,#f5c04a,#8a5a00);box-shadow:0 10px 22px rgba(168,106,0,.4)}
 body.uni-bonride{--sb1:#d99a1e;--sb2:#5c3d07;--sb3:#150e02;--sl:#ffe9b0;--sc:#8a5a00;--sg:rgba(245,192,74,.25)}
 .uh-pane{display:none}body.uni-pilote #uhPilot,body.uni-efoil #uhEfoil{display:block}
+body.uni-jeu #tab-dash>.uh-sport{display:none !important}body.uni-jeu #uhJeu{display:block}
 .uh-hero{position:relative;height:262px;border-radius:28px;overflow:hidden;margin:0 0 14px;background:#03060f;color:#fff;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 14px 34px rgba(6,14,34,.28)}
 .uh-hero[hidden]{display:none}.uh-sky,.uh-stars{position:absolute;inset:0;opacity:0;pointer-events:none}
 .uh-stars{opacity:.7;background-image:radial-gradient(1.4px 1.4px at 12% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 18%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 33% 30%,#cfe 50%,transparent 51%),radial-gradient(1px 1px at 90% 52%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 7% 62%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 60% 9%,#fff 50%,transparent 51%),radial-gradient(1.1px 1.1px at 94% 86%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 90%,#fff 50%,transparent 51%)}
@@ -11028,7 +11029,7 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
   function lfoFinish(){ lfoDone=true; try{ localStorage.setItem("lf.onb.ok","1"); }catch(e){} lfoHide(); try{ var t=document.querySelector('[data-tab="dash"]'); if(t) t.click(); }catch(e){} setTimeout(function(){ if(!uniGet()) uniChoose(true); }, 350); }
   // ---------- univers (18/11) : « sport » (multisport), « pilote » (ULM / Avion), « efoil » (Lite Foil Ultra). Plusieurs possibles, un seul actif à la fois.
   // Avec deux univers ou plus, l'accueil porte une sphère qui tourne : l'univers placé devant commande l'accueil, le fil et le menu du bas.
-  var UNI_K=["nautique","terre","pilote","efoil","bonride"];
+  var UNI_K=["nautique","terre","pilote","efoil","bonride","jeu"];
   var UNI={
     nautique:{ sh:"Nautique", n:"Sport nautique", t:"Sport nautique", s:"Wing, kite, surf, voile, paddle…", a:"#2bd4c4", b:"#0b6d72", sky:"radial-gradient(110% 80% at 50% 62%,#12706b 0%,#0a3540 48%,#041318 100%)",
       ic:'<path d="M2.5 13.5c1-6 6.500-9 11-6.800 3.200 1.600 3.600 5.800.800 6.600-1.900.500-3.300-1.100-2.500-2.800"/><path d="M2 18c1.700 0 1.700-1.500 3.300-1.500S7 18 8.700 18s1.700-1.500 3.300-1.500 1.700 1.500 3.300 1.500 1.700-1.500 3.400-1.500S20.300 18 22 18"/>',
@@ -11044,7 +11045,11 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
       li:["Batterie, moteur, télécommande, GPS","Autonomie et puissance en direct","Sessions eFoil et réglages de la planche"] },
     bonride:{ sh:"Second Lite", n:"Second Lite", t:"Second Lite", s:"Matériel d'occasion et location", a:"#f5c04a", b:"#8a5a00", sky:"radial-gradient(110% 80% at 50% 62%,#a87412 0%,#3d2a06 48%,#120c02 100%)",
       ic:'<image href="onb-logo.png" x="-4" y="1.400" width="32" height="21.400" style="filter:brightness(0) invert(1)"/>',
-      li:["Annonces de matériel d'occasion","Location entre membres","Dépose ton annonce en quelques minutes"] } };
+      li:["Annonces de matériel d'occasion","Location entre membres","Dépose ton annonce en quelques minutes"] },
+    /* 17/12 : univers Jeux Lite Foil (course 3D d'e-foil, page jeu/index.html) */
+    jeu:{ sh:"Jeux", n:"Jeux Lite Foil", t:"Jeux Lite Foil", s:"Course 3D d'e-foil, battle et multijoueur", a:"#35e0d0", b:"#0a4f7a", sky:"radial-gradient(110% 80% at 50% 62%,#0e7fa8 0%,#073552 48%,#03101c 100%)",
+      ic:'<rect x="2.500" y="7.500" width="19" height="10" rx="5"/><path d="M7.500 10.500v4M5.500 12.500h4"/><circle cx="15.500" cy="11.500" r="1"/><circle cx="18" cy="13.800" r="1"/>',
+      li:["Course 3D sur 9 spots","Battle, arène et championnat du monde","Multijoueur avec tes amis"] } };
   function uniList(){ var a=[]; try{ a=JSON.parse(localStorage.getItem("lf.unis")||"[]")||[]; }catch(e){ a=[]; }
     if(!Array.isArray(a) || !a.length){ var v=""; try{ v=localStorage.getItem("lf.univers")||""; }catch(e){} a = v==="sport" ? ["sport"] : v==="pilote" ? ["pilote"] : v==="both" ? ["sport","pilote"] : []; }
     if(a.indexOf("sport")>=0){ var m=uniMil(); if(!m.length) m=["nautique","terre"]; a=a.filter(function(x){ return x!=="sport"; }).concat(m); try{ localStorage.setItem("lf.unis", JSON.stringify(UNI_K.filter(function(k){ return a.indexOf(k)>=0; }))); }catch(e){} }
@@ -11095,7 +11100,7 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
     var hero=document.createElement("div"); hero.id="uhHero"; hero.className="uh-hero"; hero.hidden=true; hero.setAttribute("data-no-i18n","");
     var pil=document.createElement("div"); pil.id="uhPilot"; pil.className="uh-pane"; var ef=document.createElement("div"); ef.id="uhEfoil"; ef.className="uh-pane";
     tab.insertBefore(ef, tab.firstChild); tab.insertBefore(pil, tab.firstChild); tab.insertBefore(hero, tab.firstChild);
-    var one=document.createElement("button"); one.type="button"; one.id="uhOne"; one.className="uh-one"; one.dataset.uh="uni"; one.hidden=true; one.innerHTML=uhIc('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')+'<span><b>Ajouter un univers</b><small>Nautique, terrestre, ULM / Avion, Lite Foil, Second Lite</small></span><i>›</i>'; tab.insertBefore(one, hero.nextSibling);
+    var one=document.createElement("button"); one.type="button"; one.id="uhOne"; one.className="uh-one"; one.dataset.uh="uni"; one.hidden=true; one.innerHTML=uhIc('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')+'<span><b>Ajouter un univers</b><small>Nautique, terrestre, ULM / Avion, Lite Foil, Second Lite, Jeux</small></span><i>›</i>'; tab.insertBefore(one, hero.nextSibling);
     var fd=document.createElement("div"); fd.id="uhFeed"; fd.className="uh-feed"; fd.hidden=true; fd.innerHTML='<div class="uh-k" id="uhFeedK"></div><div id="uhFeedBox"></div><button type="button" class="uh-more" data-uh="fil">Voir tout le fil d\'actualité</button>'; tab.appendChild(fd);
     tab.addEventListener("click", function(e){ var b=e.target.closest("[data-uh]"); if(!b || !tab.contains(b)) return; var k=b.dataset.uh;
       if(k==="fil") return lfGoTab("fil");
@@ -11104,6 +11109,7 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
       if(k==="pilotes"){ if(window.__nearOpen) window.__nearOpen("ulm"); return; }
       if(k==="shop"){ window.open("https://litefoil.fr/","_blank","noopener"); return; }
       if(k==="uni"){ uniChoose(false); return; }
+      if(k==="jeu"){ location.href="jeu/index.html"; return; }
       if(k==="ext"){ try{ window.open(b.dataset.to, "_blank", "noopener"); }catch(x){ location.href=b.dataset.to; } return; }
       if(k==="br"){ var w=b.dataset.to, n=0; lfGoTab("bonride"); (function tryGo(){ if(window.LFBonRide && window.LFBonRide.go && document.querySelector("#tab-bonride .br-hero, #tab-bonride .br-back")){ window.LFBonRide.go(w); return; } if(++n<40) setTimeout(tryGo, 200); })(); return; }
       if(k==="cfg"){ if(window.__efCfg) window.__efCfg.open(); return; }
@@ -11203,6 +11209,10 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
         +'<button type="button" class="uh-cta uh-cta2" data-uh="br" data-to="fav">'+uhIc('<path d="M12 20s-7-4.400-7-9.500A4 4 0 0 1 12 8a4 4 0 0 1 7 2.500C19 15.600 12 20 12 20z"/>')+'Mes favoris</button>'
         +'<div class="uh-brnote">Les coordonnées des vendeurs sont visibles uniquement par les membres connectés.</div>'; }
     else br.innerHTML="";
+    var jx=$("uhJeu"); if(!jx){ jx=document.createElement("div"); jx.id="uhJeu"; jx.className="uh-pane"; br.parentNode.insertBefore(jx, br.nextSibling); }
+    if(c==="jeu"){ jx.innerHTML='<button type="button" class="uh-cta" data-uh="jeu" style="background:linear-gradient(135deg,#35e0d0,#0a4f7a);box-shadow:0 14px 28px rgba(10,79,122,.34)">'+uhIc(UNI.jeu.ic)+'Jouer</button>'
+        +'<div class="uh-brnote">Course 3D d\'e-foil : course simple, championnat du monde, battle, arène et multijoueur.</div>'; }
+    else jx.innerHTML="";
     if(fd){ fd.hidden=true; if(false){ $("uhFeedK").textContent = c==="pilote" ? "Fil d'actualité des pilotes" : c==="efoil" ? "Fil d'actualité eFoil" : "Fil d'actualité multisport"; var box=$("uhFeedBox"); box._fdUni=c; try{ fdMount(box, null); }catch(e){} } } }
   function uhBt(){ var el=$("uhBt"); if(!el) return; var D=window.__lfDash||{}, cn=D.conn||{}, soc=(D.soc!=null && isFinite(+D.soc)) ? Math.round(+D.soc)+" %" : "";
     var it=[["batterie","Batterie",cn.bat,soc,'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M7 11v3M10.500 11v3M14 11v3"/>'],["moteur","Moteur VESC",cn.vesc,"",'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>'],
