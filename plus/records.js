@@ -8,7 +8,8 @@
    Il lit les sorties dans « lf_phone_sessions » (écrites par index.html) et écoute « lf-sess-saved ».
 
    API : window.LFRecords.compute(points, options)  → records d'une trace (logique pure, sans écran)
-         window.LFRecords.get()                      → objet de tous les records (pour un futur classement)
+         window.LFRecords.get()                      → objet de tous les records
+         window.LFRecords.pub()                      → records de l'année à publier dans le classement (ou null)
          window.LFRecords.recalcAll(fin)             → recalcule à partir de toutes les sorties enregistrées
          window.LFRecords.open()                     → ouvre le panneau « Mes records » */
 (function () {
@@ -275,20 +276,102 @@
     return battus;
   }
 
+  /* ---------- classement entre membres (logique pure) ----------
+     Objet publié par membre : { y: "2026", sp: { efoil: { v10: 41.6, v500: 37.9, ar: 46.8 } } }
+     v10 et v500 en km/h, ar (250 m aller-retour) en secondes. Les données des autres membres ne sont jamais crues sur parole. */
+  var PUB_MAX = 6, RANK_MAX = 50;
+  var MES = ["v10", "v500", "ar"];
+  var MES_CLE = { v10: "v10s", v500: "v500m", ar: "ar250" };
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function cleOk(k) { return typeof k === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(k) && k !== "__proto__"; }
+  function capSur(sport) { return own(CAPS, sport) ? CAPS[sport] : CAP_DEFAUT; }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  // valeur vraisemblable pour ce sport ? (nombre fini, positif, sous le plafond ; aller-retour : pas plus vite que le plafond)
+  function valOk(sport, m, v) {
+    if (typeof v !== "number" || !isFinite(v) || !(v > 0)) return false;
+    if (m === "ar") return v <= AR_MAX_S && 2 * (AR_DIST - AR_RAYON) / v * 3.6 <= capSur(sport);
+    return v <= capSur(sport);
+  }
+  // records de l'année « an » à publier, à partir de la base locale ; null s'il n'y a rien
+  function pubDe(db, an) {
+    an = String(an || "");
+    if (!db || !db.sp || !an) return null;
+    var L = [], sk, S, Y, o, n, i, m, e, v;
+    for (sk in db.sp) if (own(db.sp, sk) && cleOk(sk)) {
+      S = db.sp[sk]; Y = S && S.y && own(S.y, an) ? S.y[an] : null; if (!Y) continue;
+      o = {}; n = 0;
+      for (i = 0; i < MES.length; i++) {
+        m = MES[i]; e = Y[MES_CLE[m]]; if (!e || !valOk(sk, m, e.v)) continue;
+        v = r1(e.v);
+        if (!valOk(sk, m, v)) { if (m !== "ar") continue; v = Math.ceil(e.v * 10) / 10; if (!valOk(sk, m, v)) continue; }   // l'arrondi ne doit pas faire sortir du plafond
+        o[m] = v; n++;
+      }
+      if (n) L.push({ k: sk, o: o });
+    }
+    if (!L.length) return null;
+    L.sort(function (a, b) { return (b.o.v10 || 0) - (a.o.v10 || 0) || (b.o.v500 || 0) - (a.o.v500 || 0) || (a.k < b.k ? -1 : 1); });
+    var sp = {};
+    for (i = 0; i < L.length && i < PUB_MAX; i++) sp[L[i].k] = L[i].o;
+    return { y: an, sp: sp };
+  }
+  // valeur d'un membre pour un sport et une mesure, ou null (mauvaise année, valeur absente ou invraisemblable)
+  function valDe(rec, sport, m, an) {
+    if (!rec || typeof rec !== "object" || String(rec.y) !== String(an) || !rec.sp || typeof rec.sp !== "object" || !own(rec.sp, sport)) return null;
+    var o = rec.sp[sport]; if (!o || typeof o !== "object" || !own(o, m)) return null;
+    return valOk(sport, m, o[m]) ? o[m] : null;
+  }
+  // sports présents dans le classement de l'année (les plus pratiqués d'abord)
+  function sportsDe(rows, an) {
+    var N = {}, L = [], i, j, k, r, K, vus = {}, id;
+    for (i = 0; i < (rows ? rows.length : 0); i++) {
+      r = rows[i]; if (!r || typeof r !== "object" || !r.rec || typeof r.rec !== "object" || String(r.rec.y) !== String(an) || !r.rec.sp || typeof r.rec.sp !== "object") continue;
+      id = String(r.uid == null ? "" : r.uid); if (id) { if (vus["u" + id]) continue; vus["u" + id] = 1; }
+      K = Object.keys(r.rec.sp).slice(0, 2 * PUB_MAX);
+      for (j = 0; j < K.length; j++) {
+        k = K[j]; if (!cleOk(k)) continue;
+        if (valDe(r.rec, k, "v10", an) === null && valDe(r.rec, k, "v500", an) === null && valDe(r.rec, k, "ar", an) === null) continue;
+        if (!own(N, k)) { N[k] = 0; L.push(k); }
+        N[k]++;
+      }
+    }
+    L.sort(function (a, b) { return N[b] - N[a] || (a < b ? -1 : 1); });
+    return L;
+  }
+  // classement d'un sport pour une mesure. rows : [{ uid, me, name, rec }]
+  // → { top : les « max » premiers, moi : la ligne du membre s'il est au-delà (sinon null), n : nombre de classés }
+  function classer(rows, sport, m, an, max) {
+    var L = [], vus = {}, i, r, v, id, moi = null;
+    max = max > 0 ? max : RANK_MAX;
+    for (i = 0; i < (rows ? rows.length : 0); i++) {
+      r = rows[i]; if (!r || typeof r !== "object") continue;
+      id = String(r.uid == null ? "" : r.uid); if (id) { if (vus["u" + id]) continue; vus["u" + id] = 1; }
+      v = valDe(r.rec, sport, m, an); if (v === null) continue;
+      L.push({ uid: id, me: r.me === true, name: typeof r.name === "string" ? r.name : "", v: v, rang: 0 });
+    }
+    L.sort(function (a, b) { return (m === "ar" ? a.v - b.v : b.v - a.v) || (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0); });
+    for (i = 0; i < L.length; i++) {
+      L[i].rang = (i > 0 && L[i].v === L[i - 1].v) ? L[i - 1].rang : i + 1;   // à égalité, même rang
+      if (L[i].me && i >= max && !moi) moi = L[i];
+    }
+    return { top: L.slice(0, max), moi: moi, n: L.length };
+  }
+
   var API = {
     __lfr: 1,
     compute: compute,
     get: function () { return { v: 1, sports: {} }; },
+    pub: function () { return null; },
     recalcAll: function (fin) { if (typeof fin === "function") fin(0); },
     open: function () {},
-    _core: { prepare: prepare, ranger: ranger, mieux: mieux, capOf: capOf, accOf: accOf, CAPS: CAPS, KEYS: KEYS }
+    _core: { prepare: prepare, ranger: ranger, mieux: mieux, capOf: capOf, accOf: accOf, CAPS: CAPS, KEYS: KEYS,
+      pubDe: pubDe, valOk: valOk, valDe: valDe, sportsDe: sportsDe, classer: classer }
   };
   root.LFRecords = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof document === "undefined" || typeof window === "undefined") return;   // hors de la page (tests) : on s'arrête là
 
   /* =====================================================================================
-     2. DANS L'APPLI : mémoire des records, écoute des sorties, panneau « Mes records »
+     2. DANS L'APPLI : mémoire des records, écoute des sorties, panneau « Mes records » et classement
      ===================================================================================== */
   try {
     var K_DB = "lf.rec.data", K_SES = "lf_phone_sessions";
@@ -302,21 +385,33 @@
         raz: "Tout effacer", razQ: "Effacer tous tes records ? Tu pourras les recalculer à partir des sorties encore sur ce téléphone.",
         note: "Vitesses moyennes mesurées par le GPS. Les points douteux (saut de position, accélération impossible, trou de signal) sont écartés. Aller-retour : tu t'éloignes d'au moins 250 m de ton point de départ, puis tu y reviens à moins de 20 m.",
         bravo: "Record battu !", bravoAn: "Record de l'année !", premier: "Tes premiers records sont enregistrés", avant: "avant", voir: "Voir mes records", fermer: "Fermer", sur: "sur",
-        carteS: "2 s, 10 s, 100 m, 500 m et aller-retour" },
+        carteS: "2 s, 10 s, 100 m, 500 m et aller-retour",
+        ongRec: "Mes records", ongClass: "Classement", sousC: "Les meilleurs de l'année {an}, entre membres", membre: "Membre", toi: "toi",
+        connecte: "Connecte-toi pour apparaître dans le classement.", bientot: "Le classement arrive avec la prochaine mise à jour de l'appli.",
+        personne: "Personne n'a encore de record cette année dans ce sport. Sois le premier.",
+        noteC: "Records de l'année, mesurés par le GPS de chaque membre. Les valeurs invraisemblables sont écartées." },
       en: { titre: "My records", sous: "Your best GPS-timed speeds", v2s: "2 seconds", v10s: "10 seconds", v100m: "100 metres", v500m: "500 metres", ar250: "250 m out and back",
         rec: "Record", an: "Year", kn: "kn", vide: "No record here yet. Record a session with GPS and your best speeds will show up by themselves.",
         recalc: "Recalculate from all my sessions", calcul: "Calculating…", fait: "Up to date: {n} sessions analysed.", fait1: "Up to date: 1 session analysed.", fait0: "No session with a GPS track to analyse.",
         raz: "Clear all", razQ: "Clear all your records? You can recalculate them from the sessions still on this phone.",
         note: "Average speeds measured by GPS. Doubtful points (position jump, impossible acceleration, signal gap) are left out. Out and back: you go at least 250 m away from your starting point, then come back within 20 m of it.",
         bravo: "New record!", bravoAn: "Best of the year!", premier: "Your first records are saved", avant: "before", voir: "See my records", fermer: "Close", sur: "over",
-        carteS: "2 s, 10 s, 100 m, 500 m and out and back" },
+        carteS: "2 s, 10 s, 100 m, 500 m and out and back",
+        ongRec: "My records", ongClass: "Leaderboard", sousC: "The best of {an}, among members", membre: "Member", toi: "you",
+        connecte: "Sign in to appear in the leaderboard.", bientot: "The leaderboard is coming with the next app update.",
+        personne: "Nobody has a record in this sport yet this year. Be the first.",
+        noteC: "This year's records, measured by each member's GPS. Implausible values are left out." },
       es: { titre: "Mis récords", sous: "Tus mejores velocidades cronometradas por GPS", v2s: "2 segundos", v10s: "10 segundos", v100m: "100 metros", v500m: "500 metros", ar250: "250 m ida y vuelta",
         rec: "Récord", an: "Año", kn: "kn", vide: "Todavía no hay récords aquí. Graba una salida con el GPS y tus mejores velocidades aparecerán solas.",
         recalc: "Recalcular con todas mis salidas", calcul: "Calculando…", fait: "Al día: {n} salidas analizadas.", fait1: "Al día: 1 salida analizada.", fait0: "Ninguna salida con trazado GPS para analizar.",
         raz: "Borrar todo", razQ: "¿Borrar todos tus récords? Podrás recalcularlos con las salidas que sigan en este teléfono.",
         note: "Velocidades medias medidas por el GPS. Los puntos dudosos (salto de posición, aceleración imposible, corte de señal) se descartan. Ida y vuelta: te alejas al menos 250 m de tu punto de salida y vuelves a menos de 20 m.",
         bravo: "¡Récord batido!", bravoAn: "¡Récord del año!", premier: "Tus primeros récords están guardados", avant: "antes", voir: "Ver mis récords", fermer: "Cerrar", sur: "en",
-        carteS: "2 s, 10 s, 100 m, 500 m e ida y vuelta" }
+        carteS: "2 s, 10 s, 100 m, 500 m e ida y vuelta",
+        ongRec: "Mis récords", ongClass: "Clasificación", sousC: "Los mejores de {an}, entre miembros", membre: "Miembro", toi: "tú",
+        connecte: "Inicia sesión para aparecer en la clasificación.", bientot: "La clasificación llega con la próxima actualización de la app.",
+        personne: "Nadie tiene todavía un récord este año en este deporte. Sé el primero.",
+        noteC: "Récords del año, medidos por el GPS de cada miembro. Los valores inverosímiles se descartan." }
     };
     var langue = function () {
       var l = "fr";
@@ -371,7 +466,7 @@
       var i = 0, tous = [], faites = 0;
       var pas = function () {
         try {
-          if (i >= liste.length) { ecrire(db); occupe = false; if (annoncer && tous.length) feliciter(tous); peindre(); if (fin) fin(faites); return; }
+          if (i >= liste.length) { ecrire(db); occupe = false; publier(); if (annoncer && tous.length) feliciter(tous); peindre(); if (fin) fin(faites); return; }
           var a = liste[i++];
           if (mesurable(a)) {
             var f = ficheDe(a), res = compute(annoncer ? pointsDe(a) : a.points, { sport: f.sport });
@@ -412,7 +507,11 @@
         if (typeof fin === "function") fin(n);
       }, suivi);
     };
-    // objet de tous les records, pour un futur classement entre membres (rien n'est envoyé d'ici)
+    // records de l'année à publier dans le classement de la communauté (c'est la page qui les envoie), ou null
+    var pub = function () { try { return pubDe(lire(), String(new Date().getFullYear())); } catch (e) { return null; } };
+    // les records ont changé : la page republie les statistiques du membre, records compris
+    var publier = function () { try { if (typeof window.__lfPubStats === "function") window.__lfPubStats(); } catch (e) {} };
+    // objet de tous les records (rien n'est envoyé d'ici)
     var get = function () {
       var db = lire(), out = { v: 1, annee: String(new Date().getFullYear()), unites: { vitesse: "km/h", ar250: "s" }, sports: {} }, sk, k, S, o;
       for (sk in db.sp) if (db.sp.hasOwnProperty(sk)) {
@@ -458,6 +557,20 @@
         + ".lfr-btn{display:block;width:100%;min-height:0;margin-top:10px;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer;color:#06222a;background:linear-gradient(120deg,#5acdd1,#17b9b0);box-shadow:none}"
         + ".lfr-btn[disabled]{opacity:.55}"
         + ".lfr-raz{display:block;width:100%;min-height:0;margin-top:4px;border:0;background:none;color:#fff;opacity:.6;font:inherit;font-size:13px;padding:10px;cursor:pointer;box-shadow:none}"
+        + ".lfr-ongs{display:flex;gap:4px;margin:14px 0 0;padding:4px;border-radius:15px;background:rgba(255,255,255,.1)}"
+        + ".lfr-ong{flex:1;min-width:0;min-height:0;border:0;border-radius:11px;padding:10px 6px;font:inherit;font-size:14.5px;font-weight:800;color:#fff;background:none;cursor:pointer;box-shadow:none}"
+        + ".lfr-ong.lfr-on{background:#5acdd1;color:#06222a}"
+        + ".lfr-chips.lfr-mes{margin-top:6px}.lfr-mes .lfr-chip{font-size:13px;padding:7px 12px}"
+        + ".lfr-rk{margin-top:10px}"
+        + ".lfr-rl{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid rgba(255,255,255,.12)}"
+        + ".lfr-rl:first-child{border-top:0}"
+        + ".lfr-rl.lfr-moi{border-top-color:transparent;border-radius:12px;background:rgba(90,205,209,.2);box-shadow:inset 0 0 0 1px rgba(90,205,209,.6)}"
+        + ".lfr-rn{flex:none;width:34px;text-align:center;font-size:14.5px;font-weight:800;opacity:.85;font-variant-numeric:tabular-nums}"
+        + ".lfr-rn.lfr-med{font-size:21px;opacity:1}"
+        + ".lfr-rp{flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+        + ".lfr-rp i{font-style:normal;font-size:12px;font-weight:700;opacity:.75;margin-left:6px}"
+        + ".lfr-rl .lfr-v{flex:none;font-size:16px}"
+        + ".lfr-suite{text-align:center;opacity:.55;padding:2px 0;letter-spacing:.3em}"
         + "#lfrToast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:10995;margin:0 auto;max-width:440px;display:flex;align-items:center;gap:12px;cursor:pointer;"
         + "color:#fff;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#06181d 0%,#0b3d47 55%,#0f6a67 100%);border:1px solid rgba(90,205,209,.55);box-shadow:0 14px 34px rgba(4,14,18,.4);"
         + "transform:translateY(-140%);opacity:0;transition:transform .3s,opacity .25s}"
@@ -492,6 +605,63 @@
 
     // ---------- panneau « Mes records » ----------
     var sportVu = "", msgPanneau = "";
+    var ongletVu = "rec", sportClass = "", mesureClass = "v10";   // onglet affiché (« rec » ou « rank »), sport et mesure du classement
+    // nom d'un sport que le membre ne pratique pas lui-même (fr|en|es quand le nom change)
+    var NOMS = { efoil: "eFoil", wingfoil: "Wing foil", parawing: "Parawing", windsurf: "Windsurf", pumpfoil: "Pump foil", kitesurf: "Kitesurf", surffoil: "Surf foil", supdownwind: "SUP downwind",
+      surf: "Surf", bodyboard: "Bodyboard", sup: "SUP", canoe: "Canoë|Canoe|Canoa", deriveur: "Dériveur|Dinghy|Vela ligera", jetski: "Jet-ski", swim: "Natation|Swimming|Natación",
+      running: "Course à pied|Running|Carrera", marche: "Marche|Walking|Caminata", rando: "Randonnée|Hiking|Senderismo", trail: "Trail", velo: "Vélo|Cycling|Ciclismo", ski: "Ski|Skiing|Esquí",
+      snowboard: "Snowboard", skate: "Skate", longboard: "Longboard", surfskate: "Surfskate", roller: "Roller|Skating|Patines", longueur: "Saut en longueur|Long jump|Salto de longitud",
+      perche: "Saut à la perche|Pole vault|Salto con pértiga", voiture: "Voiture|Car|Coche", moto: "Moto|Motorbike|Moto", vehicule: "Véhicule|Vehicle|Vehículo", ulm: "ULM|Microlight|Ultraligero",
+      parapente: "Parapente|Paragliding|Parapente" };
+    var nomSport = function (db, k) {
+      if (db.sp.hasOwnProperty(k) && db.sp[k] && db.sp[k].lab) return String(db.sp[k].lab);
+      if (!NOMS.hasOwnProperty(k)) return k;
+      var a = NOMS[k].split("|"), i = ["fr", "en", "es"].indexOf(langue()); return a[i] || a[0];
+    };
+    // lignes du classement fournies par la page ; null si la page ne sait pas encore les donner.
+    // Pour le membre lui-même, ses records locaux remplacent la copie du serveur.
+    var lignesClass = function () {
+      var f = window.__lfRank, R = null, out = [], i, r, loc = pub(), moi = false;
+      if (typeof f !== "function") return null;
+      try { R = f(); } catch (e) {}
+      if (!Array.isArray(R)) R = [];
+      for (i = 0; i < R.length; i++) {
+        r = R[i]; if (!r || typeof r !== "object") continue;
+        if (r.me === true) { moi = true; out.push({ uid: r.uid, me: true, name: r.name, rec: loc }); }
+        else out.push({ uid: r.uid, me: false, name: r.name, rec: r.rec });
+      }
+      return { rows: out, moi: moi, loc: loc };
+    };
+    var ligneClass = function (e) {
+      var med = e.rang <= 3 ? ["🥇", "🥈", "🥉"][e.rang - 1] : "", nom = String(e.name).replace(/\s+/g, " ").replace(/^ | $/g, "").slice(0, 40) || tx("membre");
+      return '<div class="lfr-rl' + (e.me ? " lfr-moi" : "") + '" role="listitem"><span class="lfr-rn' + (med ? " lfr-med" : "") + '"' + (med ? ' role="img" aria-label="' + e.rang + '"' : "") + '>' + (med || e.rang) + '</span>'
+        + '<span class="lfr-rp">' + esc(nom) + (e.me ? '<i>' + esc(tx("toi")) + '</i>' : "") + '</span>'
+        + '<span class="lfr-v">' + esc(mesureClass === "ar" ? fmtTemps(e.v) : num(e.v, 1) + " km/h") + '</span></div>';
+    };
+    // contenu de l'onglet « Classement »
+    var corpsClass = function (db, an) {
+      var D = lignesClass(), h = "", i;
+      if (!D) return '<div class="lfr-vide">' + esc(tx("bientot")) + '</div>';
+      var L = sportsDe(D.rows, an), mien = [], k;
+      if (D.loc) for (k in D.loc.sp) if (D.loc.sp.hasOwnProperty(k) && L.indexOf(k) >= 0) mien.push(k);   // les sports du membre d'abord
+      L = mien.concat(L.filter(function (s) { return mien.indexOf(s) < 0; }));
+      if (L.indexOf(sportClass) < 0) sportClass = L[0] || "";
+      if (MES.indexOf(mesureClass) < 0) mesureClass = "v10";
+      if (!sportClass) h += '<div class="lfr-vide">' + esc(tx("personne")) + '</div>';
+      else {
+        h += '<div class="lfr-chips">'; for (i = 0; i < L.length; i++) h += '<button type="button" class="lfr-chip' + (L[i] === sportClass ? " lfr-on" : "") + '" data-lfr-cs="' + esc(L[i]) + '">' + esc(nomSport(db, L[i])) + '</button>'; h += '</div>';
+        h += '<div class="lfr-chips lfr-mes">'; for (i = 0; i < MES.length; i++) h += '<button type="button" class="lfr-chip' + (MES[i] === mesureClass ? " lfr-on" : "") + '" data-lfr-me="' + MES[i] + '">' + esc(tx(MES_CLE[MES[i]])) + '</button>'; h += '</div>';
+        var C = classer(D.rows, sportClass, mesureClass, an, RANK_MAX);
+        if (!C.n) h += '<div class="lfr-vide">' + esc(tx("personne")) + '</div>';
+        else {
+          h += '<div class="lfr-rk" role="list">'; for (i = 0; i < C.top.length; i++) h += ligneClass(C.top[i]);
+          if (C.moi) h += '<div class="lfr-suite" aria-hidden="true">···</div>' + ligneClass(C.moi);
+          h += '</div>';
+        }
+      }
+      if (!D.moi && D.loc) h += '<p class="lfr-msg">' + esc(tx("connecte")) + '</p>';   // des records sur le téléphone, mais membre non connecté
+      return h + '<p class="lfr-note">' + esc(tx("noteC")) + '</p>';
+    };
     var peindre = function () {
       try {
         var box = document.getElementById("lfrBox"); if (!box) return;
@@ -501,7 +671,12 @@
         var der = function (k) { var m = "", a = db.sp[k].all, q; for (q in a) if (a.hasOwnProperty(q) && a[q] && String(a[q].d) > m) m = String(a[q].d); return m; };
         L.sort(function (a, b) { return der(a) < der(b) ? 1 : -1; });
         if (L.indexOf(sportVu) < 0) sportVu = L[0] || "";
-        var h = '<div class="lfr-head"><div><b>🏆 ' + esc(tx("titre")) + '</b><small>' + esc(tx("sous")) + '</small></div><button type="button" class="lfr-x" data-lfr="x" aria-label="' + esc(tx("fermer")) + '">✕</button></div>';
+        var rk = ongletVu === "rank";
+        var h = '<div class="lfr-head"><div><b>🏆 ' + esc(tx(rk ? "ongClass" : "titre")) + '</b><small>' + esc(rk ? tx("sousC").replace("{an}", an) : tx("sous")) + '</small></div><button type="button" class="lfr-x" data-lfr="x" aria-label="' + esc(tx("fermer")) + '">✕</button></div>';
+        h += '<div class="lfr-ongs" role="tablist">'
+          + '<button type="button" role="tab" aria-selected="' + (rk ? "false" : "true") + '" class="lfr-ong' + (rk ? "" : " lfr-on") + '" data-lfr-tab="rec">' + esc(tx("ongRec")) + '</button>'
+          + '<button type="button" role="tab" aria-selected="' + (rk ? "true" : "false") + '" class="lfr-ong' + (rk ? " lfr-on" : "") + '" data-lfr-tab="rank">' + esc(tx("ongClass")) + '</button></div>';
+        if (rk) { box.innerHTML = h + corpsClass(db, an); return; }
         if (L.length > 1) { h += '<div class="lfr-chips">'; for (i = 0; i < L.length; i++) h += '<button type="button" class="lfr-chip' + (L[i] === sportVu ? " lfr-on" : "") + '" data-lfr-sp="' + esc(L[i]) + '">' + esc(db.sp[L[i]].lab || L[i]) + '</button>'; h += '</div>'; }
         if (!sportVu) h += '<div class="lfr-vide">' + esc(tx("vide")) + '</div>';
         else {
@@ -524,7 +699,7 @@
     var fermer = function () { try { var p = document.getElementById("lfrPanel"); if (p && p.parentNode) p.parentNode.removeChild(p); } catch (e) {} };
     var ouvrir = function (sport) {
       try {
-        css(); if (sport) sportVu = String(sport); msgPanneau = "";
+        css(); if (sport) sportVu = String(sport); msgPanneau = ""; ongletVu = "rec";
         var p = document.getElementById("lfrPanel");
         if (!p) {
           p = document.createElement("div"); p.id = "lfrPanel"; p.setAttribute("data-no-i18n", ""); p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "true");
@@ -532,8 +707,12 @@
           p.addEventListener("click", function (e) {
             try {
               if (e.target === p) { fermer(); return; }
-              var t = e.target, sp = null, a = null;
-              while (t && t !== p) { if (t.getAttribute) { sp = sp || t.getAttribute("data-lfr-sp"); a = a || t.getAttribute("data-lfr"); } t = t.parentNode; }
+              var t = e.target, sp = null, a = null, og = null, cs = null, ms = null;
+              while (t && t !== p) { if (t.getAttribute) { sp = sp || t.getAttribute("data-lfr-sp"); a = a || t.getAttribute("data-lfr");
+                og = og || t.getAttribute("data-lfr-tab"); cs = cs || t.getAttribute("data-lfr-cs"); ms = ms || t.getAttribute("data-lfr-me"); } t = t.parentNode; }
+              if (og) { ongletVu = og === "rank" ? "rank" : "rec"; peindre(); return; }
+              if (cs) { sportClass = cs; peindre(); return; }
+              if (ms) { mesureClass = ms; peindre(); return; }
               if (sp) { sportVu = sp; peindre(); return; }
               if (a === "x") { fermer(); return; }
               if (a === "recalc") {
@@ -542,7 +721,7 @@
                   function (i, n) { var m = document.getElementById("lfrMsg"); if (m) m.textContent = tx("calcul") + " " + i + "/" + n; });
                 peindre(); return;
               }
-              if (a === "raz") { if (occupe || !window.confirm(tx("razQ"))) return; try { localStorage.setItem(K_DB, JSON.stringify({ v: 1, sp: {}, done: lire().done })); } catch (x) {} msgPanneau = ""; peindre(); return; }
+              if (a === "raz") { if (occupe || !window.confirm(tx("razQ"))) return; try { localStorage.setItem(K_DB, JSON.stringify({ v: 1, sp: {}, done: lire().done })); } catch (x) {} msgPanneau = ""; publier(); peindre(); return; }
             } catch (x) {}
           });
           document.body.appendChild(p);
@@ -576,7 +755,7 @@
       } catch (e) {}
     };
 
-    API.get = get; API.recalcAll = recalcAll; API.open = ouvrir;
+    API.get = get; API.pub = pub; API.recalcAll = recalcAll; API.open = ouvrir;
 
     var demarrer = function () {
       try {
@@ -584,6 +763,8 @@
         try { if (window.LF_I18N && window.LF_I18N.onChange) window.LF_I18N.onChange(function () { textesBoutons(); peindre(); }); } catch (e) {}
         // une sortie vient d'être enregistrée (téléphone, montre, télécommande, fichier GPX) : on l'analyse un peu après
         document.addEventListener("lf-sess-saved", function () { setTimeout(function () { try { nouvelles(true); } catch (e) {} }, 1200); });
+        // les statistiques de la communauté ont changé : le classement se rafraîchit s'il est à l'écran
+        document.addEventListener("lf-comm-stats", function () { try { if (ongletVu === "rank" && document.getElementById("lfrPanel")) peindre(); } catch (e) {} });
         // au premier lancement : les sorties déjà sur le téléphone sont analysées sans rien annoncer
         setTimeout(function () { try { nouvelles(false); } catch (e) {} }, 4000);
       } catch (e) {}

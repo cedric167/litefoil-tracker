@@ -6493,7 +6493,7 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
       // 12/11 : favoris du Swip sauvegardés sur le compte (/favorites/{uid}/{vid} = date d'ajout), visibles par moi seul
       watchFavs(cb){ return db.onValue(db.ref(d,"favorites/"+uid), function(sn){ cb(sn.val()||{}); }, function(){}); },
       setFav(vid,on){ if(!vid) return Promise.resolve(); var r=db.ref(d,"favorites/"+uid+"/"+String(vid).replace(/[.#$\[\]\/]/g,"_")); return (on ? db.set(r, Date.now()) : db.remove(r)).catch(function(){}); },
-      saveStats(o){ return db.set(db.ref(d,"stats/"+uid),{n:o.n,km:o.km,month:o.month,eKm:o.eKm||0,week:o.week||"",wKm:o.wKm||0,eo:o.eo||0,ej:o.ej||0,sport:o.sport||"efoil",wS:o.wS||null,pw:o.pw||null,pS:o.pS||null,md:o.md||null,t:db.serverTimestamp()}).catch(function(){}); },
+      saveStats(o){ return db.set(db.ref(d,"stats/"+uid),{n:o.n,km:o.km,month:o.month,eKm:o.eKm||0,week:o.week||"",wKm:o.wKm||0,eo:o.eo||0,ej:o.ej||0,sport:o.sport||"efoil",wS:o.wS||null,pw:o.pw||null,pS:o.pS||null,md:o.md||null,rec:o.rec||null,t:db.serverTimestamp()}).catch(function(){}); },
       watchTyping(cb){ return db.onValue(db.ref(d,"typing"), function(snap){ var now=Date.now(),out={},v=snap.val()||{}; for(var k in v){ if(k===uid) continue; var r=v[k]; if(!r) continue; var t=typeof r.t==="number"?r.t:now; if(now-t>6000) continue; out[k]={ch:r.ch,pseudo:r.pseudo}; } cb(out); }); },
       sendReport(o){ return db.push(db.ref(d,"reports"),{by:uid,byPseudo:me.pseudo,type:o.type,targetUid:o.targetUid||null,targetPseudo:o.targetPseudo||null,text:o.text||null,t:db.serverTimestamp()}); },
       // ---------- groupes privés (facon WhatsApp) ----------
@@ -9287,8 +9287,8 @@ button.gw-d.on{border-color:#14b8ab;background:linear-gradient(160deg,#e3faf7,#f
       var nn=function(o){ return Object.keys(o).length?o:null; }, md=medals().slice(0,12).map(function(x){ return {w:x.w,s:x.s,r:x.r,km:+x.km||0}; });
       return {n:base.n, km:Math.round(base.km*10)/10, month:mk, eKm:Math.round(base.eKm*10)/10, week:wk, wKm:Math.round(base.wKm*10)/10, eo:+c.eo||0, ej:+c.ej||0, sport:chatTopic, wS:nn(ws), pw:pw||null, pS:nn(ps), md:md.length?md:null, eq:nn(cardEq())};
     }catch(e){ return null; } }
-  function publishMyStats(){ if(!backend||!backend.saveStats||!me.pseudo) return; var m=myStats(); if(!m || !m.n) return;
-    var k="lf.comm.statsSent", prev=""; try{ prev=localStorage.getItem(k)||""; }catch(e){} var cur=[m.n,m.km,m.month,m.eKm,m.week,m.wKm,m.eo,m.ej,m.sport,JSON.stringify([m.wS,m.pw,m.pS,m.md])].join("|"); if(prev===cur) return;
+  function publishMyStats(){ if(!backend||!backend.saveStats||!me.pseudo) return; var m=myStats(); if(!m || !m.n) return; m.rec=(function(){ try{ return (window.LFRecords && window.LFRecords.pub && window.LFRecords.pub()) || null; }catch(e){ return null; } })(); /* 17/12 : records chronométrés de l'année (plus/records.js) */
+    var k="lf.comm.statsSent", prev=""; try{ prev=localStorage.getItem(k)||""; }catch(e){} var cur=[m.n,m.km,m.month,m.eKm,m.week,m.wKm,m.eo,m.ej,m.sport,JSON.stringify([m.wS,m.pw,m.pS,m.md,m.rec])].join("|"); if(prev===cur) return;
     backend.saveStats(m); try{ localStorage.setItem(k,cur); }catch(e){} }
   // 12/11 : une sortie vient d'être enregistrée au téléphone → classement mis à jour tout de suite
   document.addEventListener("lf-sess-saved", function(){ try{ localStorage.removeItem("lf.comm.statsSent"); }catch(e){} publishMyStats(); try{ renderDefi(); }catch(e){} });
@@ -10596,6 +10596,9 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
     o.querySelectorAll("[data-dsp]").forEach(function(c){ c.addEventListener("click", function(){ setDefiSp(c.dataset.dsp); try{ renderDefi(); }catch(e){} openDefiBoard(mode); }); });
     o.querySelectorAll(".lb-seg button").forEach(function(sb){ sb.addEventListener("click", function(){ openDefiBoard(sb.dataset.m); }); });
     o.querySelectorAll(".lb-row[data-uid]").forEach(function(rw){ rw.addEventListener("click", function(){ openRiderCard(rw.dataset.uid); }); }); }
+  // 17/12 : classement des records chronométrés : la liste des membres et de leurs records, pour plus/records.js
+  window.__lfRank=function(){ var out=[]; try{ for(var u in commStats){ if(u===TEAM_UID || blocked.has(u)) continue; var v=commStats[u]||{}; out.push({ uid:u, me:u===me.uid, name:String((profileMap[u]||{}).pseudo||""), rec:v.rec||null }); } }catch(e){} return out; };
+  window.__lfPubStats=function(){ try{ publishMyStats(); }catch(e){} };
   function renderCommStats(){ var el=$("commStats"); if(!el) return; var n=0, km=0;
     for(var u in commStats){ var v=commStats[u]||{}; n+=(+v.n||0); km+=(+v.km||0); }
     if(n<=0){ el.hidden=true; return; }
@@ -11373,7 +11376,7 @@ function sessSummary(a){ return { t:new Date(a.startedAt||0).getTime()||Date.now
     if(backend.watchTyping) typingUnsub = backend.watchTyping(onTyping);
     if(backend.watchProfiles) membersUnsub = backend.watchProfiles(onProfiles);
     if(backend.watchOfficial) backend.watchOfficial(function(map){ officialSet=new Set([TEAM_UID].concat(Object.keys(map||{}).filter(function(k){ return map[k]; }))); recomputeBadges(); renderChat(); });
-    if(backend.watchStats) backend.watchStats(function(map){ commStats=map||{}; renderCommStats(); renderDefi(); });
+    if(backend.watchStats) backend.watchStats(function(map){ commStats=map||{}; renderCommStats(); renderDefi(); try{ document.dispatchEvent(new CustomEvent("lf-comm-stats")); }catch(e){} });
     renderDefi();
     var _mcb=$("myCardBtn"); if(_mcb) _mcb.addEventListener("click", function(){ openRiderCard(me.uid); });
     var _shc=$("sheetCard"); if(_shc) _shc.addEventListener("click", function(){ var t=sheetTarget; closeSheet(); if(t&&t.uid) openRiderCard(t.uid); });
@@ -12865,8 +12868,8 @@ body.hs-vide .home-card .hs-first{display:flex}
 })();
 </script>
 <!-- 17/12 : modules ajoutés (zone de navigation, records, annonces vocales, carte 3D du spot) -->
-<script src="plus/zone.js?v=1" defer></script>
-<script src="plus/records.js?v=1" defer></script>
+<script src="plus/zone.js?v=2" defer></script>
+<script src="plus/records.js?v=2" defer></script>
 <script src="plus/voix.js?v=1" defer></script>
 <script src="plus/mer3d.js?v=1" defer></script>
 </body>

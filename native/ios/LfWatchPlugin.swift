@@ -12,6 +12,7 @@ public class LfWatchPlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "setSos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setScreens", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setZone", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "live", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "takeRides", returnType: CAPPluginReturnPromise)
@@ -59,6 +60,14 @@ public class LfWatchPlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         var lb: [String: String] = [:]
         if let o = call.getObject("lb") { for (k, v) in o { if let t = v as? String { lb[k] = t } } }
         screens["lb"] = lb
+        push()
+        call.resolve(["ok": true])
+    }
+
+    /// Zone de navigation réglée dans l'appli (plus/zone.js) : « zn » = réglage en JSON (on, r, mode, lat, lon).
+    /// La montre alerte toute seule, au poignet, pendant ses propres sorties.
+    @objc func setZone(_ call: CAPPluginCall) {
+        screens["zn"] = call.getString("zn") ?? ""
         push()
         call.resolve(["ok": true])
     }

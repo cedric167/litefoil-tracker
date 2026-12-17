@@ -15,7 +15,11 @@ mkdir -p "$PKG_DIR"
 
 # 1) Code Java : stockage, service, module Capacitor, et MainActivity qui enregistre le module
 cp "$ROOT/native/android/LfTrackStore.java" "$ROOT/native/android/LfTrackService.java" \
-   "$ROOT/native/android/LfTrackPlugin.java" "$ROOT/native/android/MainActivity.java" "$PKG_DIR/"
+   "$ROOT/native/android/LfTrackPlugin.java" "$ROOT/native/android/LfVoixPlugin.java" "$ROOT/native/android/MainActivity.java" "$PKG_DIR/"
+# 1 bis) Voix native des annonces vocales (17/12) : depuis Android 11, il faut déclarer qu'on utilise le moteur de voix du téléphone
+grep -q 'android.intent.action.TTS_SERVICE' "$MANIFEST" || \
+  perl -0pi -e 's#(\s*<application)#\n    <queries>\n        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>\n    </queries>$1#' "$MANIFEST"
+grep -q 'android.intent.action.TTS_SERVICE' "$MANIFEST" || { echo "Moteur de voix non déclaré dans le manifeste" >&2; exit 1; }
 # 1 ter) Écran d'appel entrant façon téléphone (15/11) : plein écran, sonnerie en boucle, Décrocher / Refuser
 cp "$ROOT/native/android/LfCall.java" "$ROOT/native/android/LfCallActivity.java" "$ROOT/native/android/LfCallReceiver.java"    "$ROOT/native/android/LfCallMessagingService.java" "$ROOT/native/android/LfCallPlugin.java" "$ROOT/native/android/LfCallService.java" "$PKG_DIR/"
 # 1 quater) Écran d'alerte SOS (18/11) : plein écran, sonnerie en boucle sur le volume alarme (s'entend en silencieux)

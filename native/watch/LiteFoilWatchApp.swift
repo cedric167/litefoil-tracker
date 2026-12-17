@@ -162,6 +162,16 @@ final class SosModel: NSObject, ObservableObject, WCSessionDelegate, CLLocationM
     private var live: [String: String] = [:]
     private var liveAt = Date.distantPast
 
+    // zone de navigation réglée sur l'iPhone : alerte au poignet quand on sort du cercle pendant une sortie
+    @Published var zoneOut = false
+    @Published var zoneDistM = 0
+    private var zoneOn = false
+    private var zoneR = 500.0
+    private var zoneFixed: CLLocation? = nil
+    private var zoneCenter: CLLocation? = nil
+    private var zoneHits = 0
+    private var zoneLastBuzz = Date.distantPast
+
     // sortie mesurée par la montre
     @Published var running = false
     @Published var paused = false
@@ -313,7 +323,42 @@ final class SosModel: NSObject, ObservableObject, WCSessionDelegate, CLLocationM
         contacts = store.integer(forKey: "n")
         if phase == .setup || phase == .ready { phase = (api.isEmpty || key.isEmpty) ? .setup : .ready }
     }
+    private func applyZone(_ c: [String: Any]) {
+        guard let raw = c["zn"] as? String else { return }
+        DispatchQueue.main.async { self.store.set(raw, forKey: "zn"); if !self.running { self.loadZone() } }
+    }
+    private func loadZone() {
+        zoneOn = false; zoneFixed = nil
+        guard let raw = store.string(forKey: "zn"), let d = raw.data(using: .utf8),
+              let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return }
+        zoneOn = (o["on"] as? Bool) ?? false
+        zoneR = min(3000, max(200, (o["r"] as? NSNumber)?.doubleValue ?? 500))
+        if (o["mode"] as? String) == "fixe", let la = (o["lat"] as? NSNumber)?.doubleValue, let lo = (o["lon"] as? NSNumber)?.doubleValue {
+            zoneFixed = CLLocation(latitude: la, longitude: lo)
+        }
+    }
+    /// Appelé pour chaque position précise de la sortie : deux positions de suite du même côté pour changer d'état,
+    /// vibration à la sortie, rappel toutes les 20 s tant qu'on est dehors, vibration au retour.
+    private func zoneFix(_ l: CLLocation) {
+        guard zoneOn else { return }
+        if zoneCenter == nil { zoneCenter = zoneFixed ?? l }
+        guard let c = zoneCenter else { return }
+        let d = l.distance(from: c)
+        let outNow = zoneOut ? d > zoneR - max(5, zoneR * 0.03) : d > zoneR
+        if outNow != zoneOut {
+            zoneHits += 1
+            if zoneHits >= 2 {
+                zoneHits = 0; zoneOut = outNow; zoneLastBuzz = Date()
+                WKInterfaceDevice.current().play(outNow ? .failure : .success)
+            }
+        } else { zoneHits = 0 }
+        if zoneOut {
+            zoneDistM = Int(max(0, d - zoneR))
+            if Date().timeIntervalSince(zoneLastBuzz) >= 20 { zoneLastBuzz = Date(); WKInterfaceDevice.current().play(.notification) }
+        }
+    }
     private func apply(_ c: [String: Any]) {
+        applyZone(c)
         applyScreens(c)
         guard let a = c["api"] as? String, let k = c["k"] as? String, !a.isEmpty, !k.isEmpty else { return }
         DispatchQueue.main.async {
@@ -485,6 +530,7 @@ final class SosModel: NSObject, ObservableObject, WCSessionDelegate, CLLocationM
         onFoil = false; foilUp = 0; foilDown = 0; runCount = 0; foilS = 0; foilDistM = 0; longRunS = 0; longRunDistM = 0; runMaxKmh = 0
         startDate = Date(); lastTick = Date(); lastTouch = Date()
         track = []; lastTrackS = -10
+        zoneCenter = nil; zoneHits = 0; zoneOut = false; zoneDistM = 0; loadZone()
         running = true; paused = false; locked = false
         page = 0; screen = .run
         // sport de salle : pas de GPS, écrans cardio à la place des écrans composés sur l'iPhone
@@ -513,7 +559,7 @@ final class SosModel: NSObject, ObservableObject, WCSessionDelegate, CLLocationM
         // 1) la sortie est mise en file et confiée à l'iPhone avant tout le reste
         if keep { sendRide() }
         store.set(2, forKey: "stopStep")
-        running = false; paused = false; locked = false; waterLock = false; waterAskAt = nil; curKmh = 0; timerOn = false
+        running = false; paused = false; locked = false; waterLock = false; waterAskAt = nil; curKmh = 0; timerOn = false; zoneOut = false
         if phase != .active && phase != .sending { stopLocation() }
         WKInterfaceDevice.current().play(.stop)
         page = 0
@@ -575,6 +621,7 @@ final class SosModel: NSObject, ObservableObject, WCSessionDelegate, CLLocationM
         prevFix = l
         let acc = l.horizontalAccuracy
         guard acc >= 0, acc <= 30 else { return }
+        zoneFix(l)
         if collecting, let rb = routeBuilder { rb.insertRouteData([l]) { _, _ in } }
         if curKmh > maxKmh && curKmh < 150 { maxKmh = curKmh }
         if runS - lastTrackS >= 2, track.count < 5000 {
@@ -1158,6 +1205,20 @@ struct RunView: View {
             }
             .tabViewStyle(PageTabViewStyle())
             if m.locked { LockOverlay(m: m) }
+            if m.zoneOut {
+                VStack(spacing: 1) {
+                    Text("HORS ZONE").font(.system(size: 15, weight: .heavy))
+                    Text("Demi-tour · \(m.zoneDistM) m").font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundColor(.white)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity)
+                .background(Color.red.opacity(0.92))
+                .cornerRadius(10)
+                .padding(.horizontal, 6)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .allowsHitTesting(false)
+            }
         }
         // la couronne fait défiler les écrans, même écran verrouillé (doigts mouillés, gants)
         .focusable(true)
