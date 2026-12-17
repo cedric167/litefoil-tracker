@@ -113,6 +113,19 @@ var skyMat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, 
    " gl_FragColor=vec4(c,1.);", GL_OUT, "}" ].join("\n") });
 var skyGeo=new T.SphereGeometry(9000, 32, 16), sky=new T.Mesh(skyGeo, skyMat); sky.frustumCulled=false; scene.add(sky);
 (function(){ try{ var pm=new T.PMREMGenerator(renderer), es=new T.Scene(); es.add(new T.Mesh(skyGeo, skyMat)); scene.environment=pm.fromScene(es, 0.03, 1, 20000).texture; pm.dispose(); }catch(e){} })();
+/* Reflets : vrai ciel photographié (Poly Haven, « Kloofendal 48d Partly Cloudy (Pure Sky) », Greg Zaal et Jarod Guest, licence CC0), tourné pour que son soleil
+   tombe sur celui du spot. Chargé après coup : en cas d'échec on garde le ciel dessiné. */
+(function(){ if(!window.fetch) return; fetch("ciel.hdr").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(buf){ var d=new Uint8Array(buf), p=0, line="", W=0, H=0, m;
+  while(p<d.length){ var ch=d[p++]; if(ch===10){ m=/^-Y (\d+) \+X (\d+)$/.exec(line); if(m){ H=+m[1]; W=+m[2]; break; } line=""; } else line+=String.fromCharCode(ch); }
+  if(!W || !H || W>4096) throw 0; var out=new Uint16Array(W*H*4), sl=new Uint8Array(W*4), x, y, c, best=0, bu=0, tH=T.DataUtils.toHalfFloat, one=tH(1);
+  for(y=0;y<H;y++){ if(d[p]!==2 || d[p+1]!==2 || ((d[p+2]<<8)|d[p+3])!==W) throw 0; p+=4;
+    for(c=0;c<4;c++){ x=0; while(x<W){ var n=d[p++]; if(n>128){ n-=128; var v=d[p++]; while(n--) sl[(x++)*4+c]=v; } else { while(n--) sl[(x++)*4+c]=d[p++]; } } }
+    for(x=0;x<W;x++){ var e=sl[x*4+3], f=e ? Math.pow(2, e-136) : 0, r=sl[x*4]*f, g=sl[x*4+1]*f, b=sl[x*4+2]*f, lum=r+g+b; if(lum>best){ best=lum; bu=(x+0.5)/W; }
+      var o=((H-1-y)*W+x)*4; out[o]=tH(Math.min(r, 180)); out[o+1]=tH(Math.min(g, 180)); out[o+2]=tH(Math.min(b, 180)); out[o+3]=one; } }
+  var tx=new T.DataTexture(out, W, H, T.RGBAFormat, T.HalfFloatType); tx.magFilter=tx.minFilter=T.LinearFilter; tx.needsUpdate=true;
+  var es=new T.Scene(), sp=new T.Mesh(new T.SphereGeometry(100, 48, 24), new T.MeshBasicMaterial({ map:tx, side:T.BackSide, toneMapped:false })), ph=bu*Math.PI*2;
+  sp.rotation.y=Math.atan2(SUN.x, SUN.z)-Math.atan2(-Math.cos(ph), Math.sin(ph)); es.add(sp);
+  var pm=new T.PMREMGenerator(renderer), old=scene.environment; scene.environment=pm.fromScene(es, 0, 1, 1000).texture; pm.dispose(); if(old && old.dispose) old.dispose(); tx.dispose(); window.__lfSky=1; }).catch(function(){}); })();
 
 /* ---------- mer ---------- */
 function seaMat(near){ return new T.ShaderMaterial({ fog:false,
