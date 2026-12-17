@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #btns{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}
 #btns button{width:42px;height:42px;border-radius:12px;border:0;background:rgba(4,18,28,.5);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
 #gaz{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:190px;border-radius:32px;background:rgba(4,18,28,.42);border:1.5px solid rgba(255,255,255,.35);overflow:hidden;backdrop-filter:blur(6px);display:none}
-#bJump{position:fixed;right:max(92px,calc(env(safe-area-inset-right) + 92px));bottom:max(22px,env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:rgba(53,224,208,.32);color:#fff;font-size:15px;font-weight:900;font-style:italic;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bJump:active{background:rgba(53,224,208,.75)}
+#bJump{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(238px,calc(env(safe-area-inset-bottom) + 228px));width:86px;height:86px;border-radius:50%;border:3px solid #fff;background:rgba(53,224,208,.32);color:#fff;font-size:15px;font-weight:900;font-style:italic;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bJump:active{background:rgba(53,224,208,.75)}
 .inmenu #top,.inmenu #map,.inmenu #rem,.inmenu #gaz,.inmenu #arrow,.inmenu #bRe,.inmenu #bCam,.inmenu #msg{display:none!important}
 @media(max-width:560px){#top{top:max(62px,calc(env(safe-area-inset-top) + 54px))}}
 /* carte « spot » des réglages : une vraie tuile, sans flèches */
@@ -169,6 +169,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=39"></script>
+<script src="jeu.js?v=40"></script>
 </body>
 </html>
