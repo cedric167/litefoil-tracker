@@ -33,6 +33,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 .alt{display:block;width:100%;margin-top:8px;padding:11px;border:1px solid rgba(255,255,255,.3);border-radius:14px;background:transparent;color:#fff;font-size:14px;font-weight:600}
 .card{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto}
 .cfg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}.cfg button{min-height:38px;border-radius:10px;border:1px solid rgba(53,224,208,.3);background:rgba(255,255,255,.06);color:#fff;font-size:12.5px;padding:4px 6px}.cfg button.w{grid-column:1/3;font-weight:700}
+#bItem{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:130px;min-height:54px;border-radius:27px;border:2px solid #ffd66b;background:rgba(4,18,28,.6);color:#ffd66b;font-size:18px;font-weight:800;z-index:6}
+#mapW{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(53,224,208,.4)}#mapW canvas{display:block;width:100%;height:auto}
+#mapW .pin{position:absolute;transform:translate(-50%,-50%);min-height:30px;padding:3px 9px;border-radius:15px;border:1px solid rgba(255,255,255,.7);background:rgba(4,18,28,.85);color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap}#mapW .pin.on{border-color:#ffd66b;color:#ffd66b}
 .br{display:flex;align-items:center;gap:10px;margin:12px 0 4px;background:rgba(255,255,255,.06);border-radius:14px;padding:8px}
 .br button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(53,224,208,.18);color:#fff;font-size:24px}
 .br div{flex:1;min-width:0}.br b{display:block;font-size:18px}.br span{display:block;font-size:13px;opacity:.9}.br i{display:block;font-style:normal;font-size:11px;opacity:.6}
@@ -45,6 +48,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 <div class="hud" id="top"><div id="chrono">0:00.00</div><div id="gate"></div></div>
 <svg class="hud" id="arrow" viewBox="0 0 54 54"><path d="M27 5 L46 44 L27 35 L8 44 Z" fill="#35e0d0" stroke="#04202a" stroke-width="2" stroke-linejoin="round"/></svg>
 <div class="hud" id="msg"></div>
+<button id="bItem" hidden></button>
 <canvas id="rem" width="480" height="560" aria-label="Écran de la télécommande"></canvas>
 <canvas class="hud" id="map" width="236" height="236"></canvas>
 <div id="btns"><button id="bQuit" aria-label="Quitter">✕</button><button id="bRe" aria-label="Recommencer">↻</button><button id="bCam" aria-label="Caméra">◉</button><button id="bSnd" aria-label="Son">♪</button></div>
@@ -63,6 +67,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="alt" id="bTilt"></button>
   <p id="tHow" style="font-size:12px;opacity:.75"></p>
 </div></div>
+<div class="pan" id="pMap" hidden style="z-index:30"><div class="card"><h1 id="mT"></h1><div id="mapW"><canvas id="wm" width="680" height="400"></canvas></div><button class="go" id="mClose" style="margin-top:10px">OK</button></div></div>
 <div class="pan" id="pEnd" hidden><div class="card">
   <img src="../onb-logo.png" alt="Lite Foil">
   <h1 id="eTitle"></h1>
@@ -75,6 +80,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 </div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=12"></script>
+<script src="jeu.js?v=13"></script>
 </body>
 </html>
