@@ -98,6 +98,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     private float rotary = 0f;
     private double distM = 0, maxKmh = 0, curKmh = 0;
     private Location anchor = null, fix = null, prevFix = null;
+    // zone de navigation réglée dans l'appli du téléphone (réglage « zn ») : alerte au poignet quand on sort du cercle pendant une sortie
+    private boolean zoneOn = false, zoneOut = false;
+    private double zoneR = 500;
+    private Location zoneFixed = null, zoneCenter = null;
+    private int zoneHits = 0, zoneDistM = 0;
+    private long zoneLastBuzz = 0;
     private boolean gpsOn = false;
     // runs sur le foil
     private boolean onFoil = false;
@@ -209,6 +215,16 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             api = c.optString("api", ""); key = c.optString("k", "");
             emergency = c.optString("em", "112"); if (emergency.length() == 0) emergency = "112";
             contacts = c.optInt("n", 0);
+            if (!running) {
+                JSONObject zn = c.optJSONObject("zn");
+                zoneOn = zn != null && zn.optBoolean("on", false); zoneFixed = null;
+                if (zoneOn) {
+                    zoneR = Math.min(3000, Math.max(200, zn.optDouble("r", 500)));
+                    if ("fixe".equals(zn.optString("mode", "")) && zn.has("lat") && zn.has("lon") && !zn.isNull("lat") && !zn.isNull("lon")) {
+                        zoneFixed = new Location("zone"); zoneFixed.setLatitude(zn.optDouble("lat", 0)); zoneFixed.setLongitude(zn.optDouble("lon", 0));
+                    }
+                }
+            }
             JSONObject lb = c.optJSONObject("lb"); if (lb != null) labels = lb;
             JSONObject un = c.optJSONObject("un"); if (un != null) units = un;
             List<String[]> outM = new ArrayList<>(), outT = new ArrayList<>();
@@ -384,6 +400,23 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
     @Override public void onAccuracyChanged(Sensor sensor, int accuracy) { }
 
+    /** Zone de navigation : deux positions de suite du même côté pour changer d'état, vibration à la sortie,
+     *  rappel toutes les 20 s tant qu'on est dehors, vibration courte au retour. Alerte pour le rider seulement. */
+    private void zoneFix(Location l) {
+        if (!zoneOn) return;
+        if (zoneCenter == null) zoneCenter = zoneFixed != null ? zoneFixed : l;
+        double d = l.distanceTo(zoneCenter);
+        boolean outNow = zoneOut ? d > zoneR - Math.max(5, zoneR * 0.03) : d > zoneR;
+        long now = System.currentTimeMillis();
+        if (outNow != zoneOut) {
+            if (++zoneHits >= 2) { zoneHits = 0; zoneOut = outNow; zoneLastBuzz = now; zoneDistM = (int) Math.max(0, d - zoneR); buzz(outNow ? 900 : 200); render(); }
+        } else zoneHits = 0;
+        if (zoneOut) {
+            zoneDistM = (int) Math.max(0, d - zoneR);
+            if (now - zoneLastBuzz >= 20000) { zoneLastBuzz = now; buzz(500); render(); }
+        }
+    }
+
     @Override
     public void onLocationChanged(Location l) {
         if (l == null) return;
@@ -397,6 +430,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             prevFix = l;
             if (acc <= 30f) {
                 if (curKmh > maxKmh && curKmh < 150) maxKmh = curKmh;
+                zoneFix(l);
                 if (anchor == null) anchor = l;
                 else { float d = anchor.distanceTo(l); if (d >= Math.max(4f, Math.min(12f, acc * 0.6f))) { distM += d; if (onFoil) foilDistM += d; anchor = l; } }
                 foilStep();
@@ -469,6 +503,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         }
         running = true; paused = false; locked = false;
         runMs = 0; moveMs = 0; distM = 0; maxKmh = 0; curKmh = 0; anchor = null; prevFix = null;
+        zoneCenter = null; zoneHits = 0; zoneOut = false; zoneDistM = 0;
         onFoil = false; foilUp = 0; foilDown = 0; runCount = 0; foilMs = 0; foilDistM = 0; longRunMs = 0; longRunDistM = 0; runMaxKmh = 0;
         hrSum = 0; hrN = 0; hrMax = 0;
         lastTick = SystemClock.elapsedRealtime(); lastTouch = lastTick; startWall = System.currentTimeMillis();
@@ -492,7 +527,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
     private void stopRun(boolean keep) {
         endFoilRun();
-        running = false; paused = false; locked = false; curKmh = 0; timerOn = false;
+        running = false; paused = false; locked = false; curKmh = 0; timerOn = false; zoneOut = false;
         if (sosPhase != 2 && sosPhase != 1) stopGps();
         stopHr();
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -745,6 +780,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             else metricPage(col, scr()[page], page < tps().length ? tps()[page] : new String[] { "", "" });
             root.addView(col, new FrameLayout.LayoutParams(MATCH, MATCH));
             if (locked) root.addView(new LockView(this), new FrameLayout.LayoutParams(MATCH, MATCH));
+            if (zoneOut) {
+                TextView z = text("HORS ZONE\nDemi-tour · " + zoneDistM + " m", 12, 0xFFFFFFFF, true);
+                z.setGravity(Gravity.CENTER); z.setBackgroundColor(0xEBD92B2B); z.setPadding(dp(30), dp(round ? 16 : 5), dp(30), dp(5)); z.setClickable(false);
+                FrameLayout.LayoutParams zl = new FrameLayout.LayoutParams(MATCH, WRAP); zl.gravity = Gravity.TOP;
+                root.addView(z, zl);
+            }
             updateValues();
             return;
         }

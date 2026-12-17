@@ -12474,7 +12474,7 @@ body.hs-vide .home-card .hs-first{display:flex}
     // montre Android (Wear OS) : liée une fois par code, puis mise à jour par son canal privé sur le serveur Lite Foil
     var WBASE="https://litefoil-communaute-222fd.web.app/api/watch/";
     var wearCh=function(){ try{ return localStorage.getItem("lf.wear.ch")||""; }catch(e){ return ""; } };
-    var wearCfg=function(sos, ch){ var lb={}; ORDER.forEach(function(k){ lb[k]=M[k][0]; }); var un={}; ORDER.forEach(function(k){ un[k]=M[k][2]; }); var c={ ch:ch, scr:get(), scr2:get2("eau"), lb:lb, un:un }; if(sos && sos.api && sos.k){ c.api=sos.api; c.k=sos.k; c.ps=sos.ps||""; c.em=sos.em||"112"; c.n=sos.n||0; } return c; };
+    var wearCfg=function(sos, ch){ var lb={}; ORDER.forEach(function(k){ lb[k]=M[k][0]; }); var un={}; ORDER.forEach(function(k){ un[k]=M[k][2]; }); var c={ ch:ch, scr:get(), scr2:get2("eau"), lb:lb, un:un }; try{ var zn=JSON.parse(localStorage.getItem("lf.zone.cfg")||"null"); if(zn && zn.on) c.zn={ on:true, r:+zn.r||500, mode:zn.mode==="fixe"?"fixe":"depart", lat:zn.lat==null?null:+(+zn.lat).toFixed(5), lon:zn.lon==null?null:+(+zn.lon).toFixed(5) }; }catch(e){} /* 17/12 : zone de navigation pour la montre Android */ if(sos && sos.api && sos.k){ c.api=sos.api; c.k=sos.k; c.ps=sos.ps||""; c.em=sos.em||"112"; c.n=sos.n||0; } return c; };
     var wearPost=function(id, cfg){ return fetch(WBASE+id, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ cfg:cfg }) }).then(function(r){ return r.ok; }).catch(function(){ return false; }); };
     var wearLast="";
     var wearSync=function(sos){ var ch=wearCh(); if(!ch) return; var cfg=wearCfg(sos, ch), s=JSON.stringify(cfg); if(s===wearLast) return; wearPost(ch, cfg).then(function(ok){ if(ok) wearLast=s; }); };
@@ -12624,7 +12624,7 @@ body.hs-vide .home-card .hs-first{display:flex}
         if(x==="up" || x==="down"){ var j=view+(x==="up" ? -1 : 1); if(j>=0 && j<c.length){ var tmp=c[view]; c[view]=c[j]; c[j]=tmp; save(c); view=j; paint(); } return; } });
       paint(); document.body.appendChild(ov); push(); };
     var ob=document.getElementById("wtOpen"); if(ob) ob.addEventListener("click", open);
-    window.__lfWatch={ open:open, get:get, get2:get2, wearSync:wearSync, addRaw:function(js){ rawSet(rawGet().concat([js])); saveRides(); } }; setTimeout(wearNow, 12000); })();
+    window.__lfWatch={ open:open, get:get, get2:get2, wearSync:wearSync, wearNow:wearNow, addRaw:function(js){ rawSet(rawGet().concat([js])); saveRides(); } }; setTimeout(wearNow, 12000); })();
   // raccourcis de l'accueil : on les déplace, on en retire, on en ajoute ; l'ordre est gardé sur le téléphone
   (function(){ var box=document.querySelector("#tab-dash .quick"), head=document.querySelector("#tab-dash .qk-head"); if(!box || !head) return;
     [].forEach.call(box.children, function(el){ el.dataset.qid = el.dataset.qk || el.dataset.goto || "activites"; });
@@ -12868,9 +12868,10 @@ body.hs-vide .home-card .hs-first{display:flex}
 })();
 </script>
 <!-- 17/12 : modules ajoutés (zone de navigation, records, annonces vocales, carte 3D du spot) -->
-<script src="plus/zone.js?v=2" defer></script>
+<script src="plus/zone.js?v=3" defer></script>
 <script src="plus/records.js?v=2" defer></script>
 <script src="plus/voix.js?v=1" defer></script>
 <script src="plus/mer3d.js?v=1" defer></script>
+<script src="plus/marees.js?v=1" defer></script>
 </body>
 </html>

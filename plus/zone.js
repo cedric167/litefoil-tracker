@@ -149,7 +149,8 @@
   }
   function cfgSave() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} watchSync(); }
   // 17/12 : le réglage part aussi vers l'Apple Watch (module natif LfWatch, méthode setZone) ; la montre alerte toute seule pendant ses sorties
-  function watchSync() { try { var C = window.Capacitor, W = C && C.Plugins && C.Plugins.LfWatch; if (!W || typeof W.setZone !== "function") return;
+  function watchSync() { try { if (window.__lfWatch && window.__lfWatch.wearNow) window.__lfWatch.wearNow(); } catch (e) {}
+    try { var C = window.Capacitor, W = C && C.Plugins && C.Plugins.LfWatch; if (!W || typeof W.setZone !== "function") return;
       var p = W.setZone({ zn: JSON.stringify({ on: !!cfg.on, r: cfg.r, mode: cfg.mode, lat: cfg.lat, lon: cfg.lon }) }); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   try { setTimeout(watchSync, 4000); } catch (e) {}
 
