@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #pStart .tm{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}#pStart #tBest{text-align:center}#pStart #bTilt{border-radius:12px;font-weight:700}
 #rpBar{display:none;position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;align-items:center;gap:14px;padding:8px 10px 8px 18px;border-radius:30px;background:rgba(4,18,28,.72);border:1.5px solid rgba(255,255,255,.4)}#rpBar b{color:#ff5a5a;font-weight:900;font-style:italic;letter-spacing:.08em;animation:rpb 1s infinite alternate}#rpBar button{width:44px;height:44px;border-radius:50%;border:0;background:#35e0d0;color:#04202a;font-size:18px;font-weight:900}@keyframes rpb{to{opacity:.45}}
 .inrp #rpBar{display:flex}.inrp #gaz,.inrp #rem,.inrp #top,.inrp #map,.inrp #arrow,.inrp #bRe,.inrp #bCam,.inrp #bJump,.inrp #bItem,.inrp #msg{display:none!important}
+.inar #map,.inar #arrow{display:none!important}
 #gaz b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#35e0d0,#12a5b8)}
 #gaz span{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.08em}
 .pan{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,18,28,.55);backdrop-filter:blur(3px);padding:18px}
@@ -150,6 +151,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 </div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=28"></script>
+<script src="jeu.js?v=29"></script>
 </body>
 </html>
