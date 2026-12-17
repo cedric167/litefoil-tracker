@@ -518,7 +518,7 @@ function champGo(round){ try{ localStorage.setItem("lf.jeu.spot", SPOTS[round%SP
 
 /* ---------- commandes ---------- */
 var CAMN={ fr:["Poursuite", "Rapprochée", "Large", "Hélico", "Embarquée"], en:["Chase", "Close", "Wide", "Helicopter", "On-board"], es:["Persecución", "Cercana", "Amplia", "Helicóptero", "A bordo"] }[LG];
-(function(){ var c=0; try{ c=+localStorage.getItem("lf.jeu.cam")||0; }catch(e){} S.camM=(c>=0 && c<5) ? Math.floor(c) : 0; })();
+(function(){ var c=null; try{ c=localStorage.getItem("lf.jeu.cam"); }catch(e){} c=(c===null || c==="") ? 1 : +c; S.camM=(c>=0 && c<5) ? Math.floor(c) : 1; })(); /* vue rapprochée par défaut */
 function nextCam(){ S.camM=(S.camM+1)%5; try{ localStorage.setItem("lf.jeu.cam", S.camM); }catch(e){} say("🎥 "+CAMN[S.camM], true, 1.1); }
 addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") nextCam(); if(e.code==="KeyM" || e.code==="KeyB") nextMode(); if(e.code==="KeyE" || e.code==="ShiftLeft" || e.code==="ShiftRight") useItem(); if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
 addEventListener("keyup", function(e){ keys[e.code]=0; });
