@@ -34,6 +34,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #rpBar{display:none;position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;align-items:center;gap:14px;padding:8px 10px 8px 18px;border-radius:30px;background:rgba(4,18,28,.72);border:1.5px solid rgba(255,255,255,.4)}#rpBar b{color:#ff5a5a;font-weight:900;font-style:italic;letter-spacing:.08em;animation:rpb 1s infinite alternate}#rpBar button{width:44px;height:44px;border-radius:50%;border:0;background:#35e0d0;color:#04202a;font-size:18px;font-weight:900}@keyframes rpb{to{opacity:.45}}
 .inrp #rpBar{display:flex}.inrp #gaz,.inrp #rem,.inrp #top,.inrp #map,.inrp #arrow,.inrp #bRe,.inrp #bCam,.inrp #bJump,.inrp #bItem,.inrp #msg{display:none!important}
 .inar #map,.inar #arrow{display:none!important}
+#mlN,.mprow input{box-sizing:border-box}#pMulti .card{overflow-x:hidden}.mprow{display:flex;gap:8px;margin:8px 0}.mprow input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid rgba(53,224,208,.5);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:900;letter-spacing:.3em;text-align:center;text-transform:uppercase}.mprow button{flex:0 0 42%;margin:0}
+.mpcode{margin:6px 0 10px;padding:10px;border-radius:16px;background:linear-gradient(120deg,#0e6f9c,#35e0d0)}.mpcode small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.9}.mpcode b{font-size:40px;font-weight:900;font-style:italic;letter-spacing:.22em}
+#mpL div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.07)}#mpL i{font-style:normal;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.1em}#mpW{font-size:13px;opacity:.8;min-height:18px;margin:6px 0}
 #gaz b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#35e0d0,#12a5b8)}
 #gaz span{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.08em}
 .pan{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,18,28,.55);backdrop-filter:blur(3px);padding:18px}
@@ -117,7 +120,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 </div>
 <div class="gar" id="pGar" hidden><div class="gin"><div class="gtop"><button id="gBack" class="mback"></button><b id="gC"></b></div>
   <div class="grow"><button id="gP" aria-label="Planche précédente">‹</button><h2 id="gN"></h2><button id="gX" aria-label="Planche suivante">›</button></div><div id="gS"></div><button class="go" id="gA"></button></div></div>
-<div class="pan" id="pMulti" hidden><div class="card"><h1 id="mlT"></h1><p id="mlP"></p><input id="mlN" maxlength="16" autocomplete="off"><button class="go" id="mlGo"></button><button class="alt" id="mlBack"></button></div></div>
+<div class="pan" id="pMulti" hidden><div class="card"><h1 id="mlT"></h1><p id="mlP"></p><input id="mlN" maxlength="16" autocomplete="off">
+  <div id="mpA"><button class="go" id="mpNew"></button><div class="mprow"><input id="mpCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="alt" id="mpJoin"></button></div></div>
+  <div id="mpB" hidden><div class="mpcode"><small id="mpR"></small><b id="mpC"></b></div><div id="mpL"></div><p id="mpW"></p><button class="go" id="mpGo"></button><button class="alt" id="mpShare"></button><button class="alt" id="mpQuit"></button></div>
+  <p id="mpMsg" style="color:#ffd66b;font-weight:700;min-height:18px;margin:6px 0"></p><button class="go" id="mlGo"></button><button class="alt" id="mlBack"></button></div></div>
 <div class="pan" id="pStart" hidden><div class="card" id="card">
   <button id="bMenu" class="mback"></button>
   <img src="../onb-logo.png" alt="Lite Foil">
@@ -151,6 +157,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 </div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=32"></script>
+<script src="jeu.js?v=33"></script>
 </body>
 </html>
