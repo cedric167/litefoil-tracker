@@ -419,7 +419,14 @@ function drawArc(){ var c=remX, M=MODES[mode], d=new Date(), k, a, A0=2.3561945,
   var soc=Math.round(BAT.soc*100), mn=Math.round(BAT.soc*1554/Math.max(250, BAT.avg)*60), km=Math.round(mn/60*BAT.vavg*3.6);
   rtxt(soc+"%", 26, 240, 24, soc>25 ? "#35e04a" : "#ff2d3d"); rtxt(mn+" min", 118, 240, 24, "#fff", "center"); rtxt(km+" km", 220, 240, 24, "#fff", "right");
   c.font="700 11px system-ui,sans-serif"; c.fillStyle="#aeb7c4"; c.textAlign="center"; c.fillText(Math.round(46+12.6*BAT.soc-2.2*S.thr)+" V   "+Math.round(BAT.temp)+"°C   MAX "+Math.round(BAT.vmax*3.6), 120, 259); c.restore(); }
-function drawRem(){ var c=remX, M=MODES[mode], d=new Date(), i; c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,240,280); if(mode<3){ drawArc(); return; }
+/* Autres marques : écran neutre, volontairement différent du nôtre et qui ne copie l'écran d'aucune marque (leur dessin leur appartient). */
+function drawGen(){ var c=remX, k, n=mode+1, sf="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; c.fillStyle="#101214"; c.beginPath(); if(c.roundRect) c.roundRect(4, 4, 232, 272, 26); else c.rect(4, 4, 232, 272); c.fill(); c.strokeStyle="#3a3f45"; c.lineWidth=2; c.stroke();
+  c.textAlign="center"; c.fillStyle="#9aa3ab"; c.font="600 15px "+sf; c.fillText(BR.n, 120, 34);
+  c.fillStyle="#f2f4f5"; c.font="700 92px "+sf; c.fillText(String(Math.round(S.v*3.6)), 120, 138); c.fillStyle="#9aa3ab"; c.font="500 16px "+sf; c.fillText("km/h", 120, 162);
+  for(k=0;k<4;k++){ c.fillStyle=k<n ? "#e8eaec" : "#2b3035"; c.fillRect(52+k*36, 182, 28, 10); } c.fillStyle="#9aa3ab"; c.font="500 13px "+sf; c.fillText((LG==="fr" ? "Niveau " : LG==="es" ? "Nivel " : "Level ")+n+" / 4", 120, 212);
+  c.strokeStyle="#9aa3ab"; c.lineWidth=1.5; c.strokeRect(70, 232, 44, 20); c.fillStyle="#9aa3ab"; c.fillRect(114, 238, 3, 8); c.fillStyle=BAT.soc>0.2 ? "#e8eaec" : "#e0483a"; c.fillRect(73, 235, 38*Math.max(0, Math.min(1, BAT.soc)), 14);
+  c.fillStyle="#f2f4f5"; c.font="600 17px "+sf; c.textAlign="left"; c.fillText(Math.round(BAT.soc*100)+" %", 126, 248); }
+function drawRem(){ var c=remX, M=MODES[mode], d=new Date(), i; c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,240,280); if(!BR.logo){ drawGen(); return; } if(mode<3){ drawArc(); return; }
   c.save(); c.beginPath(); if(c.roundRect) c.roundRect(0,0,240,280,36); else c.rect(0,0,240,280); c.clip(); c.fillStyle="#000"; c.fillRect(0,0,240,280);
   c.fillStyle=M.c; c.beginPath(); c.moveTo(0,0); c.lineTo(240,0); c.lineTo(240,52); c.lineTo(134,52); c.lineTo(114,34); c.lineTo(0,34); c.closePath(); c.fill();
   rtxt(M.n, 36, 28, 27, "#06080a"); rtxt((d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes(), 226, 45, 26, "#06080a", "right");
