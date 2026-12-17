@@ -516,7 +516,10 @@ function finish(){ S.st="end"; var t=S.t, rec=(best==null || t<best); if(rec){ b
 function champGo(round){ try{ localStorage.setItem("lf.jeu.spot", SPOTS[round%SPOTS.length].id); }catch(e){} CFG.c=round%3; saveCfg(); reloadTo(); }
 
 /* ---------- commandes ---------- */
-addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") S.camM=(S.camM+1)%3; if(e.code==="KeyM" || e.code==="KeyB") nextMode(); if(e.code==="KeyE" || e.code==="ShiftLeft" || e.code==="ShiftRight") useItem(); if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
+var CAMN={ fr:["Poursuite", "Rapprochée", "Large", "Hélico", "Embarquée"], en:["Chase", "Close", "Wide", "Helicopter", "On-board"], es:["Persecución", "Cercana", "Amplia", "Helicóptero", "A bordo"] }[LG];
+(function(){ var c=0; try{ c=+localStorage.getItem("lf.jeu.cam")||0; }catch(e){} S.camM=(c>=0 && c<5) ? Math.floor(c) : 0; })();
+function nextCam(){ S.camM=(S.camM+1)%5; try{ localStorage.setItem("lf.jeu.cam", S.camM); }catch(e){} say("🎥 "+CAMN[S.camM], true, 1.1); }
+addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") nextCam(); if(e.code==="KeyM" || e.code==="KeyB") nextMode(); if(e.code==="KeyE" || e.code==="ShiftLeft" || e.code==="ShiftRight") useItem(); if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
 addEventListener("keyup", function(e){ keys[e.code]=0; });
 ["pointerdown", "touchend", "click"].forEach(function(ev){ document.addEventListener(ev, function(){ audio(); }, true); });
 var touch=("ontouchstart" in window) || navigator.maxTouchPoints>0; if(touch) $("gaz").style.display="block";
@@ -555,7 +558,7 @@ $("bGo").onclick=function(){ S.setup=0; audio(); if(S.tilt) askTilt(); reset(); 
 $("bAgain").onclick=function(){ if(S.cNext==="next"){ champGo(CHAMP.round); return; } if(S.cNext==="menu"){ reloadTo("home"); return; } audio(); if(S.tilt) askTilt(); reset(); };
 (function(){ var b=$("bChamp"), inf=$("chI"); if(CHAMP){ b.textContent=CT.quit; inf.textContent=CT.champ.split(" · ")[0]+" · "+CT.rnd.toLowerCase()+" "+(CHAMP.round+1)+" / 8 · "+CHAMP.pts[0]+" "+CT.pts; $("sPrev").style.visibility=$("sNext").style.visibility="hidden"; b.onclick=function(){ lset("champ", null); reloadTo("home"); }; }
   else { b.style.display="none"; inf.style.display="none"; b.textContent=CT.champ; inf.textContent=""; b.onclick=function(){ lset("champ", { on:1, round:0, pts:[0, 0, 0, 0, 0, 0] }); champGo(0); }; } })();
-$("bRe").onclick=function(){ audio(); reset(); }; $("bCam").onclick=function(){ S.camM=(S.camM+1)%3; };
+$("bRe").onclick=function(){ audio(); reset(); }; $("bCam").onclick=nextCam; $("bCam").textContent="🎥";
 $("bSnd").onclick=function(){ sndOn=!sndOn; this.style.opacity=sndOn?1:0.45; if(AU) AU.mg.gain.value=sndOn ? 0.9 : 0; else audio(); };
 function quit(){ try{ if(history.length>1 && document.referrer) history.back(); else location.href="../index.html"; }catch(e){ location.href="../index.html"; } }
 $("bQuit").onclick=$("bBack").onclick=function(){ document.body.classList.remove("inrp"); quit(); };
@@ -722,7 +725,7 @@ function frame(){
   for(i=0;i<NP;i++){ if(pl[i]>0){ pl[i]-=dt; pv[i*3+1]-=9.81*dt; pp[i*3]+=pv[i*3]*dt; pp[i*3+1]+=pv[i*3+1]*dt; pp[i*3+2]+=pv[i*3+2]*dt; if(pl[i]<=0 || pp[i*3+1]<-0.3) { pl[i]=0; pp[i*3+1]=-50; } } }
   pGeo.attributes.position.needsUpdate=true; pGeo.attributes.life.needsUpdate=true;
   /* caméra */
-  var cd=[5.4, 3.4, 14][S.camM], ch=[1.9, 0.95, 12][S.camM];
+  var cd=[5.4, 3.4, 9.5, 14, -1.7][S.camM], ch=[1.9, 0.95, 3.6, 12, 1.45][S.camM], fp=S.camM===4;
   if(S.st==="menu"){ var an=time*0.12+2.2; var gr=S.gar ? 2.5 : S.setup ? 4.4 : 5.2; if(S.gar) an=time*0.45; if(S.setup) an=time*0.25+2.2; tmp.set(S.x+Math.cos(an)*gr, (S.gar ? 1.7 : 1.5)+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*gr); camPos.lerp(tmp, S.gar ? 0.12 : 0.05); camLook.set(S.x, by+0.85-(S.setup ? 1.35 : S.gar ? 0.45 : 0), S.z); }
   else if(S.st==="replay"){ var sh=Math.floor(S.rpT/4), sk=sh%4, st0=S.rpT-sh*4;
     if(sk===0){ tmp.set(S.x+fz*6.5+fx*2.5, by+1.3, S.z-fx*6.5+fz*2.5); camPos.lerp(tmp, 0.25); }
@@ -731,7 +734,7 @@ function frame(){
     else { if(S.rpSh!==sh){ S.rpSh=sh; S.rpX=S.x+fx*34-fz*5; S.rpZ=S.z+fz*34+fx*5; } camPos.set(S.rpX, 2.2, S.rpZ); }
     if(st0<0.05 && sk!==3 && S.rpSh!==sh){ S.rpSh=sh; camPos.copy(tmp); }
     camLook.set(S.x, by+0.9, S.z); }
-  else { tmp.set(S.x-fx*cd+fz*S.roll*1.6, Math.max(by+ch, 0.9), S.z-fz*cd-fx*S.roll*1.6); camPos.lerp(tmp, Math.min(1, dt*(S.camM===2?2:4.2))); tmp.set(S.x+fx*5, by+0.95, S.z+fz*5); camLook.lerp(tmp, Math.min(1, dt*7)); }
+  else { tmp.set(S.x-fx*cd+fz*S.roll*1.6, Math.max(by+ch, 0.9), S.z-fz*cd-fx*S.roll*1.6); camPos.lerp(tmp, Math.min(1, dt*(fp ? 16 : S.camM===3 ? 2 : 4.2))); tmp.set(S.x+fx*(fp ? 16 : 5), by+(fp ? 1.1 : 0.95), S.z+fz*(fp ? 16 : 5)); camLook.lerp(tmp, Math.min(1, dt*(fp ? 14 : 7))); }
   var cw=waveH(camPos.x, camPos.z, time)+0.45; if(camPos.y<cw) camPos.y=cw;
   var sk=Math.max(0, S.v-9)*0.0016; cam.position.copy(camPos); cam.position.x+=Math.sin(time*37)*sk; cam.position.y+=Math.sin(time*43+1)*sk;
   var fov=(innerWidth<innerHeight ? 76 : 60)+S.v*0.75; if(Math.abs(cam.fov-fov)>0.05){ cam.fov+=(fov-cam.fov)*Math.min(1, dt*3); cam.updateProjectionMatrix(); }
