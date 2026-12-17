@@ -336,7 +336,8 @@ function pass(m, target){ quad.material=m; renderer.setRenderTarget(target); ren
 /* ---------- son ---------- */
 var AU=null, sndOn=true;
 /* Son fabriqué par programme (aucun fichier son) : moteur électrique, eau sur la coque, sifflement du foil, vent, clapot, plouf. */
-function audio(){ if(AU || !sndOn) return; try{ var C=window.AudioContext||window.webkitAudioContext, a=new C(), mg=a.createGain(), cp=a.createDynamicsCompressor(); mg.gain.value=0.9; mg.connect(cp); cp.connect(a.destination);
+function audio(){ if(AU){ try{ if(AU.a.state!=="running") AU.a.resume(); }catch(e){} return; } if(!sndOn) return; try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}
+  try{ var C=window.AudioContext||window.webkitAudioContext, a=new C(); try{ a.resume(); }catch(e){} var mg=a.createGain(), cp=a.createDynamicsCompressor(); mg.gain.value=0.9; mg.connect(cp); cp.connect(a.destination);
   var buf=a.createBuffer(1, a.sampleRate*3, a.sampleRate), d=buf.getChannelData(0), i, b0=0; for(i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   var bw=a.createBuffer(1, a.sampleRate*3, a.sampleRate), e=bw.getChannelData(0); for(i=0;i<e.length;i++){ b0=0.985*b0+0.015*(Math.random()*2-1); e[i]=b0*6; }
   function src(bf){ var n=a.createBufferSource(); n.buffer=bf; n.loop=true; n.start(); return n; }
@@ -457,6 +458,7 @@ function champGo(round){ try{ localStorage.setItem("lf.jeu.spot", SPOTS[round%SP
 /* ---------- commandes ---------- */
 addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") S.camM=(S.camM+1)%3; if(e.code==="KeyM" || e.code==="KeyB") nextMode(); if(e.code==="KeyE" || e.code==="ShiftLeft" || e.code==="ShiftRight") useItem(); if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
 addEventListener("keyup", function(e){ keys[e.code]=0; });
+["pointerdown", "touchend", "click"].forEach(function(ev){ document.addEventListener(ev, function(){ audio(); }, true); });
 var touch=("ontouchstart" in window) || navigator.maxTouchPoints>0; if(touch) $("gaz").style.display="block";
 function gazY(y){ var r=$("gaz").getBoundingClientRect(); return Math.max(0, Math.min(1, (r.bottom-8-y)/(r.height-16))); }
 $("c").addEventListener("pointerdown", function(e){ if(e.pointerType==="mouse") return; if(e.clientX>innerWidth*0.55){ thrId=e.pointerId; tThr=Math.max(0.55, gazY(e.clientY)); } else { stId=e.pointerId; stX0=e.clientX; tSteer=0; } });
@@ -468,9 +470,10 @@ function onTilt(e){ if(e.gamma==null || e.beta==null) return; S.tiltOk=true; var
 function askTilt(){ try{ if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(function(r){ if(r==="granted") addEventListener("deviceorientation", onTilt); }).catch(function(){}); } else addEventListener("deviceorientation", onTilt); }catch(e){} }
 function tiltLabel(){ $("bTilt").textContent=S.tilt ? TX.tiltOn : TX.tiltOff; }
 $("bTilt").onclick=function(){ S.tilt=!S.tilt; lset("tilt", S.tilt); if(S.tilt) askTilt(); tiltLabel(); };
-$("bGo").onclick=function(){ audio(); if(S.tilt) askTilt(); reset(); };
+$("bGo").onclick=function(){ S.setup=0; audio(); if(S.tilt) askTilt(); reset(); };
 (function(){ var scr=""; try{ scr=sessionStorage.getItem("lf.jeu.scr")||""; sessionStorage.removeItem("lf.jeu.scr"); }catch(e){}
-  function home(on){ $("pHome").hidden=!on; $("pStart").hidden=on; $("pMulti").hidden=true; }
+  function home(on){ $("pHome").hidden=!on; $("pStart").hidden=on; $("pMulti").hidden=true; S.setup=on ? 0 : 1; }
+  var TB={ fr:["Course", "Machine", "Rider"], en:["Race", "Machine", "Rider"], es:["Carrera", "Máquina", "Rider"] }[LG]; function tab(t){ $("card").className="card tab-"+t; S.tabR=t==="r" ? 1 : 0; ["c","m","r"].forEach(function(k, n){ var e=$("tb"+k); e.textContent=TB[n]; e.className=k===t ? "on" : ""; e.onclick=function(){ tab(k); }; }); } tab("c");
   $("hSub").textContent=HT.sub; $("h1t").textContent=HT.m1; $("h1d").textContent=HT.d1; $("h2t").textContent=HT.m2; $("h2d").textContent=CHAMP ? HT.d2b+(CHAMP.round+1)+" / 8 · "+CHAMP.pts[0]+" "+CT.pts : HT.d2; $("h3t").textContent=HT.m3; $("h3d").textContent=HT.d3;
   $("bMenu").textContent=HT.menu; $("bMenu").onclick=function(){ home(true); }; $("mlT").textContent=HT.mt; $("mlP").textContent=HT.mp; $("mlN").placeholder=HT.nm; $("mlGo").textContent=HT.mgo; $("mlBack").textContent=HT.menu;
   try{ $("mlN").value=localStorage.getItem("lf.jeu.name")||""; }catch(e){} $("mlN").oninput=function(){ try{ localStorage.setItem("lf.jeu.name", this.value.replace(/[<>&"']/g, "").slice(0, 16)); }catch(e){} };
@@ -491,7 +494,7 @@ $("bGo").onclick=function(){ audio(); if(S.tilt) askTilt(); reset(); };
   home(scr!=="setup"); })();
 $("bAgain").onclick=function(){ if(S.cNext==="next"){ champGo(CHAMP.round); return; } if(S.cNext==="menu"){ reloadTo("home"); return; } audio(); if(S.tilt) askTilt(); reset(); };
 (function(){ var b=$("bChamp"), inf=$("chI"); if(CHAMP){ b.textContent=CT.quit; inf.textContent=CT.champ.split(" · ")[0]+" · "+CT.rnd.toLowerCase()+" "+(CHAMP.round+1)+" / 8 · "+CHAMP.pts[0]+" "+CT.pts; $("sPrev").style.visibility=$("sNext").style.visibility="hidden"; b.onclick=function(){ lset("champ", null); reloadTo("home"); }; }
-  else { b.textContent=CT.champ; inf.textContent=""; b.onclick=function(){ lset("champ", { on:1, round:0, pts:[0, 0, 0, 0, 0, 0] }); champGo(0); }; } })();
+  else { b.style.display="none"; inf.style.display="none"; b.textContent=CT.champ; inf.textContent=""; b.onclick=function(){ lset("champ", { on:1, round:0, pts:[0, 0, 0, 0, 0, 0] }); champGo(0); }; } })();
 $("bRe").onclick=function(){ audio(); reset(); }; $("bCam").onclick=function(){ S.camM=(S.camM+1)%3; };
 $("bSnd").onclick=function(){ sndOn=!sndOn; this.style.opacity=sndOn?1:0.45; if(AU) AU.mg.gain.value=sndOn ? 0.9 : 0; else audio(); };
 function quit(){ try{ if(history.length>1 && document.referrer) history.back(); else location.href="../index.html"; }catch(e){ location.href="../index.html"; } }
@@ -520,7 +523,7 @@ $("tMed").innerHTML="<span>● "+TX.gold+" "+fmt(MED[0])+"</span><span>● "+TX.
   $("mT").textContent=CT.mapT; $("spN").parentNode.onclick=function(){ if(CHAMP || DUEL) return; drawMapW(); $("pMap").hidden=false; }; $("mClose").onclick=function(){ $("pMap").hidden=true; };
   $("bItem").onclick=useItem; })();
 (function(){ var box=$("cfg"); function chip(k){ var c=COLS[k][CFG[k]] || BR.c; return '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-left:6px;border:1px solid rgba(255,255,255,.6);background:#'+("00000"+c.toString(16)).slice(-6)+'"></span>'; }
-  function draw(){ box.innerHTML=""; ["c","r","b","w","m","bc","su","ve","he","sk"].forEach(function(k){ if((CHAMP && (k==="c" || k==="r")) || (DUEL && k==="c")) return; var b=document.createElement("button"), col=!!COLS[k]; if(col) b.innerHTML=CT[k]+chip(k); else b.textContent=CT[k][CFG[k]]; if(!col) b.className="w";
+  function draw(){ box.innerHTML=""; ["c","r","b","w","m","bc","su","ve","he","sk"].forEach(function(k){ if((CHAMP && (k==="c" || k==="r")) || (DUEL && k==="c")) return; var b=document.createElement("button"), col=!!COLS[k]; b.setAttribute("data-g", "crb".indexOf(k)>=0 && k.length===1 ? "c" : (k==="w" || k==="m" || k==="bc") ? "m" : "r"); if(col) b.innerHTML=CT[k]+chip(k); else b.textContent=CT[k][CFG[k]]; if(!col) b.className="w";
       b.onclick=function(){ CFG[k]=(CFG[k]+1)%(col ? COLS[k].length : CT[k].length); saveCfg(); if(k==="c"){ b.textContent=CT.c[CFG.c]; setTimeout(function(){ reloadTo(); }, 500); return; } applyCfg(); draw(); }; box.appendChild(b); }); }
   draw(); $("bPrev").addEventListener("click", draw); $("bNext").addEventListener("click", draw); })();
 $("bPrev").onclick=function(){ setBrand(BRANDS.indexOf(BR)-1); }; $("bNext").onclick=function(){ setBrand(BRANDS.indexOf(BR)+1); };
@@ -619,7 +622,7 @@ function frame(){
   var by=wh*(1-0.8*lift)+0.05+S.hgt+Math.sin(time*5.1)*0.012*lift;
   S.pitch+=((Math.atan(sl)*(1-lift)+Math.max(-0.05, Math.min(0.16, S.acc*0.035))+(1-lift)*Math.min(0.14, S.v*0.035))-S.pitch)*Math.min(1, dt*5);
   rig.position.set(S.x, by, S.z); rig.rotation.order="YXZ"; rig.rotation.set(S.pitch, S.yaw, S.roll+Math.sin(time*2.3)*0.012*lift);
-  if(S.st==="menu") S.u=0; var up=S.u/2;
+  if(S.st==="menu") S.u=(S.setup && S.tabR) ? 2 : 0; var up=S.u/2;
   if(S.fall>0){ var ft=S.fall; if(ft<0.7){ k=ft/0.7; rider.visible=true; rider.position.set(0, 0.55*Math.sin(k*Math.PI)-0.75*k*k, -(0.6+S.fv*0.16)*k*2.2); rider.rotation.set(-k*2.0, 0, 0); }
     else if(ft<1.7){ rider.visible=false; S.u=0; if(!S.spl){ S.spl=1; var dz=(0.6+S.fv*0.16)*2.2; splash(S.x+fx*dz, wh+0.1, S.z+fz*dz, fx*2, fz*2, 220, 6.5); plouf(true); } }
     else { k=Math.min(1, (ft-1.7)/1.3); k=k*k*(3-2*k); rider.visible=true; rider.position.set((1-k)*0.6, -(1-k)*0.28, (1-k)*0.2); rider.rotation.set(0, 0, (1-k)*0.5); } rider.scale.y=1; }
@@ -646,7 +649,7 @@ function frame(){
   pGeo.attributes.position.needsUpdate=true; pGeo.attributes.life.needsUpdate=true;
   /* caméra */
   var cd=[5.4, 3.4, 14][S.camM], ch=[1.9, 0.95, 12][S.camM];
-  if(S.st==="menu"){ var an=time*0.12+2.2; var gr=S.gar ? 2.5 : 5.2; if(S.gar) an=time*0.45; tmp.set(S.x+Math.cos(an)*gr, (S.gar ? 1.7 : 1.5)+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*gr); camPos.lerp(tmp, S.gar ? 0.12 : 0.05); camLook.set(S.x, by+0.85, S.z); }
+  if(S.st==="menu"){ var an=time*0.12+2.2; var gr=S.gar ? 2.5 : S.setup ? 4.4 : 5.2; if(S.gar) an=time*0.45; if(S.setup) an=time*0.25+2.2; tmp.set(S.x+Math.cos(an)*gr, (S.gar ? 1.7 : 1.5)+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*gr); camPos.lerp(tmp, S.gar ? 0.12 : 0.05); camLook.set(S.x, by+0.85-(S.setup ? 1.35 : S.gar ? 0.45 : 0), S.z); }
   else { tmp.set(S.x-fx*cd+fz*S.roll*1.6, Math.max(by+ch, 0.9), S.z-fz*cd-fx*S.roll*1.6); camPos.lerp(tmp, Math.min(1, dt*(S.camM===2?2:4.2))); tmp.set(S.x+fx*5, by+0.95, S.z+fz*5); camLook.lerp(tmp, Math.min(1, dt*7)); }
   var cw=waveH(camPos.x, camPos.z, time)+0.45; if(camPos.y<cw) camPos.y=cw;
   var sk=Math.max(0, S.v-9)*0.0016; cam.position.copy(camPos); cam.position.x+=Math.sin(time*37)*sk; cam.position.y+=Math.sin(time*43+1)*sk;
