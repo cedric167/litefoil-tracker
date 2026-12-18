@@ -112,6 +112,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 .br div{flex:1;min-width:0}.br b{display:block;font-size:18px}.br span{display:block;font-size:13px;opacity:.9}.br i{display:block;font-style:normal;font-size:11px;opacity:.6}
 .tm{display:flex;justify-content:center;gap:14px;font-size:12px;opacity:.9;margin-top:8px}
 [hidden]{display:none!important}
+/* menu d'accueil : boutons bleus brillants façon eau, fond ensoleillé */
+.home{background:linear-gradient(180deg,rgba(70,170,245,.62),rgba(60,160,240,.2) 42%,rgba(14,96,200,.62))}
+.home .mbtn,.home .hplay{transform:none;position:relative;border-radius:22px;border:2px solid rgba(190,235,255,.95);border-left-width:9px;background:linear-gradient(180deg,#3f9cf5 0%,#1c6fe0 48%,#0f48b0 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 10px rgba(4,30,100,.45),0 5px 0 #0a2f7c,0 12px 22px rgba(0,30,90,.45);color:#fff}
+.home .mbtn:active,.home .hplay:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 1px 0 #0a2f7c;filter:brightness(1.12)}
+.home .mbtn span,.home .hplay span{transform:none}.home .hgrid .mbtn span{padding-right:26px}
+.home .hgrid .mbtn span:after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-54%);font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 0 #0a2f7c}
+.home .mbtn b{text-transform:none;font-style:italic;font-weight:900;letter-spacing:0;text-shadow:0 2px 0 #0a2f7c,0 3px 8px rgba(0,20,80,.5)}.home .mbtn em{color:#cfeaff;font-style:italic;opacity:1}
+.home .mbtn i{filter:drop-shadow(0 3px 0 rgba(4,30,100,.5))}
+.home .hplay{border-radius:44px;border-width:3px;border-left-width:3px;background:linear-gradient(180deg,#5cc4ff 0%,#2a8cf2 45%,#1257c8 100%);box-shadow:inset 0 5px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(4,30,100,.45),0 7px 0 #0a2f7c,0 0 30px rgba(140,225,255,.8),0 16px 28px rgba(0,30,90,.5)}
+.home .hplay b{text-shadow:0 3px 0 #0a2f7c,0 6px 14px rgba(0,20,80,.6)}.home .hplay em{color:#d8f1ff;font-style:italic;opacity:1;font-weight:700}.home .hplay u{text-shadow:0 3px 0 #0a2f7c}
+.home .hsec{text-shadow:0 2px 0 #0a3f9c,0 4px 10px rgba(0,20,80,.6)}.home .hsub.htitle{text-shadow:0 3px 0 #0a3f9c,0 0 18px rgba(140,225,255,.9);border-bottom-color:#bfeaff}
+.home .mbtn.gold{border-left-color:#ffd23c}.home .mbtn.red{border-left-color:#ff5a4a}.home .mbtn.green{border-left-color:#4fe6a0}.home .mbtn.vio{border-left-color:#b79bff}.home .mbtn.blue{border-left-color:#7fd6ff}
+.home .hgrid.one .mbtn{border-radius:40px;border-left-width:2px}.home .hgrid.one .mbtn b{text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -132,7 +145,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <img src="../onb-logo.png" alt="Lite Foil"><div class="hsub htitle" id="hSub"></div>
   <div class="hduel" id="hDuel" hidden><b id="hDt"></b><div><button id="hDgo"></button><button id="hDq" class="q"></button></div></div>
   <button class="hplay" id="hmP"><span><i>🏁</i><b id="hPt"></b><em id="hPd"></em><u>›</u></span></button>
-  <div class="hsec"><i>🏆</i><b id="hsA"></b></div>
+  <div class="hsec"><i>⭐</i><b id="hsA"></b></div>
   <div class="hgrid"><button class="mbtn " id="hm1"><span><i>🏁</i><b id="h1t"></b><em id="h1d"></em></span></button><button class="mbtn blue" id="hm6"><span><i>🌊</i><b id="h6t"></b><em id="h6d"></em></span></button><button class="mbtn red" id="hm4"><span><i>💥</i><b id="h4t"></b><em id="h4d"></em></span></button><button class="mbtn gold" id="hm7"><span><i>🏃</i><b id="h7t"></b><em id="h7d"></em></span></button></div>
   <div class="hsec"><i>🏆</i><b id="hsB"></b></div>
   <div class="hgrid"><button class="mbtn gold" id="hm2"><span><i>🏆</i><b id="h2t"></b><em id="h2d"></em></span></button><button class="mbtn red" id="hm8"><span><i>👑</i><b id="h8t"></b><em id="h8d"></em></span></button></div>
@@ -187,6 +200,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=75"></script>
+<script src="jeu.js?v=76"></script>
 </body>
 </html>
