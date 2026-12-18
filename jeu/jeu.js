@@ -45,7 +45,7 @@ var DUEL=(function(){ var m=/^#defi-([a-z]+)-([0-2])-(\d{3,6})-(.{0,40})$/.exec(
 function reloadTo(scr){ try{ sessionStorage.setItem("lf.jeu.scr", scr||"setup"); }catch(e){} location.reload(); }
 var SP=(function(){ var id=""; try{ id=localStorage.getItem("lf.jeu.spot")||""; }catch(e){} if(DUEL) id=DUEL.spot; try{ }catch(e){} for(var i=0;i<SPOTS.length;i++) if(SPOTS[i].id===id) return SPOTS[i]; return SPOTS[0]; })();
 /* Personnalisation : circuit, aile, moteur (catégories génériques, pas des produits), couleurs de la planche et du rider. */
-var CFG=(function(){ var c=null; try{ c=JSON.parse(localStorage.getItem("lf.jeu.cfg")); }catch(e){} c=c||{}; function n(k, d, m){ var v=c[k]; c[k]=(typeof v==="number" && v>=0 && v<m) ? Math.floor(v) : d; } n("c",0,3); n("r",1,3); n("b",0,7); n("w",1,3); n("m",2,3); n("bc",0,9); n("su",0,6); n("ve",0,7); n("he",0,5); n("sk",0,4); n("p",0,2); n("vl",0,5); return c; })();
+var CFG=(function(){ var c=null; try{ c=JSON.parse(localStorage.getItem("lf.jeu.cfg")); }catch(e){} c=c||{}; function n(k, d, m){ var v=c[k]; c[k]=(typeof v==="number" && v>=0 && v<m) ? Math.floor(v) : d; } n("c",0,3); n("r",1,3); n("b",0,8); n("w",1,3); n("m",2,3); n("bc",0,9); n("su",0,6); n("ve",0,7); n("he",0,5); n("sk",0,4); n("p",0,2); n("vl",0,5); return c; })();
 if(DUEL) CFG.c=DUEL.c;
 var BOARDS=[{ id:"cruiser", n:"Cruiser", L:0.84, W:0.35, top:0.90, acc:0.92, tr:0.88, cost:0, col:0x10b9c0 }, { id:"sport", n:"Sport", L:0.76, W:0.31, top:0.94, acc:1, tr:1, cost:0, col:0x10b9c0 },
   { id:"free", n:"Freestyle", L:0.66, W:0.30, top:0.93, acc:1.06, tr:1.16, cost:150, col:0xf2c230 }, { id:"race", n:"Race", L:0.75, W:0.26, top:0.98, acc:1.06, tr:0.97, cost:400, col:0xe0483a }, { id:"pro", n:"Carbone Pro", L:0.71, W:0.275, top:1, acc:1.14, tr:1.08, cost:900, col:0x16181c },
@@ -55,9 +55,9 @@ var OWN=(function(){ var o=null; try{ o=JSON.parse(localStorage.getItem("lf.jeu.
 (function(){ var v=CFG.bd; CFG.bd=(typeof v==="number" && v>=0 && v<BOARDS.length && OWN.indexOf(BOARDS[Math.floor(v)].id)>=0) ? Math.floor(v) : 1; })();
 var WINGS=[{ to:3.8, tr:0.85, rr:0.78, top:0.84 }, { to:4.4, tr:1, rr:1, top:0.94 }, { to:5.2, tr:1.14, rr:1.28, top:1 }], MOTS=[{ acc:0.72, top:0.88 }, { acc:1, top:0.95 }, { acc:1.22, top:1 }];
 var COLS={ bc:[0, 0x10b9c0, 0xf2f2ee, 0x16181c, 0xe0483a, 0xf2c230, 0x2c6fd6, 0xe86fb0, 0x3aa655], su:[0x0c7f86, 0x0c0e11, 0xc23b3b, 0x2c56b8, 0xd9a520, 0x8a3fb0], ve:[0x12b4bb, 0xe0483a, 0xf2c230, 0xf26b1d, 0x1b1d22, 0xf2f2ee, 0xe86fb0], he:[0xf4f5f6, 0x16181c, 0x12b4bb, 0xe0483a, 0xf2c230], sk:[0xc18f6c, 0xf0c8a8, 0x8d5a3c, 0x5a3a28] };
-var CT={ fr:{ c:["Circuit : grand tour", "Circuit : sprint", "Circuit : slalom"], w:["Aile : grande · stable", "Aile : moyenne", "Aile : petite · course"], m:["Moteur : éco", "Moteur : standard", "Moteur : puissant"], bc:"Planche", p:["Rider : homme", "Rider : femme"], su:"Combinaison", ve:"Gilet", he:"Casque", sk:"Peau", cfg:" · ce réglage : ", r:["Adversaires : aucun", "Adversaires : 3", "Adversaires : 5"], b:["Mode battle : non", "Mode battle : course", "Mode battle : arène", "Mode : vague géante", "Mode : triathlon", "Mode : boss Cricri", "Battle : ville"], vl:["Ville : Port blanc", "Ville : Néon de nuit", "Ville : Vieux quartier", "Ville : Oasis", "Ville : Station de neige"], it:["Turbo", "Bouée", "Bouclier", "Triple bouée", "Piège", "Bouée chercheuse", "Poulpe", "Étoile de mer", "Triple étoile de mer", "Requin blanc", "Double fusée", "Étoile des profondeurs"], hitU:"Chute !", hitB:"Touché !", map:"Carte des spots", mapT:"Choisis ton spot", you:"Vous", champ:"Championnat · 8 manches", quit:"Quitter le championnat", rnd:"Manche", next:"Manche suivante", pts:"pts", fin:"Classement final", win:"Vous êtes champion !", menu:"Retour au menu", gen:"Classement général" },
-  en:{ c:["Track: grand tour", "Track: sprint", "Track: slalom"], w:["Large wing · stable", "Medium wing", "Small wing · race"], m:["Eco motor", "Standard motor", "Powerful motor"], bc:"Board", p:["Rider: man", "Rider: woman"], su:"Wetsuit", ve:"Vest", he:"Helmet", sk:"Skin", cfg:" · this setup: ", r:["Opponents : none", "Opponents : 3", "Opponents : 5"], b:["Battle : off", "Battle : race", "Battle : arena", "Mode: giant wave", "Mode: triathlon", "Mode: boss Cricri", "Battle: city"], vl:["City : White harbour", "City : Neon night", "City : Old quarter", "City : Oasis", "City : Snow resort"], it:["Turbo", "Buoy", "Shield", "Triple buoy", "Trap", "Seeker buoy", "Octopus", "Starfish", "Triple starfish", "Great white shark", "Double rocket", "Star of the deep"], hitU:"You got hit!", hitB:"Hit!", map:"Spot map", mapT:"Choose your spot", you:"You", champ:"Championship · 8 rounds", quit:"Quit the championship", rnd:"Round", next:"Next round", pts:"pts", fin:"Final standings", win:"You are the champion!", menu:"Back to menu", gen:"Standings" },
-  es:{ c:["Circuito: gran vuelta", "Circuito: sprint", "Circuito: eslalon"], w:["Ala grande · estable", "Ala mediana", "Ala pequeña · carrera"], m:["Motor eco", "Motor estándar", "Motor potente"], bc:"Tabla", p:["Rider: hombre", "Rider: mujer"], su:"Traje", ve:"Chaleco", he:"Casco", sk:"Piel", cfg:" · este ajuste: ", r:["Rivales : ninguno", "Rivales : 3", "Rivales : 5"], b:["Batalla : no", "Batalla : carrera", "Batalla : arena", "Mode: giant wave", "Mode: triathlon", "Mode: boss Cricri", "Batalla: ciudad"], vl:["Ciudad : Puerto blanco", "Ciudad : Neón de noche", "Ciudad : Casco viejo", "Ciudad : Oasis", "Ciudad : Estación de nieve"], it:["Turbo", "Boya", "Escudo", "Triple boya", "Trampa", "Boya buscadora", "Pulpo", "Estrella de mar", "Triple estrella", "Tiburón blanco", "Doble cohete", "Estrella de las profundidades"], hitU:"¡Tocado!", hitB:"¡Le has dado!", map:"Mapa de spots", mapT:"Elige tu spot", you:"Tú", champ:"Campeonato · 8 mangas", quit:"Salir del campeonato", rnd:"Manga", next:"Manga siguiente", pts:"pts", fin:"Clasificación final", win:"¡Eres el campeón!", menu:"Volver al menú", gen:"Clasificación general" } }[LG];
+var CT={ fr:{ c:["Circuit : grand tour", "Circuit : sprint", "Circuit : slalom"], w:["Aile : grande · stable", "Aile : moyenne", "Aile : petite · course"], m:["Moteur : éco", "Moteur : standard", "Moteur : puissant"], bc:"Planche", p:["Rider : homme", "Rider : femme"], su:"Combinaison", ve:"Gilet", he:"Casque", sk:"Peau", cfg:" · ce réglage : ", r:["Adversaires : aucun", "Adversaires : 3", "Adversaires : 5"], b:["Mode battle : non", "Mode battle : course", "Mode battle : arène", "Mode : vague géante", "Mode : triathlon", "Mode : boss Cricri", "Battle : ville", "Mode : balade libre"], vl:["Ville : Port blanc", "Ville : Néon de nuit", "Ville : Vieux quartier", "Ville : Oasis", "Ville : Station de neige"], it:["Turbo", "Bouée", "Bouclier", "Triple bouée", "Piège", "Bouée chercheuse", "Poulpe", "Étoile de mer", "Triple étoile de mer", "Requin blanc", "Double fusée", "Étoile des profondeurs"], hitU:"Chute !", hitB:"Touché !", map:"Carte des spots", mapT:"Choisis ton spot", you:"Vous", champ:"Championnat · 8 manches", quit:"Quitter le championnat", rnd:"Manche", next:"Manche suivante", pts:"pts", fin:"Classement final", win:"Vous êtes champion !", menu:"Retour au menu", gen:"Classement général" },
+  en:{ c:["Track: grand tour", "Track: sprint", "Track: slalom"], w:["Large wing · stable", "Medium wing", "Small wing · race"], m:["Eco motor", "Standard motor", "Powerful motor"], bc:"Board", p:["Rider: man", "Rider: woman"], su:"Wetsuit", ve:"Vest", he:"Helmet", sk:"Skin", cfg:" · this setup: ", r:["Opponents : none", "Opponents : 3", "Opponents : 5"], b:["Battle : off", "Battle : race", "Battle : arena", "Mode: giant wave", "Mode: triathlon", "Mode: boss Cricri", "Battle: city", "Mode: free ride"], vl:["City : White harbour", "City : Neon night", "City : Old quarter", "City : Oasis", "City : Snow resort"], it:["Turbo", "Buoy", "Shield", "Triple buoy", "Trap", "Seeker buoy", "Octopus", "Starfish", "Triple starfish", "Great white shark", "Double rocket", "Star of the deep"], hitU:"You got hit!", hitB:"Hit!", map:"Spot map", mapT:"Choose your spot", you:"You", champ:"Championship · 8 rounds", quit:"Quit the championship", rnd:"Round", next:"Next round", pts:"pts", fin:"Final standings", win:"You are the champion!", menu:"Back to menu", gen:"Standings" },
+  es:{ c:["Circuito: gran vuelta", "Circuito: sprint", "Circuito: eslalon"], w:["Ala grande · estable", "Ala mediana", "Ala pequeña · carrera"], m:["Motor eco", "Motor estándar", "Motor potente"], bc:"Tabla", p:["Rider: hombre", "Rider: mujer"], su:"Traje", ve:"Chaleco", he:"Casco", sk:"Piel", cfg:" · este ajuste: ", r:["Rivales : ninguno", "Rivales : 3", "Rivales : 5"], b:["Batalla : no", "Batalla : carrera", "Batalla : arena", "Mode: giant wave", "Mode: triathlon", "Mode: boss Cricri", "Batalla: ciudad", "Modo: paseo libre"], vl:["Ciudad : Puerto blanco", "Ciudad : Neón de noche", "Ciudad : Casco viejo", "Ciudad : Oasis", "Ciudad : Estación de nieve"], it:["Turbo", "Boya", "Escudo", "Triple boya", "Trampa", "Boya buscadora", "Pulpo", "Estrella de mar", "Triple estrella", "Tiburón blanco", "Doble cohete", "Estrella de las profundidades"], hitU:"¡Tocado!", hitB:"¡Le has dado!", map:"Mapa de spots", mapT:"Elige tu spot", you:"Tú", champ:"Campeonato · 8 mangas", quit:"Salir del campeonato", rnd:"Manga", next:"Manga siguiente", pts:"pts", fin:"Clasificación final", win:"¡Eres el campeón!", menu:"Volver al menú", gen:"Clasificación general" } }[LG];
 function g3(a){ return "vec3("+a[0].toFixed(3)+","+a[1].toFixed(3)+","+a[2].toFixed(3)+")"; }
 var T=THREE, renderer, UP=new THREE.Vector3(0,1,0);
 try{ renderer=new T.WebGLRenderer({ canvas:$("c"), antialias:false, powerPreference:"high-performance" }); }catch(e){ fail(); return; }
@@ -79,14 +79,78 @@ function vnoise(x, y){ var xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi,
 function fbm(x, y){ var s=0, a=0.5; for(var i=0;i<4;i++){ s+=a*vnoise(x,y); x*=2.03; y*=2.03; a*=0.5; } return s; }
 var COAST=330, ISL={ x:470, z:40, r:95, h:SP.islH };
 function inland(x, z){ return -(z+COAST) + 80*Math.sin(x/300) + 45*Math.sin(x/121+1.3); }
+/* ---------- port de Canet-en-Roussillon : le vrai plan ----------
+   Relevé à la main sur la carte OpenStreetMap (© les contributeurs d'OpenStreetMap), puis redessiné par nous : chenal ouest, bassin des Corbières,
+   Anneaux du Roussillon, jetée centrale, bassin le Gouffre, la Crouste, avant-port, jetée Nord et jetée Sud. Aucune tuile n'est embarquée.
+   Repère du relevé : E = mètres vers l'est, N = mètres vers le nord. Dans le jeu : x = N, z = E - 545 (la mer reste du côté des z positifs). */
+var PORT=null;
+if(SP.port) PORT=(function(){
+  var Z0=545, E0=-812, N0=-392, CS=4, NE=360, NN=206, W=NE*CS, H=NN*CS, QY=1.4, i, j, k;
+  function sdPoly(P){ return function(e, n){ var d=1e9, ins=false, a, b; for(a=0, b=P.length-1;a<P.length;b=a++){ var ax=P[b][0], ay=P[b][1], ex=P[a][0]-ax, ey=P[a][1]-ay, t=((e-ax)*ex+(n-ay)*ey)/(ex*ex+ey*ey); t=t<0 ? 0 : t>1 ? 1 : t; var dd=Math.hypot(e-ax-ex*t, n-ay-ey*t); if(dd<d) d=dd; if((ay>n)!==(P[a][1]>n) && e<ax+(n-ay)/ey*ex) ins=!ins; } return ins ? -d : d; }; }
+  function dSeg(e, n, ax, ay, bx, by){ var ex=bx-ax, ey=by-ay, t=((e-ax)*ex+(n-ay)*ey)/(ex*ex+ey*ey||1); t=t<0 ? 0 : t>1 ? 1 : t; return Math.hypot(e-ax-ex*t, n-ay-ey*t); }
+  function sdCap(P, r){ return function(e, n){ var d=1e9; for(var a=1;a<P.length;a++){ var dd=dSeg(e, n, P[a-1][0], P[a-1][1], P[a][0], P[a][1]); if(dd<d) d=dd; } return d-r; }; }
+  /* l'eau */
+  var CHN=[[-760,170],[-725,151],[-647,114],[-568,70],[-490,26],[-412,-13],[-333,-24],[-262,-20]];
+  var WAT=[
+    sdPoly([[-391,261],[-367,287],[-255,282],[-119,227],[-103,198],[-22,161],[79,120],[173,86],[184,7],[155,-14],[152,-36],[204,-36],[225,-54],[250,-54],[250,-107],[152,-109],[141,-122],[105,-165],[79,-181],[-103,-81],[-137,-68],[-151,-81],[-195,-74],[-203,-57],[-292,-54],[-263,13],[-226,83],[-242,138],[-373,214],[-370,240]]),
+    sdPoly([[249,440],[240,300],[235,150],[250,70],[272,19],[228,-31],[241,-48],[238,-54],[233,-107],[233,-124],[225,-166],[300,-200],[440,-210],[330,-228],[262,-276],[228,-300],[150,-345],[95,-400],[720,-400],[720,440]]),
+    sdCap(CHN, 31),
+    sdPoly([[-284,-97],[-166,-94],[-229,-193],[-307,-147]]),
+    sdPoly([[-185,-66],[-164,-72],[-164,-99],[-185,-99]]) ];
+  /* la terre posée dans l'eau : jetée centrale, môles et digues */
+  var JC=[[-66,40],[-130,-94]], JET=[ sdCap([[199,147],[230,95],[277,27],[319,-15],[413,-51.5],[488,-84]], 9), sdCap([[222,-187],[476,-204]], 9), sdCap([[450,-163],[452,-198]], 4.5), sdCap([[572,-98],[418,-292]], 16) ];
+  var ADD=[ sdCap(JC, 17), sdPoly([[-22,165],[-48,122],[-30,100],[12,84],[56,56],[79,122],[30,152]]), sdCap([[152,72],[124,15]], 4.5) ].concat(JET);
+  var G=new Float32Array((NE+1)*(NN+1));
+  for(j=0;j<=NN;j++) for(i=0;i<=NE;i++){ var e=E0+i*CS, n=N0+j*CS, w=1e9, l=1e9, d; for(k=0;k<WAT.length;k++){ d=WAT[k](e, n); if(d<w) w=d; } for(k=0;k<ADD.length;k++){ d=ADD[k](e, n); if(d<l) l=d; } G[j*(NE+1)+i]=Math.max(w, -l); }
+  /* distance au bord de l'eau : positive sur la terre, négative dans l'eau ; null hors du plan */
+  function fe(e, n){ var u=(e-E0)/CS, v=(n-N0)/CS; if(u<0 || v<0 || u>=NE || v>=NN) return null; var iu=u|0, iv=v|0, fu=u-iu, fv=v-iv, o=iv*(NE+1)+iu, a=G[o], b=G[o+1], c=G[o+NE+1]; return a+(b-a)*fu+(c-a)*fv+(a-b-c+G[o+NE+2])*fu*fv; }
+  function jet(e, n){ if(e<236) return false; for(var a=0;a<JET.length;a++) if(JET[a](e, n)<0.6) return true; return false; }
+  function sand(e, n){ return (e>205 && n>-35 && n<52 && e<300) || (n<-203 && e>140) || (n>118 && e>206); }
+  /* hauteur du sol : quais à 1,40 m, digues un peu plus hautes, plages en pente douce */
+  function he(e, n, f){ if(jet(e, n)) return 2.0; if(sand(e, n)) return Math.min(QY, 0.04+f*0.11); return QY; }
+  function din(e, n){ return Math.min(e-E0, E0+W-e, n-N0, N0+H-n); }
+  /* le parcours : du fond du chenal ouest jusqu'à la mer, par les Corbières, le nord de la jetée centrale, le Gouffre et l'avant-port */
+  var TR=[[-715,146],[-647,114],[-568,70],[-490,26],[-412,-12],[-333,-23],[-262,-21],[-206,20],[-190,100],[-224,165],[-290,200],[-318,232],[-285,250],[-225,225],[-150,170],[-92,120],[-29,71],[25,25],[75,-45],[125,-78],[185,-79],[240,-81],[320,-92],[400,-104],[462,-117],[504,-112],[525,-80],[527,-15]];
+  function dTr(e, n){ var d=1e9; for(var a=1;a<TR.length;a++){ var dd=dSeg(e, n, TR[a-1][0], TR[a-1][1], TR[a][0], TR[a][1]); if(dd<d) d=dd; } return d; }
+  /* pontons [E, N, E, N, côtés] : 0 = bateaux des deux côtés, 1 ou -1 = d'un seul côté */
+  var PT=[[-160,-78,-145,120,0], [-51.4,-111.6,-7,-31,0], [-16.4,-131,25.6,-54.7,0], [18.6,-150.2,53.3,-87.2,0], [53.7,-169.5,81.2,-119.6,0], [226,-160,335,-158,1]];
+  (function(){ var ux=-0.431, uy=-0.902, nx=-0.902, ny=0.431; [25, 57, 89, 121].forEach(function(t){ var rx=JC[0][0]+ux*t+nx*16, ry=JC[0][1]+uy*t+ny*16; PT.push([rx, ry, rx+nx*23, ry+ny*23, 0]); }); })();
+  /* quais où l'on amarre cul à quai : lignes approchées, recalées ensuite sur le vrai bord */
+  var QB=[[-260,20,-228,80],[-228,88,-240,135],[-250,145,-365,210],[-360,285,-260,282],[-250,280,-125,229],[-100,195,-28,163],[85,118,168,88],[176,80,184,10],[-52,27,-100,-73],[108,-160,138,-120],[-95,-88,70,-178],
+    [250,-177,440,-190],[330,-24,455,-72],[-285,-52,-210,-55],[-280,-100,-175,-97],[-300,-140,-235,-188],[-170,-100,-228,-190]];
+  for(i=1;i<CHN.length;i++){ var a0=CHN[i-1], b0=CHN[i], cl=Math.hypot(b0[0]-a0[0], b0[1]-a0[1]), cnx=-(b0[1]-a0[1])/cl*29, cny=(b0[0]-a0[0])/cl*29; QB.push([a0[0]+cnx, a0[1]+cny, b0[0]+cnx, b0[1]+cny], [a0[0]-cnx, a0[1]-cny, b0[0]-cnx, b0[1]-cny]); }
+  var mob=(("ontouchstart" in window) || navigator.maxTouchPoints>0), ST=mob ? 9.6 : 6.4, BER=[], BOL=[], HS={};
+  function grad(e, n){ var gx=fe(e+2, n)-fe(e-2, n), gy=fe(e, n+2)-fe(e, n-2), gl=Math.hypot(gx, gy)||1; return [gx/gl, gy/gl]; }
+  function free(e, n, own){ for(var a=0;a<BER.length;a++){ var q=BER[a], dd=Math.hypot(q[0]-e, q[1]-n); if(dd<(q[5]===own ? 5.6 : 9.5)) return false; } return true; }
+  function berth(e, n, bx, by, own){ /* centre du bateau, direction de l'étrave */
+    var f=fe(e, n), ft=fe(e+bx*6.5, n+by*6.5); if(f===null || ft===null || f>-3.2 || ft>-2.5 || dTr(e, n)<20.5 || dTr(e+bx*5.5, n+by*5.5)<15.5 || !free(e, n, own)) return false;
+    var hs=Math.abs(Math.sin(e*12.9898+n*78.233)*43758.5453)%1; if(hs<0.1) return false; BER.push([e, n, bx, by, (hs*7.3)%1<0.56 ? 0 : 1, own, 0.86+((hs*3.7)%1)*0.3]); return true; }
+  PT.forEach(function(p, pi){ var L=Math.hypot(p[2]-p[0], p[3]-p[1]), ux=(p[2]-p[0])/L, uy=(p[3]-p[1])/L, nx=-uy, ny=ux, s, sd; for(s=7;s<L-2.5;s+=ST) for(sd=-1;sd<=1;sd+=2){ if(p[4] && p[4]!==sd) continue; berth(p[0]+ux*s+nx*sd*6.9, p[1]+uy*s+ny*sd*6.9, nx*sd, ny*sd, "p"+pi+sd); } });
+  QB.forEach(function(p, qi){ var L=Math.hypot(p[2]-p[0], p[3]-p[1]), ux=(p[2]-p[0])/L, uy=(p[3]-p[1])/L, s, it; for(s=3;s<L;s+=ST){ var e=p[0]+ux*s, n=p[1]+uy*s, f=fe(e, n), g, ok=f!==null; for(it=0;ok && it<4;it++){ g=grad(e, n); e-=g[0]*(f+0.5); n-=g[1]*(f+0.5); f=fe(e, n); if(f===null) ok=false; }
+      if(!ok || Math.abs(f+0.5)>1.2 || Math.hypot(e-p[0]-ux*s, n-p[1]-uy*s)>26) continue; g=grad(e, n); if(berth(e-g[0]*6.1, n-g[1]*6.1, -g[0], -g[1], "q"+qi)) BOL.push([e+g[0]*1.3, n+g[1]*1.3]); } });
+  /* ce qu'on heurte : les coques (deux ronds par bateau) et les pontons */
+  function hput(e, n){ var key=Math.floor(e/16)+"_"+Math.floor(n/16); (HS[key]||(HS[key]=[])).push(e, n); }
+  BER.forEach(function(q){ hput(q[0]+q[2]*2.6, q[1]+q[3]*2.6); hput(q[0]-q[2]*2.6, q[1]-q[3]*2.6); });
+  function hit(x, z){ var e=z+Z0, n=x, a, b, c; if(e<E0 || e>E0+W || n<N0 || n>N0+H) return false; for(a=0;a<PT.length;a++) if(dSeg(e, n, PT[a][0], PT[a][1], PT[a][2], PT[a][3])<1.9) return true;
+    var ce=Math.floor(e/16), cn=Math.floor(n/16); for(a=-1;a<=1;a++) for(b=-1;b<=1;b++){ var L=HS[(ce+a)+"_"+(cn+b)]; if(L) for(c=0;c<L.length;c+=2) if(Math.hypot(L[c]-e, L[c+1]-n)<3.3) return true; } return false; }
+  return { Z0:Z0, E0:E0, N0:N0, CS:CS, NE:NE, NN:NN, W:W, H:H, QY:QY, G:G, fe:fe, he:he, jet:jet, sand:sand, din:din, grad:grad, dTr:dTr, hit:hit, TR:TR, PT:PT, BER:BER, BOL:BOL, JC:JC, mob:mob,
+    trk:TR.map(function(p){ return [p[1], p[0]-Z0]; }),
+    f:function(x, z){ return fe(z+Z0, x); },
+    hl:function(x, z, f){ return he(z+Z0, x, f); },
+    near:function(x, z){ var d=-din(z+Z0, x); if(d>=160) return 0; var t=1-Math.max(0, d)/160; return t*t*(3-2*t); },
+    tm:function(x, z, h){ var e=z+Z0, d=din(e, x); if(d<0) return h; if(d>45) return -9; var f=fe(e, x); return f!==null && f>0 ? h-0.35 : Math.min(h, -3); } };
+})();
 function distTrack(x, z){ var m=1e9; for(var i=1;i<PTS.length;i++){ var a=PTS[i-1], b=PTS[i], dx=b[0]-a[0], dz=b[1]-a[1], t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz); t=t<0 ? 0 : t>1 ? 1 : t; var d=Math.hypot(x-a[0]-dx*t, z-a[1]-dz*t); if(d<m) m=d; } return m; }
 function ground(x, z){
-  if((SP.city || SP.port) && typeof PTS!=="undefined" && PTS){ var dc=distTrack(x, z); if(dc>(SP.port ? 27 : 21) && dc<(SP.port ? 80 : 92)) return 1.4; }
+  var pf=null; if(PORT){ pf=PORT.f(x, z); if(pf!==null && pf>0) return PORT.hl(x, z, pf); }
+  if(SP.city && typeof PTS!=="undefined" && PTS){ var dc=distTrack(x, z); if(dc>21 && dc<92) return 1.4; }
   var d=inland(x, z), h;
   if(d>0){ var n=fbm(x/260+3.1, z/260+7.7), n2=fbm(x/38+1.7, z/38+4.2); h=Math.pow(d, 0.86)*(0.35+1.05*n)*SP.rel+Math.min(1, d/40)*(n2-0.5)*9*Math.min(1, SP.rel*2.5); h=Math.min(h, SP.hmax*(1+0.2*n)); if(d<26) h*=d/26; h=Math.max(h, d*0.03, Math.min(3.2, d*0.12));
     if(SP.cliff){ var cf=Math.max(0, Math.min(1, (d-9)/13)); h=Math.max(h, SP.cliff*cf*cf*(3-2*cf)*(0.75+0.5*fbm(x/170+9, 2.2))); } } else h=d*0.07;
   var r=Math.hypot(x-ISL.x, z-ISL.z), k=r/ISL.r, hi=k<1 ? ISL.h*(1-k*k)*(0.7+0.6*fbm(x/60, z/60)) : -(r-ISL.r)*0.08;
-  return ISL.h>0 ? Math.max(h, hi) : h;
+  h=ISL.h>0 ? Math.max(h, hi) : h;
+  if(PORT){ if(pf!==null) return Math.min(h, -3); if(h>0.2){ var pk=PORT.near(x, z); if(pk>0) h+=(PORT.QY-h)*pk; } }
+  return h;
 }
 
 /* ---------- houle (même formule côté image et côté physique) ---------- */
@@ -131,7 +195,7 @@ var skyGeo=new T.SphereGeometry(9000, 32, 16), sky=new T.Mesh(skyGeo, skyMat); s
 
 /* ---------- mer ---------- */
 function seaMat(near){ return new T.ShaderMaterial({ fog:false,
-  uniforms:{ uSun:{ value:SUN }, uT:uT, uCen:uCen, uW:{ value:WAV }, uNear:{ value:near }, uIsl:{ value:new T.Vector4(ISL.x, ISL.z, ISL.h>0 ? ISL.r : -1000, COAST) }, uRefl:uRefl, uRefM:uRefM, uShad:uShad },
+  uniforms:{ uSun:{ value:SUN }, uT:uT, uCen:uCen, uW:{ value:WAV }, uNear:{ value:near }, uIsl:{ value:new T.Vector4(ISL.x, ISL.z, ISL.h>0 ? ISL.r : -1000, COAST+(PORT ? 1900 : 0)) }, uRefl:uRefl, uRefM:uRefM, uShad:uShad },
   vertexShader:[ "uniform vec4 uW[5]; uniform vec3 uCen; uniform float uT, uNear; varying vec3 vP; varying float vH;",
    "void main(){ vec4 wp=modelMatrix*vec4(position,1.); float f=uNear*(1.-smoothstep(100.,143.,length(wp.xz-uCen.xz))); float h=0.;",
    " for(int i=0;i<5;i++){ h+=uW[i].w*sin(uW[i].z*dot(uW[i].xy,wp.xz)-sqrt(9.81*uW[i].z)*uT); }",
@@ -172,7 +236,7 @@ function detail(mat, k, win){ mat.onBeforeCompile=function(s){
     else { var dry=Math.max(0, Math.min(1, (n2-0.42)*4)); r=V[0]+D[0]*dry+0.08*n; g=V[1]+D[1]*dry+0.10*n; b=V[2]+D[2]*dry; var t=Math.min(1, (h-1.5)/3); r=S0[0]+(r-S0[0])*t; g=S0[1]+(g-S0[1])*t; b=S0[2]+(b-S0[2])*t; }
     A[0]=r; A[1]=g; A[2]=b; }
   function land(x0, z0, W, D, nx, nz, cut){ var geo=new T.PlaneGeometry(W, D, nx, nz).rotateX(-Math.PI/2); geo.translate(x0+W/2, 0, z0+D/2); var p=geo.attributes.position, col=new Float32Array(p.count*3);
-    for(var i=0;i<p.count;i++){ var x=p.getX(i), z=p.getZ(i), h=ground(x, z); colAt(x, z, h); if(cut && x>cut[0]+45 && x<cut[1]-45 && z>cut[2]+45 && z<cut[3]-45) h-=9+SP.cliff*1.6; p.setY(i, h); col[i*3]=A[0]; col[i*3+1]=A[1]; col[i*3+2]=A[2]; }
+    for(var i=0;i<p.count;i++){ var x=p.getX(i), z=p.getZ(i), h=ground(x, z); colAt(x, z, h); if(cut && x>cut[0]+45 && x<cut[1]-45 && z>cut[2]+45 && z<cut[3]-45) h-=9+SP.cliff*1.6; if(PORT) h=PORT.tm(x, z, h); p.setY(i, h); col[i*3]=A[0]; col[i*3+1]=A[1]; col[i*3+2]=A[2]; }
     geo.setAttribute("color", new T.BufferAttribute(col, 3)); geo.computeVertexNormals(); var m=new T.Mesh(geo, detail(new T.MeshStandardMaterial({ vertexColors:true, roughness:0.96, metalness:0, envMapIntensity:0.55 }), 0.21)); scene.add(m); return m; }
   var NS=[-1250, 1500, -COAST-640, -COAST+230];
   land(-2500, -COAST-2700, 5300, 3200, 190, 115, NS);
@@ -191,7 +255,7 @@ function detail(mat, k, win){ mat.onBeforeCompile=function(s){
   cyp.count=ck; scene.add(cyp);
   var H=Math.max(1, SP.b.n), hk=0, houses=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(0,0.5,0), detail(new T.MeshStandardMaterial({ roughness:0.88, envMapIntensity:0.6 }), 0.8, true), H), roofs=new T.InstancedMesh(new T.ConeGeometry(0.80, 0.36, 4).rotateY(Math.PI/4).translate(0,1.18,0), new T.MeshStandardMaterial({ color:SP.b.roof||0xa8502f, roughness:0.85 }), H);
   var pal=SP.b.pal;
-  for(i=0;i<14000 && hk<SP.b.n;i++){ x=-SP.b.sp+hash(i,11)*SP.b.sp*1.82; z=-COAST-hash(i,13)*hash(i,14)*230+95; h=ground(x, z); if(h<1.6 || h>SP.b.hm || inland(x, z)<SP.bw*0.8 || Math.abs(ground(x+5,z)-h)>SP.b.sl) continue;
+  for(i=0;i<14000 && hk<SP.b.n;i++){ x=-SP.b.sp+hash(i,11)*SP.b.sp*1.82; z=-COAST-hash(i,13)*hash(i,14)*230+95; h=ground(x, z); if((PORT && PORT.f(x, z)!==null) || h<1.6 || h>SP.b.hm || inland(x, z)<SP.bw*0.8 || Math.abs(ground(x+5,z)-h)>SP.b.sl) continue;
     var tw=hash(i,37)<SP.b.tw, w=tw ? 13+hash(i,17)*10 : 7+hash(i,17)*6, hh=tw ? SP.b.th*(0.4+0.6*hash(i,19)) : 5+hash(i,19)*8; q.setFromAxisAngle(UP, hash(i,23)*0.7); s.set(w, hh, w*(0.8+hash(i,29)*0.5)); v.set(x, h-(tw ? 3 : 0.8), z); m.compose(v, q, s);
     houses.setMatrixAt(hk, m); houses.setColorAt(hk, c.setHex(pal[Math.floor(hash(i,31)*pal.length)])); if(tw || !SP.b.roof){ s.set(0, 0, 0); m.compose(v, q, s); } roofs.setMatrixAt(hk, m); hk++; }
   houses.count=roofs.count=hk; scene.add(houses, roofs);
@@ -201,7 +265,7 @@ function detail(mat, k, win){ mat.onBeforeCompile=function(s){
     var pg=new T.BufferGeometry(); pg.setAttribute("position", new T.Float32BufferAttribute(pp, 3)); pg.setIndex(pi); pg.computeVertexNormals();
     var PN=SP.palm, pk=0, fr=new T.InstancedMesh(pg, new T.MeshStandardMaterial({ color:0x2f6b22, roughness:0.8, side:T.DoubleSide, envMapIntensity:0.5 }), PN), tk=new T.InstancedMesh(new T.CylinderGeometry(0.045, 0.085, 3.05, 6).translate(0, 1.5, 0), new T.MeshStandardMaterial({ color:0x6b5540, roughness:1 }), PN);
     for(i=0;i<60000 && pk<PN;i++){ var pisl=ISL.h>0 && ISL.h<20 && hash(i,71)<0.10; if(pisl){ x=ISL.x+(hash(i,72)-0.5)*130; z=ISL.z+(hash(i,73)-0.5)*130; } else { x=-1000+hash(i,61)*2000; z=-COAST-hash(i,63)*170+100; }
-      h=ground(x, z); if(h<1.3 || h>16 || Math.abs(ground(x+4, z)-h)>1.6 || hash(i,67)>0.45+0.5*fbm(x/60, z/60)) continue;
+      h=ground(x, z); if((PORT && PORT.f(x, z)!==null) || h<1.3 || h>16 || Math.abs(ground(x+4, z)-h)>1.6 || hash(i,67)>0.45+0.5*fbm(x/60, z/60)) continue;
       sc=2.0+hash(i,69)*1.7; q.setFromAxisAngle(UP, hash(i,75)*6.28); s.set(sc, sc*(0.85+hash(i,77)*0.5), sc); v.set(x, h-0.3, z); m.compose(v, q, s); fr.setMatrixAt(pk, m); tk.setMatrixAt(pk, m); pk++; }
     fr.count=tk.count=pk; fr.castShadow=tk.castShadow=false; scene.add(fr, tk); }
 })();
@@ -449,22 +513,23 @@ var TRK=[[[0,231],[-119,217],[-231,154],[-280,42],[-224,-84],[-105,-161],[28,-18
   [[0,231],[-105,214],[-180,150],[-190,60],[-110,5],[10,-10],[120,30],[175,120],[140,231],[0,231]],
   [[0,231],[-110,205],[-205,160],[-275,70],[-215,-10],[-250,-95],[-160,-150],[-60,-105],[40,-165],[140,-105],[215,-20],[255,80],[215,170],[110,231],[0,231]]];
 function trkLen(p){ var L=0; for(var i=1;i<p.length;i++) L+=Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]); return L; }
-var PTS=TRK[CFG.c], GW=13, gates=[];
+var PTS=PORT ? PORT.trk : TRK[CFG.c], GW=13, gates=[];
 var bOr=new T.MeshPhysicalMaterial({ color:0xf2560c, roughness:0.42, clearcoat:0.6, clearcoatRoughness:0.3 }), bTq=new T.MeshPhysicalMaterial({ color:0x10b9c0, roughness:0.42, clearcoat:0.6, emissive:0x0a5e60, emissiveIntensity:0 }), bWh=new T.MeshPhysicalMaterial({ color:0xf4f4f2, roughness:0.42, clearcoat:0.6 });
 function buoy(big){ var g=new T.Group(), s=big?1.6:1, pts=[], i; for(i=0;i<=14;i++){ var t=i/14; pts.push(new T.Vector2((0.50-0.09*t+0.035*Math.sin(t*Math.PI))*s*(i===0?0.86:1), (t*1.3-0.15)*s)); }
   var body=new T.Mesh(new T.LatheGeometry(pts, 24), big?bWh:bOr), band=new T.Mesh(new T.CylinderGeometry(0.452*s, 0.482*s, 0.30*s, 24, 1, true), bTq); band.position.y=0.60*s;
   var top=new T.Mesh(new T.SphereGeometry(0.41*s, 24, 12, 0, Math.PI*2, 0, Math.PI/2), big?bTq:bOr); top.position.y=1.15*s; top.scale.y=1.25; g.add(body, band, top); return g; }
 (function(){
-  for(var i=0;i<PTS.length;i++){ var p=PTS[i], a=PTS[Math.max(0,i-1)], b=PTS[Math.min(PTS.length-1,i+1)]; if(i===0){ a=[20,231]; b=PTS[1]; } if(i===PTS.length-1){ a=PTS[i-1]; b=[-20,231]; }
+  for(var i=0;i<PTS.length;i++){ var p=PTS[i], a=PTS[Math.max(0,i-1)], b=PTS[Math.min(PTS.length-1,i+1)]; if(i===0){ a=PORT ? p : [20,231]; b=PTS[1]; } if(i===PTS.length-1){ a=PTS[i-1]; b=PORT ? p : [-20,231]; }
     var dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx, dz), nx=-dz/L, nz=dx/L, fin=(i===0||i===PTS.length-1);
     var G={ x:p[0], z:p[1], ax:p[0]+nx*GW, az:p[1]+nz*GW, bx:p[0]-nx*GW, bz:p[1]-nz*GW, dx:dx/L, dz:dz/L, fin:fin, m:[] };
-    if(i<PTS.length-1){ G.m.push(buoy(fin), buoy(fin)); G.m[0].position.set(G.ax, 0, G.az); G.m[1].position.set(G.bx, 0, G.bz); scene.add(G.m[0], G.m[1]); } else G.m=gates[0].m;
+    if(i<PTS.length-1){ G.m.push(buoy(fin), buoy(fin)); G.m[0].position.set(G.ax, 0, G.az); G.m[1].position.set(G.bx, 0, G.bz); scene.add(G.m[0], G.m[1]); } else if(PORT){ G.m.push(buoy(true), buoy(true)); G.m[0].position.set(G.ax, 0, G.az); G.m[1].position.set(G.bx, 0, G.bz); scene.add(G.m[0], G.m[1]); } else G.m=gates[0].m;
     gates.push(G); }
   var cv=document.createElement("canvas"); cv.width=1024; cv.height=128; var x=cv.getContext("2d"); x.fillStyle="#0b2530"; x.fillRect(0,0,1024,128); x.fillStyle="#18c5c9"; x.fillRect(0,0,1024,10); x.fillRect(0,118,1024,10);
   var tx=new T.CanvasTexture(cv); tx.encoding=T.sRGBEncoding; var im=new Image(); im.onload=function(){ var h=100, w=h*im.width/im.height; for(var k=0;k<3;k++) x.drawImage(im, 512+(k-1)*340-w/2, 14, w, h); tx.needsUpdate=true; }; im.src="../onb-logo.png";
   var G0=gates[0], ban=new T.Mesh(new T.PlaneGeometry(GW*2, 1.5), new T.MeshStandardMaterial({ map:tx, side:T.DoubleSide, roughness:0.8 }));
   ban.position.set(G0.x, 6.2, G0.z); ban.rotation.y=Math.atan2(G0.dx, G0.dz)+Math.PI; scene.add(ban);
   [0,1].forEach(function(k){ var po=new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 6.4, 10), bWh); po.position.set(k?G0.bx:G0.ax, 3.8, k?G0.bz:G0.az); scene.add(po); });
+  if(PORT){ var GF=gates[gates.length-1], ban2=ban.clone(); ban2.position.set(GF.x, 6.2, GF.z); ban2.rotation.y=Math.atan2(GF.dx, GF.dz)+Math.PI; scene.add(ban2); [0,1].forEach(function(k){ var po=new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 6.4, 10), bWh); po.position.set(k?GF.bx:GF.ax, 3.8, k?GF.bz:GF.az); scene.add(po); }); }
   /* balisage sur l'eau comme en ville : flèches le long du parcours, bouées plus grosses, colonnes de lumière sur la prochaine porte */
   gates.forEach(function(G, n){ if(n<gates.length-1) G.m.forEach(function(b){ b.scale.setScalar(1.5); }); });
   var ac=document.createElement("canvas"); ac.width=ac.height=64; var ax=ac.getContext("2d"); ax.strokeStyle="#ffffff"; ax.lineWidth=12; ax.lineCap="round"; ax.lineJoin="round"; ax.beginPath(); ax.moveTo(10, 44); ax.lineTo(32, 18); ax.lineTo(54, 44); ax.stroke();
@@ -476,58 +541,87 @@ function buoy(big){ var g=new T.Group(), s=big?1.6:1, pts=[], i; for(i=0;i<=14;i
   window.__lfMarks=function(on, gi){ am.visible=on; bea[0].visible=bea[1].visible=on; if(!on) return; var G=gates[Math.min(gi, gates.length-1)]; bea[0].position.set(G.ax, 22, G.az); bea[1].position.set(G.bx, 22, G.bz); bm.opacity=0.24+0.1*Math.sin(Date.now()/160);
     if(gi!==last){ last=gi; arr.forEach(function(p, n){ am.setColorAt(n, p[3]===gi-1 ? cA : p[3]>=gi ? cB : cB); }); arr.forEach(function(p, n){ if(p[3]<gi-1) am.setColorAt(n, new T.Color(0x16323c)); }); am.instanceColor.needsUpdate=true; } };
 })();
-/* Port de plaisance (Canet) : un chenal entre des quais, des bateaux amarrés tout le long, les feux d'entrée et une grande roue à la sortie.
-   Décor de notre dessin, inspiré du lieu ; les bateaux sont nos modèles (créés sur Meshy), sans marque. */
-if(SP.port) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(), v=new T.Vector3(), i, x, z, d, W0=27, W1=80, QY=1.4;
-  var geo=new T.PlaneGeometry(960, 780, 320, 260).rotateX(-Math.PI/2); geo.translate(10, 0, 25); var p=geo.attributes.position, col=new Float32Array(p.count*3);
-  for(i=0;i<p.count;i++){ x=p.getX(i); z=p.getZ(i); d=distTrack(x, z); var on=d>W0 && d<W1, n=fbm(x/7, z/7); p.setY(i, on ? QY : -3);
-    var g=0.4, r=1.02, b=0.88; if(on){ if(d>W0+15 && d<W0+23){ g=0.17+0.04*n; r=1; b=1.05; } else { g=0.44+0.09*n; } } col[i*3]=g*r; col[i*3+1]=g*0.97; col[i*3+2]=g*b; }
-  geo.setAttribute("color", new T.BufferAttribute(col, 3)); geo.computeVertexNormals(); var quay=new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors:true, roughness:0.92, envMapIntensity:0.4 })); quay.receiveShadow=true; scene.add(quay);
-  /* places à quai : cul à quai, étrave vers le chenal */
-  var slots=[], SEG=[], mob=QL<2, st=mob ? 9.5 : 6.4, bol=[], lamp=[], palm=[];
-  for(i=1;i<PTS.length;i++){ var a=PTS[i-1], bb=PTS[i], dx=bb[0]-a[0], dz=bb[1]-a[1], L=Math.hypot(dx, dz), ux=dx/L, uz=dz/L, nx=-uz, nz=ux, s0, sd; SEG.push({ x:(a[0]+bb[0])/2, z:(a[1]+bb[1])/2, r:L/2+45, it:[[], []] });
-    for(s0=4;s0<L-3;s0+=st){ for(sd=-1;sd<=1;sd+=2){ var hs=hash(i*31+sd, s0), px=a[0]+ux*s0+nx*sd*(W0-6.2), pz=a[1]+uz*s0+nz*sd*(W0-6.2);
-        if(distTrack(a[0]+ux*s0+nx*sd*W0, a[1]+uz*s0+nz*sd*W0)>W0-1.2 && distTrack(px, pz)>W0-7.4 && hs>0.13) SEG[i-1].it[hash(s0, i*7+sd)<0.56 ? 0 : 1].push([px, pz, Math.atan2(-nx*sd, -nz*sd), 0.86+hash(s0*3, sd+i)*0.34]);
-        if(distTrack(a[0]+ux*s0+nx*sd*(W0+0.9), a[1]+uz*s0+nz*sd*(W0+0.9))>W0+0.6) bol.push([a[0]+ux*(s0+st/2)+nx*sd*(W0+0.9), a[1]+uz*(s0+st/2)+nz*sd*(W0+0.9)]); } }
-    for(s0=8;s0<L;s0+=26){ for(sd=-1;sd<=1;sd+=2){ var lx=a[0]+ux*s0+nx*sd*(W0+5), lz=a[1]+uz*s0+nz*sd*(W0+5); if(distTrack(lx, lz)>W0+4.5){ lamp.push([lx, lz]); palm.push([lx+ux*13, lz+uz*13, hash(s0, i+sd)]); } } } }
-  function inst(geo2, mat, arr, f){ var im=new T.InstancedMesh(geo2, mat, arr.length); arr.forEach(function(e, n){ f(e); m.compose(v, q, sc); im.setMatrixAt(n, m); }); im.frustumCulled=false; scene.add(im); return im; }
-  q.set(0, 0, 0, 1); sc.set(1, 1, 1);
-  inst(new T.CylinderGeometry(0.16, 0.2, 0.55, 8).translate(0, 0.27, 0), new T.MeshStandardMaterial({ color:0x23262b, roughness:0.6, metalness:0.5 }), bol, function(e){ v.set(e[0], QY, e[1]); });
+/* Port de Canet : sol peint, quais, pontons, bateaux à quai, immeubles, digues en enrochement, feux d'entrée et grande roue au pied de la jetée Sud.
+   Décor de notre dessin d'après le plan du lieu ; les bateaux et les immeubles sont nos modèles (créés sur Meshy), sans marque ni enseigne. */
+if(PORT) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(), v=new T.Vector3(), QY=PORT.QY, Z0=PORT.Z0, E0=PORT.E0, N0=PORT.N0, CS=PORT.CS, NE=PORT.NE, NN=PORT.NN, G=PORT.G, fe=PORT.fe, W1=NE+1, i, j, a, b;
+  var WH=[185, -152]; function park(e, n){ return e>82 && e<222 && n>-262 && n<-126; } function tech(e, n){ return e>-130 && e<190 && n>128 && n<340; }
+  /* --- le sol, peint une fois : pierre de bord, quai, route, trottoir, parking, plages --- */
+  var TW=PORT.mob ? 1024 : 2048, TH=Math.round(TW*PORT.H/PORT.W), cv=document.createElement("canvas"); cv.width=TW; cv.height=TH; var cx=cv.getContext("2d"), id=cx.createImageData(TW, TH), D=id.data, sa=SP.sand;
+  for(j=0;j<TH;j++){ var n=N0+(1-(j+0.5)/TH)*PORT.H; for(i=0;i<TW;i++){ var e=E0+(i+0.5)/TW*PORT.W, f=fe(e, n), r, g, bl, o=(j*TW+i)*4, nz=0.9+0.2*hash(i*0.37+j*1.31, j*0.73-i*0.11);
+      if(f===null || f<1.1){ r=152; g=148; bl=140; }
+      else if(PORT.jet(e, n)){ r=g=134; bl=130; if(f>3.2){ r=g=bl=120; } }
+      else if(PORT.sand(e, n)){ r=sa[0]*255; g=sa[1]*255; bl=sa[2]*255; }
+      else if(f<8){ r=134; g=130; bl=122; }
+      else if(f<8.3 || (f>14.7 && f<15)){ r=g=bl=205; nz=1; }
+      else if(f<14.7){ r=58; g=60; bl=64; if(Math.abs(f-11.5)<0.11){ r=g=bl=168; } }
+      else if(f<17.4){ r=168; g=162; bl=152; }
+      else if(park(e, n)){ r=62; g=64; bl=68; if((((n+262)%16)+16)%16<5.2 && (e-82)%2.7<0.17){ r=g=bl=200; } }
+      else if(tech(e, n)){ r=g=150; bl=146; }
+      else { var lw=vnoise(e/41+5.3, n/41+2.1); if(lw>0.66){ r=88; g=108; bl=64; } else { r=178; g=162; bl=134; } }
+      D[o]=Math.min(255, r*nz); D[o+1]=Math.min(255, g*nz); D[o+2]=Math.min(255, bl*nz); D[o+3]=255; } }
+  cx.putImageData(id, 0, 0); var tex=new T.CanvasTexture(cv); tex.encoding=T.sRGBEncoding; try{ tex.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(e1){}
+  /* --- le maillage : bords nets tirés de la distance à l'eau, murs de quai verticaux --- */
+  var P=[], U=[];
+  function vx(e, n, f, y){ P.push(n, y===undefined ? PORT.he(e, n, f) : y, e-Z0); U.push((e-E0)/PORT.W, (n-N0)/PORT.H); }
+  function tri(A, B, C){ vx(A[0], A[1], A[2]); vx(B[0], B[1], B[2]); vx(C[0], C[1], C[2]); }
+  function cell(ci, cj){ var e0=E0+ci*CS, n0=N0+cj*CS, o=cj*W1+ci, C=[[e0, n0, G[o]], [e0+CS, n0, G[o+1]], [e0+CS, n0+CS, G[o+W1+1]], [e0, n0+CS, G[o+W1]]], pl=[], k, A, B, t;
+    for(k=0;k<4;k++){ A=C[k]; B=C[(k+1)%4]; if(A[2]>0) pl.push(A); if((A[2]>0)!==(B[2]>0)){ t=A[2]/(A[2]-B[2]); pl.push([A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, 0, 1]); } }
+    if(pl.length<3) return; for(k=1;k<pl.length-1;k++) tri(pl[0], pl[k], pl[k+1]);
+    for(k=0;k<pl.length;k++){ A=pl[k]; B=pl[(k+1)%pl.length]; if(A[3] && B[3]){ var ya=PORT.he(A[0], A[1], 0), yb=PORT.he(B[0], B[1], 0); vx(A[0], A[1], 0, ya); vx(B[0], B[1], 0, yb); vx(B[0], B[1], 0, -2.6); vx(A[0], A[1], 0, ya); vx(B[0], B[1], 0, -2.6); vx(A[0], A[1], 0, -2.6); } } }
+  for(j=0;j<NN;j+=4) for(i=0;i<NE;i+=4){ var deep=j+4<=NN; for(b=0;b<=4 && deep;b++) for(a=0;a<=4;a++) if(G[(j+b)*W1+i+a]<24){ deep=false; break; }
+    if(deep){ var be=E0+i*CS, bn=N0+j*CS, bs=CS*4; tri([be, bn, 30], [be+bs, bn, 30], [be+bs, bn+bs, 30]); tri([be, bn, 30], [be+bs, bn+bs, 30], [be, bn+bs, 30]); }
+    else for(b=0;b<4 && j+b<NN;b++) for(a=0;a<4;a++) cell(i+a, j+b); }
+  var geo=new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute("uv", new T.BufferAttribute(new Float32Array(U), 2)); geo.computeVertexNormals();
+  var quay=new T.Mesh(geo, new T.MeshStandardMaterial({ map:tex, roughness:0.93, metalness:0, envMapIntensity:0.4, side:T.DoubleSide })); quay.receiveShadow=true; quay.frustumCulled=false; scene.add(quay); P=U=null;
+  function inst(geo2, mat, arr, f){ var im=new T.InstancedMesh(geo2, mat, Math.max(1, arr.length)); im.count=arr.length; arr.forEach(function(e, k){ q.set(0, 0, 0, 1); sc.set(1, 1, 1); f(e); m.compose(v, q, sc); im.setMatrixAt(k, m); }); im.frustumCulled=false; scene.add(im); return im; }
+  function gy(e, n){ var f=fe(e, n); return f!==null && f>0 ? PORT.he(e, n, f) : QY; }
+  /* --- pontons flottants et leurs pieux --- */
+  var dk=[], pil=[]; PORT.PT.forEach(function(p){ var L=Math.hypot(p[2]-p[0], p[3]-p[1]), ue=(p[2]-p[0])/L, un=(p[3]-p[1])/L, s, k=0; dk.push([(p[1]+p[3])/2-un*1.5, (p[0]+p[2])/2-ue*1.5-Z0, L+3, Math.atan2(-ue, un)]);
+    for(s=4;s<L;s+=13){ var sd=(k++%2) ? 1 : -1; pil.push([p[1]+un*s+ue*sd*1.45, p[0]+ue*s-un*sd*1.45-Z0]); } });
+  inst(new T.BoxGeometry(1, 0.44, 2.5).translate(0, 0.3, 0), new T.MeshStandardMaterial({ color:0xb7b0a2, roughness:0.9 }), dk, function(e){ v.set(e[0], 0, e[1]); q.setFromAxisAngle(UP, e[3]); sc.set(e[2], 1, 1); });
+  inst(new T.BoxGeometry(1, 0.5, 2.1).translate(0, 0.02, 0), new T.MeshStandardMaterial({ color:0x2c3136, roughness:0.8 }), dk, function(e){ v.set(e[0], 0, e[1]); q.setFromAxisAngle(UP, e[3]); sc.set(e[2]-0.4, 1, 1); });
+  inst(new T.CylinderGeometry(0.2, 0.2, 3.4, 8).translate(0, 0.5, 0), new T.MeshStandardMaterial({ color:0x3a3f45, roughness:0.6, metalness:0.4 }), pil, function(e){ v.set(e[0], 0, e[1]); });
+  /* --- bittes d'amarrage, réverbères, palmiers le long des quais --- */
+  inst(new T.CylinderGeometry(0.16, 0.2, 0.55, 8).translate(0, 0.27, 0), new T.MeshStandardMaterial({ color:0x23262b, roughness:0.6, metalness:0.5 }), PORT.BOL, function(e){ v.set(e[1], gy(e[0], e[1]), e[0]-Z0); });
+  var lamp=[], palm=[], all=[], st=PORT.mob ? 5 : 3;
+  for(j=3;j<NN-3;j+=st) for(i=3;i<NE-3;i+=st){ var le=E0+i*CS, ln=N0+j*CS, lf=G[j*W1+i]; if(lf<2.5 || lf>10.5 || PORT.sand(le, ln) || PORT.jet(le, ln)) continue; var gr=PORT.grad(le, ln); le-=gr[0]*(lf-6.3); ln-=gr[1]*(lf-6.3); var lf2=fe(le, ln); if(lf2===null || Math.abs(lf2-6.3)>1.3) continue;
+    var okp=true; for(a=0;a<all.length;a++) if(Math.hypot(all[a][0]-le, all[a][1]-ln)<10){ okp=false; break; } if(!okp) continue; all.push([le, ln]); (all.length%2 ? lamp : palm).push([ln, le-Z0, hash(i, j)]); }
   inst(new T.CylinderGeometry(0.07, 0.1, 6.5, 6).translate(0, 3.25, 0), new T.MeshStandardMaterial({ color:0xe9edf0, roughness:0.5, metalness:0.4 }), lamp, function(e){ v.set(e[0], QY, e[1]); });
   inst(new T.SphereGeometry(0.3, 10, 8).translate(0, 6.6, 0), new T.MeshBasicMaterial({ color:0xfff3cf }), lamp, function(e){ v.set(e[0], QY, e[1]); });
-  /* palmiers du front de mer */
   var pg=[], fi; for(fi=0;fi<9;fi++){ var fr=new T.PlaneGeometry(0.5, 4.4, 2, 5); fr.translate(0, 2.2, 0); var fp=fr.attributes.position, fj; for(fj=0;fj<fp.count;fj++){ var fy=fp.getY(fj)/4.4, fx=fp.getX(fj); fp.setZ(fj, -fy*fy*2.6-Math.abs(fx)*0.5); fp.setY(fj, fp.getY(fj)*(1-0.3*fy)); fp.setX(fj, fx*(1-0.8*fy*fy)*(0.35+1.3*Math.sin(Math.min(1, fy*1.6)*1.57))); } fr.rotateX(0.75+(fi%3)*0.28); fr.rotateY(fi*0.698); fr.translate(0, 6.3, 0); pg.push(fr); }
   var leafM=new T.MeshStandardMaterial({ color:0x2f5f24, roughness:0.85, side:T.DoubleSide });
-  pg.forEach(function(g2){ inst(g2, leafM, palm, function(e){ v.set(e[0], QY, e[1]); q.setFromAxisAngle(UP, e[2]*6.28); var k=0.85+e[2]*0.4; sc.set(k, k, k); }); });
-  inst(new T.CylinderGeometry(0.17, 0.27, 6.4, 7).translate(0, 3.2, 0), new T.MeshStandardMaterial({ color:0x7a654c, roughness:1 }), palm, function(e){ v.set(e[0], QY, e[1]); q.setFromAxisAngle(UP, e[2]*6.28); var k=0.85+e[2]*0.4; sc.set(k, k, k); });
-  /* immeubles du front de mer, bas et clairs */
-  var blds=[], pal=[0xb9ab94, 0xc4b59c, 0xa89b88, 0xcdb89a, 0xb0a696, 0xc9a98a];
-  for(i=1;i<PTS.length;i++){ var a2=PTS[i-1], b2=PTS[i], dx2=b2[0]-a2[0], dz2=b2[1]-a2[1], L2=Math.hypot(dx2, dz2), ux2=dx2/L2, uz2=dz2/L2, s2, sd2;
-    for(sd2=-1;sd2<=1;sd2+=2){ for(s2=10;s2<L2-6;){ var w2=15+hash(s2, i*5+sd2)*13, hh=9+Math.floor(hash(s2+3, i+sd2)*5)*3.1, dp=13+hash(s2+7, i)*5, off=W0+26+dp/2, bx=a2[0]+ux2*(s2+w2/2)-uz2*sd2*off, bz=a2[1]+uz2*(s2+w2/2)+ux2*sd2*off;
-        if(distTrack(bx, bz)>off-2 && distTrack(bx, bz)<W1-dp/2+1 && hash(s2, i+sd2*3)>0.12) blds.push([bx, bz, Math.atan2(ux2, uz2)+Math.PI/2, w2, hh+5, dp, Math.floor(hash(s2+1, i*3+sd2)*pal.length), sd2]); s2+=w2+2.5+hash(s2+9, i)*9; } } }
-  var tw=inst(new T.BoxGeometry(1,1,1).translate(0,0.5,0), detail(new T.MeshStandardMaterial({ roughness:0.7, metalness:0, envMapIntensity:0.45 }), 0.8, true), blds, function(e){ q.setFromAxisAngle(UP, e[2]); sc.set(e[3], e[4], e[5]); v.set(e[0], QY-0.1, e[1]); });
-  blds.forEach(function(e, n){ tw.setColorAt(n, c.setHex(pal[e[6]])); }); tw.instanceColor.needsUpdate=true;
-  var rfs=inst(new T.BoxGeometry(1,1,1).translate(0,0.5,0), new T.MeshStandardMaterial({ color:0x9a4a2c, roughness:0.9 }), blds, function(e){ q.setFromAxisAngle(UP, e[2]); sc.set(e[3]+0.9, 0.55, e[5]+0.9); v.set(e[0], QY-0.1+e[4], e[1]); });
-  setTimeout(function(){ propLoad("imm1", function(pr){ var mi=pr.m.min, ma=pr.m.max, wh=new T.Color(0xffffff), bi=inst(pr.geo, pr.mat, blds, function(e){ var sy=e[4]/(ma[1]-mi[1]); q.setFromAxisAngle(UP, e[2]+(e[7]<0 ? Math.PI : 0)); sc.set(e[3]/(ma[0]-mi[0]), sy, e[5]/(ma[2]-mi[2])); v.set(e[0], QY-mi[1]*sy, e[1]); });
-      blds.forEach(function(e, n){ bi.setColorAt(n, c.setHex(pal[e[6]]).lerp(wh, 0.7)); }); bi.instanceColor.needsUpdate=true; tw.visible=false; rfs.visible=false; }); }, 0);
-  /* bordure de quai en pierre, nette, par-dessus le bord du maillage */
-  (function(){ var P=[], I=[], n0=PTS.length-1, sd3, j, nv=0;
-    for(sd3=-1;sd3<=1;sd3+=2){ var base=nv; for(j=0;j<=n0;j++){ var pa=PTS[(j-1+n0)%n0], pb=PTS[j%n0], pc=PTS[(j+1)%n0], d1x=pb[0]-pa[0], d1z=pb[1]-pa[1], l1=Math.hypot(d1x, d1z), d2x=pc[0]-pb[0], d2z=pc[1]-pb[1], l2=Math.hypot(d2x, d2z), n1x=-d1z/l1, n1z=d1x/l1, n2x=-d2z/l2, n2z=d2x/l2, mx2=n1x+n2x, mz2=n1z+n2z, ml=Math.hypot(mx2, mz2); mx2/=ml; mz2/=ml; var kf=1/Math.max(0.5, mx2*n1x+mz2*n1z);
-        [[W0-0.35, -2.5], [W0-0.35, QY+0.07], [W0+3.6, QY+0.07]].forEach(function(o){ P.push(pb[0]+mx2*sd3*o[0]*kf, o[1], pb[1]+mz2*sd3*o[0]*kf); nv++; });
-        if(j>0){ var p0=base+(j-1)*3, p1=base+j*3; for(var t=0;t<2;t++){ if(sd3>0) I.push(p0+t, p1+t, p0+t+1, p1+t, p1+t+1, p0+t+1); else I.push(p0+t, p0+t+1, p1+t, p1+t, p0+t+1, p1+t+1); } } } }
-    var kg=new T.BufferGeometry(); kg.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); kg.setIndex(I); kg.computeVertexNormals(); var km=new T.Mesh(kg, new T.MeshStandardMaterial({ color:0x77736b, roughness:0.95, side:T.DoubleSide })); km.receiveShadow=true; km.frustumCulled=false; scene.add(km); })();
-  /* bateaux */
-  setTimeout(function(){ ["voilier", "vedette"].forEach(function(nm, ty){ propLoad(nm, function(pr){ var mn=pr.m.min, mx=pr.m.max, len=Math.max(mx[0]-mn[0], mx[2]-mn[2]), alongX=(mx[0]-mn[0])>=(mx[2]-mn[2]), k0=(ty ? 9.5 : 11)/len, wl=pr.m.wl!=null ? pr.m.wl : mn[1]+(mx[1]-mn[1])*(ty ? 0.2 : 0.16), ry=(alongX ? Math.PI/2 : 0)+(pr.m.rev ? Math.PI : 0);
+  function palmAt(e){ v.set(e[0], QY, e[1]); q.setFromAxisAngle(UP, e[2]*6.28); var k=0.85+e[2]*0.4; sc.set(k, k, k); }
+  pg.forEach(function(g2){ inst(g2, leafM, palm, palmAt); }); inst(new T.CylinderGeometry(0.17, 0.27, 6.4, 7).translate(0, 3.2, 0), new T.MeshStandardMaterial({ color:0x7a654c, roughness:1 }), palm, palmAt);
+  /* --- la ville autour : immeubles de front de port (nos modèles) et pâtés de maisons plus loin --- */
+  var near=[], far=[], pal=[0xb9ab94, 0xc4b59c, 0xa89b88, 0xcdb89a, 0xb0a696, 0xc9a98a], bst=PORT.mob ? 11 : 9;
+  for(j=6;j<NN-6;j+=bst) for(i=6;i<NE-6;i+=bst){ var hs=hash(i*1.7, j*2.3), ee=E0+i*CS+(hs-0.5)*9, nn=N0+j*CS+(hash(j, i)-0.5)*9, ff=fe(ee, nn);
+    if(ff===null || ff<36 || ee>230 || PORT.sand(ee, nn) || park(ee, nn) || Math.hypot(ee-WH[0], nn-WH[1])<50 || hs<0.1 || (tech(ee, nn) && hs<0.62)) continue;
+    var g2r=PORT.grad(ee, nn), nearB=ff<125; (nearB ? near : far).push([nn, ee-Z0, Math.atan2(g2r[1], g2r[0]), 16+hash(i, j*3)*11, nearB ? 11+Math.floor(hash(i+3, j)*4)*3.1 : 7+Math.floor(hash(i+3, j)*3)*3.1, 13+hash(i*5, j)*5, Math.floor(hash(i+1, j*3)*pal.length)]); }
+  near.push([-12, -Z0-91, 1.125, 9, 6, 20, 4]); /* sanitaires des plaisanciers, sur la jetée centrale */
+  var bxG=new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), wallM=detail(new T.MeshStandardMaterial({ roughness:0.7, metalness:0, envMapIntensity:0.45 }), 0.8, true), roofM=new T.MeshStandardMaterial({ color:0x9a4a2c, roughness:0.9 });
+  function bAt(e){ q.setFromAxisAngle(UP, e[2]); sc.set(e[3], e[4], e[5]); v.set(e[0], QY-0.1, e[1]); } function rAt(e){ q.setFromAxisAngle(UP, e[2]); sc.set(e[3]+0.9, 0.55, e[5]+0.9); v.set(e[0], QY-0.1+e[4], e[1]); }
+  [near, far].forEach(function(L, n2){ var tw=inst(bxG, wallM, L, bAt), rf=inst(bxG, roofM, L, rAt); L.forEach(function(e, k){ tw.setColorAt(k, c.setHex(pal[e[6]])); }); if(tw.instanceColor) tw.instanceColor.needsUpdate=true; if(!n2){ near.tw=tw; near.rf=rf; } });
+  setTimeout(function(){ propLoad("imm1", function(pr){ var mi=pr.m.min, ma=pr.m.max, wh=new T.Color(0xffffff), bi=inst(pr.geo, pr.mat, near, function(e){ var sy=e[4]/(ma[1]-mi[1]); q.setFromAxisAngle(UP, e[2]); sc.set(e[3]/(ma[0]-mi[0]), sy, e[5]/(ma[2]-mi[2])); v.set(e[0], QY-mi[1]*sy, e[1]); });
+      near.forEach(function(e, k){ bi.setColorAt(k, c.setHex(pal[e[6]]).lerp(wh, 0.7)); }); bi.instanceColor.needsUpdate=true; near.tw.visible=false; near.rf.visible=false; }); }, 0);
+  /* capitainerie blanche à bandeau bleu, sur le terre-plein de l'avant-port */
+  (function(){ var wm=new T.MeshStandardMaterial({ color:0xf3f3ef, roughness:0.7 }), bm=new T.MeshStandardMaterial({ color:0x1d5c8a, roughness:0.5 }), gp=new T.Group(), b1=new T.Mesh(new T.BoxGeometry(9, 5.5, 24), wm); b1.position.y=2.75; var b2=new T.Mesh(new T.BoxGeometry(9.2, 0.7, 24.2), bm); b2.position.y=5.2; var b3=new T.Mesh(new T.BoxGeometry(6, 11, 6), wm); b3.position.set(0, 5.5, 8); var b4=new T.Mesh(new T.BoxGeometry(7, 1.8, 7), new T.MeshStandardMaterial({ color:0x1d2b36, roughness:0.2, metalness:0.6 })); b4.position.set(0, 10.4, 8); gp.add(b1, b2, b3, b4); gp.position.set(-116, QY, 192-Z0); scene.add(gp); })();
+  /* --- enrochements au pied des digues, côté large --- */
+  var rk=[]; for(j=1;j<NN;j++) for(i=1;i<NE;i++){ var rf0=G[j*W1+i]; if(rf0<0.2 || rf0>4.4) continue; var re=E0+i*CS, rn=N0+j*CS; if(!PORT.jet(re, rn)) continue; var rg=PORT.grad(re, rn), hr=hash(i*3.1, j*1.9), xe=re-rg[0]*(rf0+1.1+hr*1.6), xn=rn-rg[1]*(rf0+1.1+hr*1.6), busy=PORT.dTr(xe, xn)<17;
+    for(a=0;!busy && a<PORT.BER.length;a++) if(Math.hypot(PORT.BER[a][0]-xe, PORT.BER[a][1]-xn)<13) busy=true; if(busy) continue; rk.push([xn, xe-Z0, hr, 0.35]); if(hr>0.35) rk.push([xn-rg[1]*2.2, xe-rg[0]*2.2-Z0, (hr*7)%1, -0.35]); }
+  var rkG=new T.IcosahedronGeometry(1, 0), rkP=rkG.attributes.position; for(i=0;i<rkP.count;i++){ var rj=0.8+0.4*hash(Math.round(rkP.getX(i)*31), Math.round(rkP.getY(i)*17+rkP.getZ(i)*7)); rkP.setXYZ(i, rkP.getX(i)*rj, rkP.getY(i)*rj*0.75, rkP.getZ(i)*rj); } rkG.computeVertexNormals();
+  inst(rkG, new T.MeshStandardMaterial({ color:0x4b4946, roughness:0.95, flatShading:true }), rk, function(e){ v.set(e[0], e[3], e[1]); q.setFromAxisAngle(UP, e[2]*6.28); var k=1.5+e[2]*1.5; sc.set(k, k, k); });
+  /* --- bateaux : nos deux modèles, regroupés par quartier pour ne dessiner que ceux qu'on voit --- */
+  setTimeout(function(){ ["voilier", "vedette"].forEach(function(nm, ty){ propLoad(nm, function(pr){ var mn=pr.m.min, mx=pr.m.max, len=Math.max(mx[0]-mn[0], mx[2]-mn[2]), alongX=(mx[0]-mn[0])>=(mx[2]-mn[2]), k0=(ty ? 9.5 : 11)/len, wl=pr.m.wl!=null ? pr.m.wl : mn[1]+(mx[1]-mn[1])*(ty ? 0.2 : 0.16), ry=(alongX ? Math.PI/2 : 0)+(pr.m.rev ? Math.PI : 0), CL={};
       pr.mat.envMapIntensity=0.7; pr.mat.roughness=0.55;
-      SEG.forEach(function(sg){ var arr=sg.it[ty]; if(!arr.length) return; var g2=new T.BufferGeometry(); g2.attributes=pr.geo.attributes; g2.index=pr.geo.index; g2.boundingSphere=new T.Sphere(new T.Vector3(0, 0, 0), sg.r);
-        var im=new T.InstancedMesh(g2, pr.mat, arr.length); im.position.set(sg.x, 0, sg.z); arr.forEach(function(e, n){ var kk=k0*e[3]; q.setFromAxisAngle(UP, e[2]+ry); sc.set(kk, kk, kk); v.set(e[0]-sg.x, -wl*kk+0.02, e[1]-sg.z); m.compose(v, q, sc); im.setMatrixAt(n, m); }); scene.add(im); }); }); }); }, 0);
-  /* entrée du port : feu rouge à bâbord, feu vert à tribord */
-  var a0=PTS[0], b0=PTS[1], L0=Math.hypot(b0[0]-a0[0], b0[1]-a0[1]), ux0=(b0[0]-a0[0])/L0, uz0=(b0[1]-a0[1])/L0, wm=new T.MeshStandardMaterial({ color:0xf2f2ee, roughness:0.7 });
-  [[1, 0xd8281e], [-1, 0x1f9a4a]].forEach(function(e){ var g3=new T.Group(), t=new T.Mesh(new T.CylinderGeometry(0.9, 1.25, 9, 14), wm); t.position.y=4.5; var bd=new T.Mesh(new T.CylinderGeometry(1.0, 1.0, 1.6, 14), new T.MeshStandardMaterial({ color:e[1], roughness:0.5 })); bd.position.y=5.2; var bk=new T.Mesh(new T.CylinderGeometry(1.25, 1.25, 0.22, 14), wm); bk.position.y=9.1; var lt=new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 1.3, 10), new T.MeshBasicMaterial({ color:e[1] })); lt.position.y=9.85; var cp=new T.Mesh(new T.ConeGeometry(0.75, 0.8, 10), new T.MeshStandardMaterial({ color:e[1], roughness:0.5 })); cp.position.y=10.9; g3.add(t, bd, bk, lt, cp); g3.position.set(a0[0]+ux0*10-uz0*e[0]*(W0+3.2), QY, a0[1]+uz0*10+ux0*e[0]*(W0+3.2)); scene.add(g3); });
-  /* grande roue à la sortie du port, sur le quai, côté large */
-  var cx=0, cz=0; for(i=0;i<PTS.length-1;i++){ cx+=PTS[i][0]; cz+=PTS[i][1]; } cx/=PTS.length-1; cz/=PTS.length-1;
-  var ox=a0[0]-cx, oz=a0[1]-cz, ol=Math.hypot(ox, oz); ox/=ol; oz/=ol; var sgn=(-uz0*ox+ux0*oz)>0 ? 1 : -1, wx=a0[0]-ux0*30-uz0*sgn*(W0+27), wz=a0[1]-uz0*30+ux0*sgn*(W0+27), R=25, HY=R+4.5;
-  var gw=new T.Group(), wh=new T.Group(), stl=new T.MeshStandardMaterial({ color:0xf4f6f8, roughness:0.4, metalness:0.5 }), led=new T.MeshBasicMaterial({ color:0xfff2c2 });
+      PORT.BER.forEach(function(e){ if(e[4]!==ty) return; var key=Math.floor(e[0]/170)+"_"+Math.floor(e[1]/170); (CL[key]||(CL[key]=[])).push(e); });
+      Object.keys(CL).forEach(function(key){ var arr=CL[key], ox=0, oz=0, rad=0; arr.forEach(function(e){ ox+=e[1]; oz+=e[0]-Z0; }); ox/=arr.length; oz/=arr.length; arr.forEach(function(e){ rad=Math.max(rad, Math.hypot(e[1]-ox, e[0]-Z0-oz)); });
+        var g2=new T.BufferGeometry(); g2.attributes=pr.geo.attributes; g2.index=pr.geo.index; g2.boundingSphere=new T.Sphere(new T.Vector3(0, 4, 0), rad+16);
+        var im=new T.InstancedMesh(g2, pr.mat, arr.length); im.position.set(ox, 0, oz); arr.forEach(function(e, k){ var kk=k0*e[6]; q.setFromAxisAngle(UP, Math.atan2(e[3], e[2])+ry); sc.set(kk, kk, kk); v.set(e[1]-ox, -wl*kk+0.02, e[0]-Z0-oz); m.compose(v, q, sc); im.setMatrixAt(k, m); }); scene.add(im); }); }); }); }, 0);
+  /* --- feux d'entrée : vert au bout de la jetée Nord, rouge sur la tête de la digue Sud --- */
+  var wm2=new T.MeshStandardMaterial({ color:0xf2f2ee, roughness:0.7 });
+  [[488, -84, 0x1f9a4a], [572, -98, 0xd8281e]].forEach(function(e){ var g3=new T.Group(), t=new T.Mesh(new T.CylinderGeometry(0.9, 1.25, 9, 14), wm2); t.position.y=4.5; var bd=new T.Mesh(new T.CylinderGeometry(1.0, 1.0, 1.6, 14), new T.MeshStandardMaterial({ color:e[2], roughness:0.5 })); bd.position.y=5.2; var bk=new T.Mesh(new T.CylinderGeometry(1.25, 1.25, 0.22, 14), wm2); bk.position.y=9.1; var lt=new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 1.3, 10), new T.MeshBasicMaterial({ color:e[2] })); lt.position.y=9.85; var cp=new T.Mesh(new T.ConeGeometry(0.75, 0.8, 10), new T.MeshStandardMaterial({ color:e[2], roughness:0.5 })); cp.position.y=10.9; g3.add(t, bd, bk, lt, cp); g3.position.set(e[1], 2.0, e[0]-Z0); scene.add(g3); });
+  /* --- grande roue, sur le parking du port au pied de la jetée Sud : on la voit de tout l'avant-port et en sortant --- */
+  var R=25, HY=R+4.5, gw=new T.Group(), wh=new T.Group(), stl=new T.MeshStandardMaterial({ color:0xf4f6f8, roughness:0.4, metalness:0.5 }), led=new T.MeshBasicMaterial({ color:0xfff2c2 });
   [-1.3, 1.3].forEach(function(o){ var r1=new T.Mesh(new T.TorusGeometry(R, 0.22, 8, 72), stl); r1.position.z=o; var r2=new T.Mesh(new T.TorusGeometry(R*0.62, 0.12, 6, 60), stl); r2.position.z=o; var r3=new T.Mesh(new T.TorusGeometry(R+0.25, 0.07, 5, 72), led); r3.position.z=o*1.12; wh.add(r1, r2, r3); });
   var spk=new T.InstancedMesh(new T.CylinderGeometry(0.07, 0.07, R, 5).translate(0, R/2, 0), stl, 48), e3=new T.Euler(), NG=20, gon=[], gcol=[0x10b9c0, 0xf4f6f8, 0xf2a03a, 0x10b9c0, 0xe2483a];
   for(i=0;i<48;i++){ var an=(i>>1)/24*6.283; q.setFromEuler(e3.set(0, 0, an)); v.set(0, 0, i%2 ? 1.3 : -1.3); sc.set(1, 1, 1); m.compose(v, q, sc); spk.setMatrixAt(i, m); } wh.add(spk);
@@ -535,9 +629,13 @@ if(SP.port) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quatern
   var hub=new T.Mesh(new T.CylinderGeometry(1.3, 1.3, 3.4, 20), new T.MeshStandardMaterial({ color:0x10b9c0, roughness:0.4, metalness:0.4 })); hub.rotation.x=Math.PI/2; wh.add(hub); wh.position.y=HY; gw.add(wh);
   [[-9, -3.2], [9, -3.2], [-9, 3.2], [9, 3.2]].forEach(function(f){ var a1=new T.Vector3(0, HY, f[1]*0.55), b1=new T.Vector3(f[0], 0, f[1]), lg=new T.Mesh(new T.CylinderGeometry(0.32, 0.42, a1.distanceTo(b1), 8), stl); lg.position.copy(a1).add(b1).multiplyScalar(0.5); lg.quaternion.setFromUnitVectors(UP, a1.clone().sub(b1).normalize()); gw.add(lg); });
   var bs=new T.Mesh(new T.BoxGeometry(24, 0.5, 9), new T.MeshStandardMaterial({ color:0xdfe4e8, roughness:0.8 })); bs.position.y=0.25; gw.add(bs);
-  gw.position.set(wx, QY, wz); gw.rotation.y=Math.atan2(ux0, uz0)+Math.PI/2+0.5*sgn; scene.add(gw);
-  hub.onBeforeRender=function(){ var t=performance.now()*0.00011; wh.rotation.z=t; for(var n=0;n<gon.length;n++) gon[n].rotation.z=-t; };
-  window.__lfPort={ wheel:[wx, wz], seg:SEG }; })();
+  gw.position.set(WH[1], QY, WH[0]-Z0); gw.rotation.y=0.2; scene.add(gw);
+  hub.onBeforeRender=function(){ var t=performance.now()*0.00011; wh.rotation.z=t; for(var k=0;k<gon.length;k++) gon[k].rotation.z=-t; };
+  /* --- plan du port pour la petite carte --- */
+  var mc=document.createElement("canvas"); mc.width=mc.height=236; var mx2=mc.getContext("2d"), mi2=mx2.createImageData(236, 236), MD=mi2.data;
+  for(j=0;j<236;j++) for(i=0;i<236;i++){ var mf=fe((i-118)/0.16-92, 20-(j-118)/0.16), mo=(j*236+i)*4; if(mf===null) continue; if(mf>0){ MD[mo]=236; MD[mo+1]=226; MD[mo+2]=204; MD[mo+3]=mf<14 ? 150 : 70; } else { MD[mo]=30; MD[mo+1]=110; MD[mo+2]=160; MD[mo+3]=150; } }
+  mx2.putImageData(mi2, 0, 0); PORT.mini=mc;
+  window.__lfPort={ trk:PORT.trk, hit:PORT.hit, wheel:[WH[1], WH[0]-Z0], boats:PORT.BER.length, near:near.length, far:far.length, rocks:rk.length, lamps:lamp.length, palms:palm.length }; })();
 if(SP.city) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(), v=new T.Vector3(), i, x, z, d;
   var geo=new T.PlaneGeometry(960, 780, 240, 195).rotateX(-Math.PI/2); geo.translate(10, 0, 25); var p=geo.attributes.position, col=new Float32Array(p.count*3);
   for(i=0;i<p.count;i++){ x=p.getX(i); z=p.getZ(i); d=distTrack(x, z); var on=d>21 && d<92, n=fbm(x/9, z/9); p.setY(i, on ? 1.4 : -3); var g=on ? 0.70+0.14*n : 0.4; col[i*3]=g*1.02; col[i*3+1]=g*0.97; col[i*3+2]=g*0.86; }
@@ -602,7 +700,7 @@ function zap(f0, f1, d, ty, vol){ if(!AU || !sndOn) return; try{ var a=AU.a, t=a
 function beep(f, d){ if(!AU || !sndOn) return; try{ var o=AU.a.createOscillator(), g=AU.a.createGain(); o.frequency.value=f; g.gain.value=0.12; g.gain.exponentialRampToValueAtTime(0.001, AU.a.currentTime+d); o.connect(g); g.connect(AU.mg); o.start(); o.stop(AU.a.currentTime+d); }catch(e){} }
 
 /* ---------- état du jeu ---------- */
-var K="lf.jeu.", MED=[135, 155, 185].map(function(t){ return Math.round(t*trkLen(PTS)/trkLen(TRK[0])); });
+var SPK=SP.port ? SP.id+"p" : SP.id, K="lf.jeu.", MED=[135, 155, 185].map(function(t){ return Math.round(t*trkLen(PTS)/trkLen(TRK[0])); });
 function lget(k){ try{ return JSON.parse(localStorage.getItem(K+k)); }catch(e){ return null; } }
 function lset(k, v){ try{ localStorage.setItem(K+k, JSON.stringify(v)); }catch(e){} }
 /* Marques : seulement le nom et la vitesse de pointe annoncée. Aucun logo ni dessin d'une autre marque : la planche reste la même, seule sa couleur change.
@@ -619,7 +717,7 @@ function applyCfg(){ var r=[0.5, 0.6875, 0.875, 1], tp=BR.v*WINGS[CFG.w].top*MOT
 function saveCfg(){ lset("cfg", CFG); }
 function setBrand(i){ BR=BRANDS[(i+BRANDS.length)%BRANDS.length]; lset("brand", BR.id);
   LOGO_ON=!!BR.logo; LOGOS.forEach(function(l){ l.visible=LOGO_ON; });
-  best=lget("b4_"+SP.id+"_"+CFG.c+"_"+BR.id); ghostRec=lget("g4_"+SP.id+"_"+CFG.c+"_"+BR.id); if(!(typeof best==="number" && best>20 && best<3600)) best=null; if(!Array.isArray(ghostRec)) ghostRec=null;
+  best=lget("b4_"+SPK+"_"+CFG.c+"_"+BR.id); ghostRec=lget("g4_"+SPK+"_"+CFG.c+"_"+BR.id); if(!(typeof best==="number" && best>20 && best<3600)) best=null; if(!Array.isArray(ghostRec)) ghostRec=null;
   if($("brN")){ $("brN").textContent=BR.n; $("brS").textContent=BR.ok ? TX.srcOk : TX.srcNo; $("tBest").textContent=best!=null ? TX.best+fmt(best) : TX.noBest; } applyCfg(); }
 var S={ x:14, z:231, yaw:Math.PI/2, v:0, roll:0, hgt:0, pitch:0, thr:0, steer:0, t:0, gi:1, st:"menu", cd:0, vent:0, rec:[], recT:0, px:14, pz:231, camM:0, msgT:0, tiltOk:false, tilt:false, tv:0, acc:0, hd:Math.PI/2, rv:0, u:0, fall:0, cut:0, fv:0, spl:0 };
 var MODES=[{ n:"LOW", c:"#35e04a", vr:7.08, w:1150, b:6 }, { n:"MED", c:"#ffd21e", vr:10.17, w:2100, b:8 }, { n:"HIGH", c:"#ff2d3d", vr:13.73, w:3300, b:10 }, { n:"RACE", c:"#2f8fff", vr:16.5, w:4400, b:10 }];
@@ -646,8 +744,11 @@ var HT={ fr:{ sub:"COURSE 3D", m1:"Course simple", d1:"Un spot, un circuit, tes 
     g.rotation.order="YXZ"; g.visible=false; scene.add(g); bots.push({ g:g, r:rd, br:br, on:false }); } })();
 var MP={ on:false, code:"", host:false, uid:"", meta:null, pl:{}, ids:[], t0:0, sendT:0, be:null };
 function arenaOn(){ return (CFG.b===2 || CFG.b===5 || CFG.b===6) && !CHAMP && !DUEL && !MP.on; } function cityOn(){ return CFG.b===6 && !CHAMP && !DUEL && !MP.on; } function bossOn(){ return CFG.b===5 && !CHAMP && !DUEL && !MP.on; } function botName(b){ return bossOn() ? "Cricri" : b.br.n; }
+function portRace(){ return !!PORT && !arenaOn() && !waveOn(); }
+/* balade libre : on se promène dans la carte, sans portes, sans chrono à battre, sans adversaires */
+function freeOn(){ return CFG.b===7 && !CHAMP && !DUEL && !MP.on; }
 function waveOn(){ return CFG.b===3 && !CHAMP && !DUEL && !MP.on; }
-function nBots(){ return MP.on ? Math.min(5, MP.ids.length) : CHAMP ? 5 : (waveOn() || triOn()) ? 0 : bossOn() ? 1 : arenaOn() ? [3, 3, 5][CFG.r] : [0, 3, 5][CFG.r]; }
+function nBots(){ return MP.on ? Math.min(5, MP.ids.length) : CHAMP ? 5 : (waveOn() || triOn() || freeOn()) ? 0 : bossOn() ? 1 : arenaOn() ? [3, 3, 5][CFG.r] : [0, 3, 5][CFG.r]; }
 /* Arène : une zone fermée sur l'eau, des rochers et des pontons pour se cacher, trois vies chacun, le dernier debout gagne. */
 var AR={ x:14, z:231, R:52 }, OBS=[], arG=new T.Group(); arG.visible=false; scene.add(arG);
 var AT={ fr:{ win:"Victoire !", out:"Éliminé", time:"Temps écoulé", lim:"Limite de l'arène", rock:"Rocher !", lv:"vies", left:"riders", go:"Dernier debout !" }, en:{ win:"Victory!", out:"Knocked out", time:"Time's up", lim:"Arena limit", rock:"Rock!", lv:"lives", left:"riders", go:"Last one standing!" }, es:{ win:"¡Victoria!", out:"Eliminado", time:"Tiempo agotado", lim:"Límite de la arena", rock:"¡Roca!", lv:"vidas", left:"riders", go:"¡El último en pie!" } }[LG];
@@ -876,7 +977,7 @@ $("bRun").addEventListener("pointerdown", function(e){ e.preventDefault(); e.sto
 $("c").addEventListener("pointerdown", function(e){ if(TRI.run && e.pointerType!=="mouse" && e.clientX>innerWidth*0.55) triTap(); });
 addEventListener("keydown", function(e){ if(TRI.run && !e.repeat && (e.code==="Space" || e.code==="ArrowUp" || e.code==="KeyW")) triTap(); });
 window.__lfTri=TRI;
-function waveSetup(){ WV.act=0; WV.n=0; WV.sc=0; WV.ws=0; WV.rows=[]; WV.gap=4; WV.tp=0; S.wvOn=0; S.wvM=0; S.wvTip=0; S.wvTip2=0; if(WV.m) WV.m.visible=false; if(waveOn()){ gates.forEach(function(G){ if(G.m) G.m.forEach(function(m){ m.visible=false; }); }); CUR.forEach(function(c){ c.m.visible=false; }); } document.body.classList.toggle("inwv", waveOn()); }
+function waveSetup(){ WV.act=0; WV.n=0; WV.sc=0; WV.ws=0; WV.rows=[]; WV.gap=4; WV.tp=0; S.wvOn=0; S.wvM=0; S.wvTip=0; S.wvTip2=0; if(WV.m) WV.m.visible=false; if(waveOn() || freeOn()){ gates.forEach(function(G){ if(G.m) G.m.forEach(function(m){ m.visible=false; }); }); CUR.forEach(function(c){ c.m.visible=false; }); } document.body.classList.toggle("inwv", waveOn()); }
 function arenaSetup(){ var on=arenaOn(), i; arG.visible=on && !cityOn(); document.body.classList.toggle("inar", on); gates.forEach(function(G){ if(G.m) G.m.forEach(function(m){ m.visible=!on; }); }); CUR.forEach(function(c){ c.m.visible=!on; });
   BT.cr.forEach(function(c, k){ if(c.rx===undefined){ c.rx=c.x; c.rz=c.z; } if(!on){ c.x=c.rx; c.z=c.rz; return; } if(cityOn()){ if(k>=12){ c.t=1e9; return; } var hz=k<6, ci2=hz ? 1+(k%2) : 1+(k%3), cj2=hz ? 1+Math.floor(k/2) : 1+Math.floor((k-6)/3); c.x=TRI.CX+(ci2+(hz ? 0.5 : 0))*TRI.P+(hz ? 0 : (k%2 ? 3 : -3)); c.z=TRI.CZ+(cj2+(hz ? 0 : 0.5))*TRI.P+(hz ? (k%2 ? 3 : -3) : 0); return; }
     if(k>=18){ c.t=1e9; return; } var a=k*2.4, r=AR.R*(0.2+0.7*((k*0.618)%1)), x=AR.x+Math.cos(a)*r, z=AR.z+Math.sin(a)*r, n=0; while(!arFree(x, z) && n++<8){ a+=0.4; x=AR.x+Math.cos(a)*r; z=AR.z+Math.sin(a)*r; } c.x=x; c.z=z; });
@@ -905,8 +1006,8 @@ function arenaBots(dt){ for(var i=0;i<bots.length;i++){ var b=bots[i]; if(!b.on)
     var vt=b.vt*0.72*(b.boost>0 ? 1.25 : 1)*(1-0.35*Math.min(1, Math.abs(rel))); if(b.v<vt) b.v+=2.5*dt; else b.v-=3.2*dt;
     var my=b.v>4 ? 9.81*Math.tan(0.6)/b.v*0.82 : 0.75, yr=Math.max(-my, Math.min(my, rel*2.2)); b.yaw+=yr*dt; b.roll+=(Math.atan(yr*b.v/8.04)*l-b.roll)*Math.min(1, dt*5); b.hgt+=(0.6*l-b.hgt)*Math.min(1, dt*2);
     b.x-=Math.sin(b.yaw)*b.v*dt; b.z-=Math.cos(b.yaw)*b.v*dt; arBlock(b, false); } }
-function botsReset(){ var n=nBots(), sd=CHAMP ? CHAMP.round*13+5 : Math.floor(Math.random()*997); bots.forEach(function(b, i){ b.on=i<n; b.g.visible=b.on; var ln=(i%2 ? 1 : -1)*3.5*(1+Math.floor(i/2)); b.x=15+(i>1 ? 2.5 : 0); b.z=231+ln; b.off=Math.max(-6, Math.min(6, ln*0.6));
-    b.sk=0.74+0.10*hash(sd+1.7, i*7.3+0.9); b.vt=b.br.v/3.6*0.94*b.sk; b.yaw=Math.PI/2; b.v=0; b.gi=1; b.done=0; b.t=0; b.u=0; b.hgt=0; b.roll=0; b.fall=0; }); }
+function botsReset(){ var n=nBots(), sd=CHAMP ? CHAMP.round*13+5 : Math.floor(Math.random()*997); bots.forEach(function(b, i){ b.on=i<n; b.g.visible=b.on; var ln=(i%2 ? 1 : -1)*3.5*(1+Math.floor(i/2)); b.x=15+(i>1 ? 2.5 : 0); b.z=231+ln; if(portRace()){ var PG=gates[0], bk=15+(i>1 ? 2.5 : 0); b.x=PG.x-PG.dx*bk-PG.dz*ln; b.z=PG.z-PG.dz*bk+PG.dx*ln; } b.off=Math.max(-6, Math.min(6, ln*0.6));
+    b.sk=0.74+0.10*hash(sd+1.7, i*7.3+0.9); b.vt=b.br.v/3.6*0.94*b.sk; b.yaw=portRace() ? Math.atan2(-gates[0].dx, -gates[0].dz) : Math.PI/2; b.v=0; b.gi=1; b.done=0; b.t=0; b.u=0; b.hgt=0; b.roll=0; b.fall=0; }); }
 function prog(gi, x, z){ if(gi>=gates.length) return 1e9; var G=gates[gi]; return gi*10000-Math.hypot(G.x-x, G.z-z); }
 function myPos(){ var p=prog(S.gi, S.x, S.z), r=1; bots.forEach(function(b){ if(b.on && (b.done || prog(b.gi, b.x, b.z)>p)) r++; }); return r; }
 function botsStep(dt){ if(MP.on){ netBots(dt); return; } if(S.st!=="run") return; if(arenaOn()){ arenaBots(dt); return; } for(var i=0;i<bots.length;i++){ var b=bots[i]; if(!b.on || b.done) continue; if(b.fall>0){ b.fall-=dt; b.v=Math.max(0, b.v-b.v*3*dt); b.u=0; b.hgt+=(0-b.hgt)*Math.min(1, dt*5); continue; }
@@ -997,8 +1098,8 @@ function rpApply(dt){ S.rpT+=dt; var gi=S.rpT*10, i0=Math.floor(gi), f=gi-i0; if
   function L(p, q, k){ return p[k]+(q[k]-p[k])*f; } function LA(p, q, k){ var d=q[k]-p[k]; d=Math.atan2(Math.sin(d), Math.cos(d)); return p[k]+d*f; }
   S.x=L(a, b, 0); S.z=L(a, b, 1); S.yaw=LA(a, b, 2); S.hd=S.yaw; S.roll=L(a, b, 3); S.hgt=L(a, b, 4); S.jy=L(a, b, 5); S.u=L(a, b, 6); S.fall=a[7]>0 && b[7]>0 ? L(a, b, 7) : 0; S.v=L(a, b, 8); S.fv=S.v; S.thr=0.75; S.acc=0;
   for(var i=0;i<bots.length;i++){ var o=bots[i], p=A[i+1], q=B[i+1]; if(!o.on || !p || !q) continue; o.x=L(p, q, 0); o.z=L(p, q, 1); o.yaw=LA(p, q, 2); o.roll=L(p, q, 3); o.hgt=L(p, q, 4); o.u=L(p, q, 5); o.fall=p[6]>0 && q[6]>0 ? L(p, q, 6) : 0; } }
-function reset(){ podOff(); RP.length=0; document.body.classList.remove("inrp"); botsReset(); battleReset(); S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; arenaSetup(); waveSetup(); triSetup(); if(cityOn()) cityGo(); S.rv=0; S.u=0; S.fall=0; S.cut=0; S.v=0; S.roll=0; S.hgt=0; S.jy=0; S.jv=0; S.jq=0; S.slip=0; S.sbP=0; S.sbAt=9; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; BAT.soc=1; BAT.w=0; BAT.temp=27; BAT.vmax=0; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); }
-function finish(){ if(triOn() && !TRI.run){ triGo(); return; } S.st="end"; var t=S.t, rec=(best==null || t<best); try{ lbSend(t); }catch(e){} if(rec){ best=t; lset("b4_"+SP.id+"_"+CFG.c+"_"+BR.id, Math.round(t*100)/100); ghostRec=S.rec; lset("g4_"+SP.id+"_"+CFG.c+"_"+BR.id, S.rec); }
+function reset(){ podOff(); RP.length=0; document.body.classList.remove("inrp"); botsReset(); battleReset(); S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; S.sf=null; arenaSetup(); if(portRace()){ var PG=gates[0]; S.x=PG.x-PG.dx*14; S.z=PG.z-PG.dz*14; S.px=S.x; S.pz=S.z; S.yaw=Math.atan2(-PG.dx, -PG.dz); S.hd=S.yaw; } waveSetup(); triSetup(); if(cityOn()) cityGo(); S.rv=0; S.u=0; S.fall=0; S.cut=0; S.v=0; S.roll=0; S.hgt=0; S.jy=0; S.jv=0; S.jq=0; S.slip=0; S.sbP=0; S.sbAt=9; S.pitch=0; S.t=0; S.gi=1; S.vent=0; S.rec=[]; S.recT=0; BAT.soc=1; BAT.w=0; BAT.temp=27; BAT.vmax=0; BAT.avg=MODES[mode].w*0.6; BAT.vavg=MODES[mode].vr*0.75; S.st="count"; S.cd=3.2; wk.length=0; $("pEnd").hidden=true; $("pStart").hidden=true; ghost.visible=false; camPos.set(S.x+9, 3.2, S.z+1); if(portRace()) camPos.set(S.x-gates[0].dx*9, 3.2, S.z-gates[0].dz*9); }
+function finish(){ if(triOn() && !TRI.run){ triGo(); return; } S.st="end"; var t=S.t, rec=(best==null || t<best); try{ lbSend(t); }catch(e){} if(rec){ best=t; lset("b4_"+SPK+"_"+CFG.c+"_"+BR.id, Math.round(t*100)/100); ghostRec=S.rec; lset("g4_"+SPK+"_"+CFG.c+"_"+BR.id, S.rec); }
   $("eTitle").textContent=rec ? TX.rec : TX.end; $("eTime").textContent=fmt(t); $("eMed").textContent=t<=MED[0] ? "● "+TX.gold : t<=MED[1] ? "● "+TX.silver : t<=MED[2] ? "● "+TX.bronze : ""; $("eBest").textContent=TX.best+fmt(best);
   var er=$("eRank"), rows=nBots() ? raceTable() : null; er.innerHTML=""; $("bAgain").textContent=TX.again;
   if(rows){ var pos=1; rows.forEach(function(r, i){ if(r.me) pos=i+1; }); $("eTitle").textContent="P"+pos+" / "+rows.length+(rec ? " · "+TX.rec : ""); campEnd(pos); er.innerHTML=tableHtml(rows, function(r){ return r.t!=null ? fmt(r.t) : "…"; });
@@ -1142,7 +1243,7 @@ function step(dt){
   S.u+=Math.max(-2.2*dt, Math.min(1.25*dt, ut-S.u)); /* couché, puis à genoux, puis debout */
   var lift=Math.max(0, Math.min(1, (S.v-WG.to)/1.6)); lift=lift*lift*(3-2*lift)*Math.max(0, Math.min(1, (S.u-1.5)*2.5)); /* on ne vole que debout */
   if(S.st==="run" && !S.fall && thr<0.05 && S.thr<0.12 && S.v>5.5 && lift>0.5 && !S.jy && !S.wvOn){ S.cut+=dt; if(S.cut>0.8){ S.fall=0.001; S.fv=S.v; S.spl=0; say(TX.fall, true, 1.8); beep(140, 0.5); } } else S.cut=0;
-  if(S.st==="run" && !S.fall && S.v>2 && !(S.jy>0.7) && !arenaOn() && !waveOn()){ for(var bi=0;bi<gates.length-1;bi++){ var BG=gates[bi], br=(bi===0 ? 1.5 : 1.05); for(var sd=-1;sd<=1;sd+=2){ var bx=sd<0 ? BG.ax : BG.bx, bz=sd<0 ? BG.az : BG.bz, ex=S.x-bx, ez=S.z-bz, ed=Math.hypot(ex, ez);
+  if(S.st==="run" && !S.fall && S.v>2 && !(S.jy>0.7) && !arenaOn() && !waveOn() && !freeOn()){ for(var bi=0;bi<gates.length-1;bi++){ var BG=gates[bi], br=(bi===0 ? 1.5 : 1.05); for(var sd=-1;sd<=1;sd+=2){ var bx=sd<0 ? BG.ax : BG.bx, bz=sd<0 ? BG.az : BG.bz, ex=S.x-bx, ez=S.z-bz, ed=Math.hypot(ex, ez);
         if(ed<br){ ed=Math.max(ed, 0.01); S.x=bx+ex/ed*(br+0.6); S.z=bz+ez/ed*(br+0.6); S.fall=0.001; S.fv=S.v; S.spl=0; S.v*=0.3; say(TX.hit, true, 1.8); beep(140, 0.4); } } } } /* toucher une bouée fait tomber */
   var rt=S.steer*0.66*WG.tr*BD.tr*(0.35+0.65*lift); S.rv+=((rt-S.roll)*26*WG.rr-S.rv*8.2)*dt; S.roll+=S.rv*dt; /* la planche s'incline avec de l'inertie, puis elle tourne */
   var tn=Math.tan(S.roll), yr=lift*9.81*tn/Math.max(S.v, 4)*0.82+(1-lift)*S.steer*0.75*Math.min(1, S.v/2+0.25); yr=Math.max(-1.25, Math.min(1.25, yr)); S.yaw+=yr*dt;
@@ -1163,22 +1264,23 @@ function step(dt){
   if(jp && !S.jy && !S.fall && S.st==="run" && lift<=0.3 && S.jq>0.42) say(LG==="fr" ? "Plus vite pour sauter !" : LG==="es" ? "¡Más rápido para saltar!" : "Go faster to jump!", true, 1);
   if(jp && !S.jy && !S.fall && S.st==="run" && lift>0.3){ S.jq=0; S.jv=6.1; S.jy=0.01; beep(520, 0.12); splash(S.x, 0.3, S.z, 0, 0, 50, 4); }
   if(S.jy>0){ S.jv-=13*dt; S.jy+=S.jv*dt; if(S.jy<=0){ S.jy=0; S.jv=0; splash(S.x, 0.3, S.z, 0, 0, 110, 5.5); plouf(false); if(Math.abs(S.roll)<0.5){ if(S.thr>0.4){ S.boost=Math.max(S.boost, 1.1); say(JT.ld, true, 1); ding(1046); } } else if(!S.fall){ S.fall=0.001; S.fv=S.v; S.spl=0; say(TX.fall, true, 1.6); beep(140, 0.5); } } }
-  if(ground(S.x, S.z)>-0.35 || (SP.port && !arenaOn() && !waveOn() && !TRI.run && !TRI.bt && distTrack(S.x, S.z)>17.5)){ S.v=0; var g=gates[Math.max(0, S.gi-1)]; S.x=g.x-g.dx*4; S.z=g.z-g.dz*4; S.yaw=Math.atan2(-g.dx, -g.dz); S.hd=S.yaw; S.rv=0; S.roll=0; S.px=S.x; S.pz=S.z; say(TX.land, true, 1.4); }
+  if(ground(S.x, S.z)>-0.35 || (PORT && !TRI.run && !TRI.bt && PORT.hit(S.x, S.z))){ S.v=0; if(freeOn() && S.sf){ S.x=S.sf[0]; S.z=S.sf[1]; S.yaw=S.sf[2]+Math.PI; S.hd=S.yaw; S.fsT=0; } else { var g=gates[Math.max(0, S.gi-1)]; S.x=g.x-g.dx*4; S.z=g.z-g.dz*4; S.yaw=Math.atan2(-g.dx, -g.dz); S.hd=S.yaw; } S.rv=0; S.roll=0; S.px=S.x; S.pz=S.z; say(TX.land, true, 1.4); }
   if(S.st==="run"){ S.t+=dt; S.recT+=dt; if(S.recT>=0.1){ S.recT-=0.1; if(RP.length<4000){ var fr=[[S.x, S.z, S.yaw, S.roll, S.hgt, S.jy||0, S.u, S.fall||0, S.v]]; bots.forEach(function(o){ fr.push(o.on ? [o.x, o.z, o.yaw, o.roll||0, o.hgt||0, o.u||0, o.fall||0] : null); }); RP.push(fr); }
       if(S.rec.length<6000) S.rec.push([Math.round(S.x*10)/10, Math.round(S.z*10)/10, Math.round(S.yaw*100)/100, Math.round(S.roll*100)/100, Math.round(S.hgt*100)/100]); }
     if(arenaOn()){ arenaRules(dt); return; } if(waveOn()){ waveRules(dt); return; }
+    if(freeOn()){ S.fsT=(S.fsT||0)+dt; if(S.fsT>1.2 && !S.fall && ground(S.x, S.z)<-1.2 && !(PORT && PORT.hit(S.x, S.z))){ S.fsT=0; S.sf=[S.x, S.z, S.yaw]; } return; }
     var G=gates[S.gi], d0=(S.px-G.x)*G.dx+(S.pz-G.z)*G.dz, d1=(S.x-G.x)*G.dx+(S.z-G.z)*G.dz;
     if(d0<0 && d1>=0){ var lat=Math.abs((S.x-G.x)*(-G.dz)+(S.z-G.z)*G.dx); if(lat<=GW+0.6){ S.gi++; ding(660); if(S.gi>=gates.length){ finish(); } } else if(lat<GW*4) say(TX.wrong, true, 1.2); } }
 }
 
 /* ---------- affichage ---------- */
 var mapX=$("map").getContext("2d"), lastHud=0, slow=0, fast=0;
-function drawMap(){ var x=mapX, q, i; x.clearRect(0,0,236,236); function P(a, b){ return [118+a*0.36, 118+(b-20)*0.36]; }
+function drawMap(){ var x=mapX, q, i; x.clearRect(0,0,236,236); var pm=portRace(); function P(a, b){ return pm ? [118+(b+PORT.Z0+92)*0.16, 118-(a-20)*0.16] : [118+a*0.36, 118+(b-20)*0.36]; } if(pm && PORT.mini) x.drawImage(PORT.mini, 0, 0);
   x.strokeStyle="rgba(255,255,255,.55)"; x.lineWidth=3; x.lineJoin="round"; x.beginPath(); PTS.forEach(function(p, i){ var q=P(p[0], p[1]); if(i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.stroke();
-  for(i=1;i<gates.length;i++){ q=P(gates[i].x, gates[i].z); x.fillStyle=i===S.gi ? "#35e0d0" : i<S.gi ? "rgba(255,255,255,.3)" : "#ff8a3d"; x.beginPath(); x.arc(q[0], q[1], i===S.gi?7:4.5, 0, 7); x.fill(); }
+  for(i=1;i<gates.length && !freeOn();i++){ q=P(gates[i].x, gates[i].z); x.fillStyle=i===S.gi ? "#35e0d0" : i<S.gi ? "rgba(255,255,255,.3)" : "#ff8a3d"; x.beginPath(); x.arc(q[0], q[1], i===S.gi?7:4.5, 0, 7); x.fill(); }
   if(ghost.visible){ q=P(ghost.position.x, ghost.position.z); x.fillStyle="rgba(255,255,255,.7)"; x.beginPath(); x.arc(q[0], q[1], 5, 0, 7); x.fill(); }
   bots.forEach(function(b){ if(!b.on) return; q=P(b.x, b.z); x.fillStyle="#"+("00000"+b.br.c.toString(16)).slice(-6); x.strokeStyle="#fff"; x.lineWidth=1.5; x.beginPath(); x.arc(q[0], q[1], 5, 0, 7); x.fill(); x.stroke(); });
-  q=P(S.x, S.z); x.save(); x.translate(q[0], q[1]); x.rotate(-S.yaw); x.fillStyle="#fff"; x.beginPath(); x.moveTo(0,-10); x.lineTo(7,8); x.lineTo(0,4); x.lineTo(-7,8); x.closePath(); x.fill(); x.restore(); }
+  q=P(S.x, S.z); x.save(); x.translate(q[0], q[1]); x.rotate(pm ? -S.yaw-Math.PI/2 : -S.yaw); x.fillStyle="#fff"; x.beginPath(); x.moveTo(0,-10); x.lineTo(7,8); x.lineTo(0,4); x.lineTo(-7,8); x.closePath(); x.fill(); x.restore(); }
 /* écran de la télécommande Lite Foil : mode, heure, vitesse, barres de gaz, watts, batteries, volts, température */
 var remX=$("rem").getContext("2d"), FN='"Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif';
 function rtxt(t, x, y, px, col, al){ var c=remX; c.save(); c.translate(x, y); c.transform(0.74, 0, -0.16, 1, 0, 0); c.font="800 "+px+"px "+FN; c.fillStyle=col; c.textAlign=al||"left"; c.textBaseline="alphabetic"; c.fillText(t, 0, 0); c.restore(); }
@@ -1247,7 +1349,7 @@ function frame(){
   uShad.value.set(S.x-SUN.x/SUN.y*(S.hgt+0.75), S.z-SUN.z/SUN.y*(S.hgt+0.75), 1.5+S.hgt, 1/(1+S.hgt*0.9));
   /* fantôme */
   botsDraw(); battleDraw();
-  if(ghostRec && !nBots() && (S.st==="run") && ghostRec.length>2){ var gi=S.t*10, i0=Math.floor(gi), f=gi-i0; if(i0<ghostRec.length-1){ var a=ghostRec[i0], b=ghostRec[i0+1]; var gx=a[0]+(b[0]-a[0])*f, gz=a[1]+(b[1]-a[1])*f; ghost.position.set(gx, waveH(gx, gz, time)*0.2+0.05+a[4], gz); ghost.rotation.order="YXZ"; ghost.rotation.y=a[2]+(b[2]-a[2])*f; ghost.rotation.z=a[3]; ghost.userData.r.userData.pose(a[4]>0.2 ? 2 : 0); ghost.visible=Math.hypot(gx-S.x, gz-S.z)>3; } else ghost.visible=false; }
+  if(ghostRec && !nBots() && (S.st==="run") && ghostRec.length>2){ var gi=S.t*10, i0=Math.floor(gi), f=gi-i0; if(i0<ghostRec.length-1){ var a=ghostRec[i0], b=ghostRec[i0+1]; var gx=a[0]+(b[0]-a[0])*f, gz=a[1]+(b[1]-a[1])*f; ghost.position.set(gx, waveH(gx, gz, time)*0.2+0.05+a[4], gz); ghost.rotation.order="YXZ"; ghost.rotation.y=a[2]+(b[2]-a[2])*f; ghost.rotation.z=a[3]; ghost.userData.r.userData.pose(a[4]>0.2 ? 2 : 0); ghost.visible=!freeOn() && Math.hypot(gx-S.x, gz-S.z)>3; } else ghost.visible=false; }
   /* bouées */
   for(i=0;i<gates.length-1;i++){ var G=gates[i]; for(k=0;k<2;k++){ var m=G.m[k], h=waveH(m.position.x, m.position.z, time); m.position.y=h-0.12; m.rotation.x=Math.sin(time*1.3+i)*0.07; m.rotation.z=Math.cos(time*1.1+i*2)*0.07; } }
   bTq.emissiveIntensity=0.4+0.4*Math.sin(time*6);
@@ -1286,8 +1388,8 @@ function frame(){
   sky.position.copy(cam.position); uCen.value.set(Math.round(cam.position.x/1.2)*1.2, 0, Math.round(cam.position.z/1.2)*1.2); seaNear.position.copy(uCen.value); seaFar.position.set(uCen.value.x, 0, uCen.value.z);
   /* tableau de bord */
   if(time-lastHud>0.07){ lastHud=time; drawRem(); $("chrono").textContent=fmt(S.t);
-    $("gate").textContent=(S.st==="run"||S.st==="count") ? (S.gi>=gates.length-1 ? TX.fin : TX.gate+" "+S.gi+" / "+(gates.length-2))+(nBots() ? "  ·  P"+myPos()+" / "+(nBots()+1) : "")+(S.shield ? "  🛡" : "") : ""; $("gazB").style.height=Math.round(S.thr*100)+"%";
-    var G2=gates[Math.min(S.gi, gates.length-1)], br=Math.atan2(-(G2.x-S.x), -(G2.z-S.z)), rel=br-S.yaw; rel=Math.atan2(Math.sin(rel), Math.cos(rel)); if(window.__lfMarks) window.__lfMarks(!arenaOn() && !waveOn() && !TRI.run && !TRI.bt, S.gi); var ar=$("arrow"); ar.style.transform="rotate("+(-rel*180/Math.PI).toFixed(0)+"deg)"; ar.style.opacity=(S.st==="run" && Math.abs(rel)>0.3) ? 0.95 : 0; drawMap(); if(arenaOn() && (S.st==="run" || S.st==="count")){ $("gate").textContent=arenaHud(); ar.style.opacity=0; } if(waveOn() && (S.st==="run" || S.st==="count")){ $("gate").textContent=waveHud(); ar.style.opacity=0; } if(TRI.run && !TRI.bt && S.st==="run"){ $("gate").textContent=triHud(); var tc=TRI.pts[TRI.ci]; if(tc){ var tb=Math.atan2(-(TRI.CX+tc[0]*TRI.P-S.x), -(TRI.CZ+tc[1]*TRI.P-S.z))-S.yaw; tb=Math.atan2(Math.sin(tb), Math.cos(tb)); ar.style.transform="rotate("+(-tb*180/Math.PI).toFixed(0)+"deg)"; ar.style.opacity=Math.abs(tb)>0.2 ? 0.95 : 0.5; } } }
+    $("gate").textContent=(S.st==="run"||S.st==="count") ? (freeOn() ? CT.b[7].replace(/^.*: /, "").toUpperCase() : S.gi>=gates.length-1 ? TX.fin : TX.gate+" "+S.gi+" / "+(gates.length-2))+(nBots() ? "  ·  P"+myPos()+" / "+(nBots()+1) : "")+(S.shield ? "  🛡" : "") : ""; $("gazB").style.height=Math.round(S.thr*100)+"%";
+    var G2=gates[Math.min(S.gi, gates.length-1)], br=Math.atan2(-(G2.x-S.x), -(G2.z-S.z)), rel=br-S.yaw; rel=Math.atan2(Math.sin(rel), Math.cos(rel)); if(window.__lfMarks) window.__lfMarks(!arenaOn() && !waveOn() && !freeOn() && !TRI.run && !TRI.bt, S.gi); var ar=$("arrow"); ar.style.transform="rotate("+(-rel*180/Math.PI).toFixed(0)+"deg)"; ar.style.opacity=(!freeOn() && S.st==="run" && Math.abs(rel)>0.3) ? 0.95 : 0; drawMap(); if(arenaOn() && (S.st==="run" || S.st==="count")){ $("gate").textContent=arenaHud(); ar.style.opacity=0; } if(waveOn() && (S.st==="run" || S.st==="count")){ $("gate").textContent=waveHud(); ar.style.opacity=0; } if(TRI.run && !TRI.bt && S.st==="run"){ $("gate").textContent=triHud(); var tc=TRI.pts[TRI.ci]; if(tc){ var tb=Math.atan2(-(TRI.CX+tc[0]*TRI.P-S.x), -(TRI.CZ+tc[1]*TRI.P-S.z))-S.yaw; tb=Math.atan2(Math.sin(tb), Math.cos(tb)); ar.style.transform="rotate("+(-tb*180/Math.PI).toFixed(0)+"deg)"; ar.style.opacity=Math.abs(tb)>0.2 ? 0.95 : 0.5; } } }
   if(AU && sndOn){ var ct=AU.a.currentTime, run=S.st!=="menu", rpm=S.thr*0.62+Math.min(1, S.v/17)*0.38, fq=55+rpm*250, wet=1-lift, vv=Math.min(1, S.v/16);
     AU.o1.frequency.setTargetAtTime(fq, ct, 0.07); AU.o2.frequency.setTargetAtTime(fq*2.01, ct, 0.07); AU.o3.frequency.setTargetAtTime(fq*6.97, ct, 0.07); /* ronflement + sifflement du variateur */
     AU.mot.f.frequency.setTargetAtTime(350+rpm*1500+lift*900, ct, 0.1); AU.mot.g.gain.setTargetAtTime(run ? (0.006+S.thr*0.05)*(0.75+0.25*lift) : 0, ct, 0.08);
@@ -1362,7 +1464,7 @@ mpUi(); window.__lfMP=MP;
 var LT={ fr:{ t:"Classement", b:"🏆 Classement", l:"Chargement…", e:"Classement indisponible pour l'instant", v:"Personne encore : fais le premier temps !", nm:"Ton pseudo", ok:"OK", x:"Fermer", you:"toi" },
   en:{ t:"Leaderboard", b:"🏆 Leaderboard", l:"Loading…", e:"Leaderboard unavailable for now", v:"Nobody yet: set the first time!", nm:"Your name", ok:"OK", x:"Close", you:"you" },
   es:{ t:"Clasificación", b:"🏆 Clasificación", l:"Cargando…", e:"Clasificación no disponible por ahora", v:"Nadie todavía: ¡haz el primer tiempo!", nm:"Tu nombre", ok:"OK", x:"Cerrar", you:"tú" } }; LT=LT[LG]||LT.en;
-function lbKey(){ return "jeu/top/"+SP.id+"_"+CFG.c; }
+function lbKey(){ return "jeu/top/"+SPK+"_"+CFG.c; }
 function lbNick(){ var n=""; try{ n=localStorage.getItem("lf.jeu.name")||""; }catch(e){} return (n.trim().slice(0, 16))||"Rider"; }
 function lbEsc(x){ return String(x==null ? "" : x).replace(/[&<>"']/g, function(c){ return "&#"+c.charCodeAt(0)+";"; }); }
 function lbSend(t, force){ if(CFG.b || CHAMP || !(t>20) || !(t<3600)) return; t=Math.round(t*100)/100;
