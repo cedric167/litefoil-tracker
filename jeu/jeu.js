@@ -62,7 +62,7 @@ function g3(a){ return "vec3("+a[0].toFixed(3)+","+a[1].toFixed(3)+","+a[2].toFi
 var T=THREE, renderer, UP=new THREE.Vector3(0,1,0);
 try{ renderer=new T.WebGLRenderer({ canvas:$("c"), antialias:false, powerPreference:"high-performance" }); }catch(e){ fail(); return; }
 var POST=false; try{ POST=renderer.capabilities.isWebGL2 && !!renderer.extensions.get("EXT_color_buffer_float"); }catch(e){}
-var QL=(("ontouchstart" in window) || navigator.maxTouchPoints>0) ? 1 : 2, PR=[1, 1.35, 1.75], QLT=QL===1; /* téléphone : la qualité descend toute seule jusqu'au niveau -1 (très léger) et s'en souvient */ if(QLT){ try{ var ql0=parseInt(localStorage.getItem("lf.jeu.ql"), 10); if(ql0>=-1 && ql0<=1) QL=ql0; }catch(e){} }
+var QL=(("ontouchstart" in window) || navigator.maxTouchPoints>0) ? 1 : 2, PR=[1, 1.35, 1.75], QLT=QL===1; /* téléphone : la qualité descend toute seule jusqu'au niveau -1 (très léger) et s'en souvient */ if(QLT){ try{ var ql0=parseInt(localStorage.getItem("lf.jeu.ql"), 10); QL=0; if(ql0>=-2 && ql0<=0) QL=ql0; }catch(e){ QL=0; } }
 if(POST){ renderer.outputEncoding=T.LinearEncoding; renderer.toneMapping=T.NoToneMapping; } else { renderer.outputEncoding=T.sRGBEncoding; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=0.85; }
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
 var scene=new T.Scene(), cam=new T.PerspectiveCamera(62, 1, 0.3, 14000);
@@ -1368,7 +1368,7 @@ function drawRem(){ var c=remX, M=MODES[mode], d=new Date(), i; c.setTransform(2
   c.fillStyle="#1d222a"; c.fillRect(24,234,192,1.2);
   var soc=Math.round(BAT.soc*100); rtxt(soc+"%", 28, 264, 25, soc>25 ? "#35e04a" : "#ff2d3d"); rtxt(Math.round(46+12.6*BAT.soc-2.2*S.thr)+"V", 122, 264, 25, "#fff", "center"); rtxt(Math.round(BAT.temp)+"C", 212, 264, 25, "#fff", "right"); c.restore(); }
 var VW=1, VH=1;
-function resize(){ var w=innerWidth, h=innerHeight, pr=Math.min(window.devicePixelRatio||1, QL<0 ? 0.8 : PR[QL]); sun.castShadow=QL>0 || !QLT; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect=w/h; VW=Math.max(2, Math.round(w*pr)); VH=Math.max(2, Math.round(h*pr));
+function resize(){ var w=innerWidth, h=innerHeight, pr=Math.min(window.devicePixelRatio||1, QL<-1 ? 0.6 : QL<0 ? 0.8 : PR[QL]); sun.castShadow=QL>0 || !QLT; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect=w/h; VW=Math.max(2, Math.round(w*pr)); VH=Math.max(2, Math.round(h*pr));
   var rs=QL<=0 ? 0.33 : 0.5; reflRT.setSize(Math.max(2, Math.round(VW*rs)), Math.max(2, Math.round(VH*rs)));
   if(POST){ if(mainRT){ mainRT.dispose(); b1.dispose(); b2.dispose(); } mainRT=new T.WebGLRenderTarget(VW, VH, { type:FT, samples:QL<=0 ? 0 : 4 }); var bw=Math.max(2, VW>>2), bh=Math.max(2, VH>>2); b1=new T.WebGLRenderTarget(bw, bh, { type:FT, depthBuffer:false }); b2=new T.WebGLRenderTarget(bw, bh, { type:FT, depthBuffer:false }); }
   spray.material.uniforms.uS.value=VH*0.9; }
@@ -1377,7 +1377,7 @@ var clock=new T.Clock(), time=0;
 function frame(){
   requestAnimationFrame(frame);
   var raw=clock.getDelta(), dt=Math.min(0.05, raw), k, i; time+=dt; uT.value=time; if(S.podT>0){ S.podT-=dt; podAnim(); if(S.podT<=0){ S.podT=0.001; podEnd(); } }
-  if(raw<0.12 && time>4){ if(raw>0.024){ slow+=raw; fast=0; if(slow>(QLT ? 1.4 : 2.5) && QL>(QLT ? -1 : 0)){ QL--; slow=0; resize(); if(QLT){ try{ localStorage.setItem("lf.jeu.ql", QL); }catch(e){} } } } else { fast+=raw; if(fast>1) slow=0; } }
+  if(raw<0.12 && time>4){ if(raw>(QLT ? 0.021 : 0.024)){ slow+=raw; fast=0; if(slow>(QLT ? 1.2 : 2.5) && QL>(QLT ? -2 : 0)){ QL--; slow=0; resize(); if(QLT){ try{ localStorage.setItem("lf.jeu.ql", QL); }catch(e){} } } } else { fast+=raw; if(fast>1) slow=0; } }
   var im=S.st==="menu"; if(S.im!==im){ S.im=im; document.body.classList.toggle("inmenu", im); }
   if(S.st==="count"){ var gp=(tThr>0.3 || keys.ArrowUp || keys.KeyW || keys.Space) ? 1 : 0; if(gp && !S.sbP) S.sbAt=S.cd; if(!gp) S.sbAt=9; S.sbP=gp; var c0=Math.ceil(S.cd); S.cd-=dt; var c1=Math.ceil(S.cd); if(c1!==c0 || c0===4){ if(c1>0 && c1<=3){ say(String(c1), false, 0.8); beep(440, 0.12); } } if(S.cd<=0){ S.st="run"; if(S.sbAt<0.5){ S.boost=2.4; say("🚀 "+JT.sb, false, 1.1); ding(1175); } else say(TX.go2, false, 0.9); beep(880, 0.35); } }
   if(S.st==="run" || S.st==="count" || S.st==="end"){ for(k=0;k<2;k++) step(dt/2); if(S.st==="end"){ tThr=0; S.thr*=0.95; } }
@@ -1451,7 +1451,7 @@ function frame(){
   if(TRI.run || TRI.sn) triSnd();
   
   /* reflets : le décor vu depuis sous la surface, puis l'image, puis le halo et les couleurs */
-  S.rfN=(S.rfN||0)+1; if(QL>0 || !QLT || S.rfN%(QL<0 ? 4 : 2)===0){ /* téléphone en qualité réduite : les reflets ne sont recalculés qu'une image sur deux ou sur quatre */
+  S.rfN=(S.rfN||0)+1; if(QL>0 || !QLT || S.rfN%(QL<-1 ? 8 : QL<0 ? 4 : 2)===0){ /* téléphone en qualité réduite : les reflets ne sont recalculés qu'une image sur deux ou sur quatre */
   cam.getWorldDirection(tmp); rc.position.set(cam.position.x, -cam.position.y, cam.position.z); tmp2.set(0,1,0).applyQuaternion(cam.quaternion); tmp2.y=-tmp2.y; rc.up.copy(tmp2);
   tmp.set(cam.position.x+tmp.x, -(cam.position.y+tmp.y), cam.position.z+tmp.z); rc.lookAt(tmp); rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); rc.updateMatrixWorld();
   uRefM.value.copy(BIAS).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
