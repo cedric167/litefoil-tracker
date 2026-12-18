@@ -770,39 +770,48 @@ function wvF(u){ return (u>=WV.Wf || u<=-WV.Wb) ? 0 : u>=0 ? Math.pow(1-u/WV.Wf,
 function wvBr(x){ var k=(x-WV.lb)/12; return k<=0 ? 0 : k>=1 ? 1 : k*k*(3-2*k); }
 function wvH(x, z){ if(!WV.act) return 0; var f=wvF(WV.z-z); return WV.H*f*(1-0.55*wvBr(x))+0.5*Math.min(1, f*30); }
 function wvC(x){ var d=WV.lb-x; if(d<=-12 || d>=52) return 0; var c=d<=12 ? 1 : (52-d)/40; c=c*c*(3-2*c); return d<0 ? c*(1+d/12) : c; } /* 0 = houle lisse, 1 = lèvre entièrement jetée : le tube se forme juste devant le déferlement */
-function wvTex(){ var n=256, c=document.createElement("canvas"); c.width=c.height=n; var g=c.getContext("2d"), im=g.createImageData(n, n), d=im.data, k=2*Math.PI/n, x, y;
-  function h(x, y){ return Math.sin(x*k*3+Math.sin(y*k*2)*1.3)*0.5+Math.sin(y*k*5+x*k*2+1.2)*0.3+Math.sin((x*7-y*4)*k+0.5)*0.22+Math.sin((x*13+y*11)*k)*0.1+Math.sin((x*9-y*17)*k+2)*0.08; }
-  for(y=0;y<n;y++) for(x=0;x<n;x++){ var dx=(h(x+1, y)-h(x-1, y))*2.2, dy=(h(x, y+1)-h(x, y-1))*2.2, l=Math.sqrt(dx*dx+dy*dy+1), o=(y*n+x)*4; d[o]=(-dx/l*0.5+0.5)*255; d[o+1]=(-dy/l*0.5+0.5)*255; d[o+2]=(1/l*0.5+0.5)*255; d[o+3]=255; }
-  g.putImageData(im, 0, 0); var t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; return t; }
-/* la vague est une seule nappe : dos, crête, dessus de la lèvre, pointe, dessous de la lèvre (plafond du tube), face, creux */
-function wvBuild(){ var nA=12, nB=12, nC=12, nD=24, nu=nA+nB+nC+nD, nx=WV.nx, n=(nx+1)*(nu+1), geo=new T.BufferGeometry(), ix=[], i, j; WV.nu=nu; WV.nA=nA; WV.nB=nB; WV.nC=nC;
-  geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n*3), 3)); geo.setAttribute("color", new T.BufferAttribute(new Float32Array(n*3), 3)); geo.setAttribute("uv", new T.BufferAttribute(new Float32Array(n*2), 2)); geo.setAttribute("glow", new T.BufferAttribute(new Float32Array(n), 1));
+/* la vague est une seule nappe : dos, crête, dessus de la lèvre, pointe, dessous de la lèvre (plafond du tube), face, creux.
+   Rendu d'eau par pixel : couleur selon l'épaisseur d'eau traversée par la lumière, reflet du ciel, écume en dentelle, lèvre déchiquetée. */
+function wvBuild(){ var nA=12, nB=14, nC=14, nD=26, nu=nA+nB+nC+nD, nx=WV.nx, n=(nx+1)*(nu+1), geo=new T.BufferGeometry(), ix=[], i, j; WV.nu=nu; WV.nA=nA; WV.nB=nB; WV.nC=nC;
+  geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n*3), 3)); geo.setAttribute("wa", new T.BufferAttribute(new Float32Array(n*4), 4)); geo.setAttribute("uv", new T.BufferAttribute(new Float32Array(n*2), 2)); geo.setAttribute("wt", new T.BufferAttribute(new Float32Array(n), 1));
   for(i=0;i<nx;i++) for(j=0;j<nu;j++){ var a=i*(nu+1)+j, b=a+nu+1; ix.push(a, b, a+1, a+1, b, b+1); } geo.setIndex(ix);
   WV.us=[]; WV.pj=[]; for(j=0;j<=nu;j++){ var u=0, p=0; if(j<=nA){ u=-WV.Wb*Math.pow(1-j/nA, 1.6); p=u; } else if(j<=nA+nB) p=(j-nA)/nB*11; else if(j<=nA+nB+nC) p=11+(j-nA-nB)/nC*11; else { u=1+(WV.Wf+7)*Math.pow((j-nA-nB-nC)/nD, 1.7); p=22+u; } WV.us.push(u); WV.pj.push(p); }
-  var mat=new T.MeshPhysicalMaterial({ vertexColors:true, roughness:0.2, metalness:0, clearcoat:0.7, clearcoatRoughness:0.15, envMapIntensity:0.8, side:T.DoubleSide, normalMap:wvTex(), normalScale:new T.Vector2(0.28, 0.28) });
-  mat.onBeforeCompile=function(sh){ sh.vertexShader="attribute float glow;\nvarying float vGlow;\n"+sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vGlow=glow;"); sh.fragmentShader="varying float vGlow;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*vGlow;"); }; /* la lumière traverse la lèvre : elle s'éclaire de l'intérieur */
+  var mat=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:{ uSun:{ value:SUN }, uT:uT },
+    vertexShader:"attribute vec4 wa; attribute float wt; varying vec3 vP, vN; varying vec4 vA; varying vec2 vU; varying float vT; void main(){ vec4 wp=modelMatrix*vec4(position,1.); vP=wp.xyz; vN=normal; vA=wa; vU=uv; vT=wt; gl_Position=projectionMatrix*viewMatrix*wp; }",
+    fragmentShader:[ "uniform float uT; varying vec3 vP, vN; varying vec4 vA; varying vec2 vU; varying float vT;", GL_SKY, GL_NOISE,
+     "void main(){ if(vT<-0.5) discard; if(vT>0.02 && fb(vec2(vU.x*1.7, uT*1.2))*1.25+0.12<vT) discard;", /* pointe de la lèvre : franges et gouttes */
+     " vec3 V=normalize(cameraPosition-vP); vec3 N=normalize(vN); if(dot(N,V)<0.) N=-N;",
+     " float fn=fb(vec2(vU.x*0.45, vU.y*0.35+uT*0.5)), fn2=vn(vec2(vU.x*2.2, vU.y*1.6+uT*1.5));",
+     " float fo=smoothstep(0.40,0.62, vA.x*1.3+(fn-0.5)*0.95*(1.-vA.x*0.55)+(fn2-0.5)*0.28);",
+     " float st=smoothstep(0.66,0.82, fb(vec2(vU.x*1.4, vU.y*0.06+uT*0.12)))*vA.w; fo=max(fo, st*0.45);", /* veines d'écume étirées vers la crête */
+     " vec2 q=vec2(vU.x*0.55, vU.y*0.32+uT*0.45); float e=0.3, n0=vn(q)+0.5*vn(q*2.7); vec2 gb=vec2(vn(q+vec2(e,0.))+0.5*vn((q+vec2(e,0.))*2.7)-n0, vn(q+vec2(0.,e))+0.5*vn((q+vec2(0.,e))*2.7)-n0);",
+     " float dv=length(cameraPosition-vP); N=normalize(N+vec3(gb.x, gb.y*0.5, gb.y)*0.34*(1.-fo)*clamp(40./dv,0.25,1.));",
+     " vec3 body=mix("+g3(SP.deep)+"*0.9, vec3(0.012,0.21,0.23), smoothstep(0.,0.8,vA.z));",
+     " float back=0.40+0.60*pow(max(dot(V.xz,-normalize(uSun.xz)),0.),2.); body=mix(body, vec3(0.045,0.50,0.43), clamp(vA.y*(0.55+0.65*back),0.,1.));", /* eau mince : la lumière passe au travers */
+     " float fr=0.02+0.98*pow(1.-max(dot(N,V),0.),5.); vec3 R=reflect(-V,N); R.y=abs(R.y)+0.02; R=normalize(R); float sp=max(dot(R,uSun),0.);",
+     " vec3 refl=skyCol(R)*0.9+vec3(1.,0.92,0.78)*(pow(sp,400.)*9.+pow(sp,60.)*0.3); vec3 col=mix(body, refl, fr*(1.-0.45*vA.y));",
+     " float dl=max(dot(N,uSun),0.); float fsh=smoothstep(0.25,0.75,fb(vec2(vU.x*0.22+3., vU.y*0.2+uT*0.35))); vec3 fc=(vec3(0.50,0.62,0.72)*(0.60+0.30*N.y)+vec3(1.,0.95,0.86)*dl*0.48)*(0.56+0.34*fsh+0.30*fn2);",
+     " col=mix(col, fc, fo); gl_FragColor=vec4(col,1.);", GL_OUT, "}" ].join("\n") });
   WV.m=new T.Mesh(geo, mat); WV.m.frustumCulled=false; WV.m.visible=false; WV.m.castShadow=true; scene.add(WV.m);
   var v=document.createElement("div"); v.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,0) 34%,rgba(0,26,30,.55) 72%,rgba(0,10,14,.92) 100%)"; document.body.appendChild(v); WV.vg=v; }
 function wvN(a, b){ return Math.sin(a*1.31+b*0.7)*0.5+Math.sin(a*0.47-b*1.9+1.7)*0.3+Math.sin(a*2.9+b*3.3)*0.2; }
 function wvDraw(){ if(!WV.m){ if(!WV.act) return; wvBuild(); } WV.m.visible=!!WV.act; if(WV.vg) WV.vg.style.opacity=WV.act ? ((S.tbK||0)*0.85).toFixed(2) : "0"; if(!WV.act) return;
-  var G=WV.m.geometry, pa=G.attributes.position.array, ca=G.attributes.color.array, ua=G.attributes.uv.array, ga=G.attributes.glow.array, nx=WV.nx, nu=WV.nu, nA=WV.nA, nB=WV.nB, nC=WV.nC, i, j, o=0, o2=0, og=0, x0=Math.round(S.x/WV.DX)*WV.DX-nx*WV.DX*0.5, tt=time;
-  for(i=0;i<=nx;i++){ var x=x0+i*WV.DX, br=wvBr(x), edge=Math.min(1, Math.min(i, nx-i)/14); edge=edge*edge*(3-2*edge); var swell=1+0.07*Math.sin(x*0.05+tt*0.4), H=WV.H*edge*swell, Hb=H*(1-0.55*br), c=wvC(x)*edge*Math.min(1, WV.H/6), bm=c*1.62*(1+0.06*wvN(x*0.33, tt*1.4)), Ru=H*1.05*(0.35+0.65*c), Ry=Hb*0.86, th0=Hb*0.105, base=0.5*edge-(1-edge)*0.8;
-    for(j=0;j<=nu;j++, o+=3, o2+=2, og++){ var py, pz, r, g, b, w=0, gl=0;
+  var G=WV.m.geometry, pa=G.attributes.position.array, wa=G.attributes.wa.array, ua=G.attributes.uv.array, ta=G.attributes.wt.array, nx=WV.nx, nu=WV.nu, nA=WV.nA, nB=WV.nB, nC=WV.nC, i, j, o=0, o2=0, o4=0, og=0, x0=Math.round(S.x/WV.DX)*WV.DX-nx*WV.DX*0.5, tt=time;
+  for(i=0;i<=nx;i++){ var x=x0+i*WV.DX, br=wvBr(x), edge=Math.min(1, Math.min(i, nx-i)/14); edge=edge*edge*(3-2*edge); var swell=1+0.07*Math.sin(x*0.05+tt*0.4)+0.03*Math.sin(x*0.19-tt*0.7), H=WV.H*edge*swell, Hb=H*(1-0.55*br), c=wvC(x)*edge*Math.min(1, WV.H/6), bm=c*1.66*(1+0.07*wvN(x*0.33, tt*1.4)), Ru=H*1.05*(0.35+0.65*c)*(1+0.05*wvN(x*0.21+3, tt*0.9)), Ry=Hb*0.86, th0=Hb*0.105, base=0.5*edge-(1-edge)*0.8;
+    for(j=0;j<=nu;j++, o+=3, o2+=2, o4+=4, og++){ var py, pz, w=0, thin=0, hf=0, sk=0, tip=0;
       if(j<=nA || j>nA+nB+nC){ var u=WV.us[j], f=wvF(u), hh=H*f*(1-0.55*br);
-        if(br>0){ var fb=(u>-10 && u<WV.Wf+8) ? Math.max(0, 1-Math.abs(u-5)/(WV.Wf+2)) : 0, boil=0.55+0.45*wvN(x*0.55+tt*2.2, u*0.6-tt*3.1); hh=hh*(1-br*0.25)+br*fb*H*0.30*boil; w=Math.max(w, br*Math.min(1, fb*2.2)); }
-        if(f>0.86 && br<1) w=Math.max(w, (f-0.86)*7*(0.6+0.4*wvN(x*1.9, tt*4))*(1-0.8*c)); /* crête qui fume */
-        var streak=Math.pow(Math.max(0, wvN(x*0.9+u*0.12, u*0.05+tt*0.2)), 3)*(u>0 ? f*0.30 : 0.08*f); w=Math.min(1, Math.max(w, streak)); /* veines d'écume qui remontent la face */
-        var gg=u>0 ? Math.pow(f, 0.75) : f*0.45, glow=u>0 ? c*f*0.16 : 0, ins=(u>0 && u<Ru) ? c*(1-u/Ru) : 0, ao=1-0.5*ins; /* sous la lèvre : la face s'assombrit et prend le vert du plafond */
-        py=(j===0 || j===nu) ? -0.8 : hh+0.5*Math.min(1, f*30)*edge-(1-edge)*0.8; pz=WV.z-u; gl=ins*0.22;
-        r=(0.004+0.02*gg+0.06*glow)*ao; g=(0.05+0.20*gg+0.22*glow)*ao+0.06*ins; b=(0.10+0.17*gg+0.12*glow)*ao+0.03*ins; }
-      else { var outer=j<=nA+nB, s=outer ? (j-nA)/nB : 1-(j-nA-nB)/nC, be=s*bm, sb=Math.sin(be), cb=Math.cos(be), ul=Ru*sb, yl=Hb-Ry*(1-cb)+s*s*c*0.7*wvN(x*1.7+tt*2, tt*3+s);
-        if(!outer){ var th=th0*Math.pow(1-s, 0.7)+0.14*c; ul+=1-s-th*sb; yl-=th*cb; }
-        py=Math.max(0.2, yl)+base; pz=WV.z-ul; var tip=s>0.7 ? (s-0.7)/0.3 : 0; w=Math.max(c*tip*tip*(3-2*tip), br);
-        if(outer){ r=0.012+0.03*s; g=0.14+0.20*s; b=0.19+0.17*s; gl=0.05*s*c; w=Math.max(w, (1-s)*(1-0.8*c)*0.9*(0.6+0.4*wvN(x*1.9, tt*4))); }
-        else { r=0.02+0.10*s; g=0.26+0.42*s; b=0.27+0.25*s; gl=(0.30+0.60*s)*c; w=Math.max(w, Math.pow(Math.max(0, wvN(x*0.8+s*3, s*2-tt*1.5)), 3)*0.5*c); }
-        w=Math.min(1, w); gl*=1-0.6*w; }
-      pa[o]=x; pa[o+1]=py; pa[o+2]=pz; ca[o]=r*(1-w)+0.80*w; ca[o+1]=g*(1-w)+0.84*w; ca[o+2]=b*(1-w)+0.86*w; ga[og]=gl; ua[o2]=x*0.031+WV.pj[j]*0.011; ua[o2+1]=WV.pj[j]*0.043+tt*0.07; } }
-  G.attributes.position.needsUpdate=true; G.attributes.color.needsUpdate=true; G.attributes.uv.needsUpdate=true; G.attributes.glow.needsUpdate=true; G.computeVertexNormals(); }
+        if(br>0){ var fb=(u>-10 && u<WV.Wf+8) ? Math.max(0, 1-Math.abs(u-5)/(WV.Wf+2)) : 0, boil=0.5+0.5*wvN(x*0.55+tt*2.2, u*0.6-tt*3.1)+0.22*wvN(x*1.9-tt*3, u*1.7+tt*2.4); hh=hh*(1-br*0.25)+br*fb*H*0.32*boil; w=Math.max(w, br*Math.min(1, fb*2.4)*0.63); }
+        if(f>0.86 && br<1) w=Math.max(w, (f-0.86)*6*(0.6+0.4*wvN(x*1.9, tt*4))*(1-0.85*c)); /* crête qui fume */
+        var ins=(u>0 && u<Ru) ? c*(1-u/Ru) : 0; /* sous la lèvre : plus sombre, teinté par le plafond */
+        py=(j===0 || j===nu) ? -0.8 : hh+0.5*Math.min(1, f*30)*edge-(1-edge)*0.8; pz=WV.z-u;
+        thin=u>0 ? Math.pow(f, 1.2)*0.72*(1-0.35*ins)+ins*0.16 : f*f*0.30; hf=(u>0 ? Math.pow(f, 0.6) : f*0.5)*(1-0.55*ins); sk=u>0 ? Math.min(1, f*1.6)*(1-br)*(1-0.85*ins) : 0.12*f; tip=-(1-Math.min(1, f*25)); }
+      else { var outer=j<=nA+nB, s=outer ? (j-nA)/nB : 1-(j-nA-nB)/nC, be=s*bm, sb=Math.sin(be), cb=Math.cos(be), ul=Ru*sb, yl=Hb-Ry*(1-cb)+s*s*c*0.8*wvN(x*1.7+tt*2, tt*3+s);
+        if(!outer){ var th=th0*Math.pow(1-s, 0.7)+0.10*c; ul+=1-s-th*sb; yl-=th*cb; }
+        py=Math.max(0.2, yl)+base; pz=WV.z-ul; tip=c*Math.max(0, (s-0.55)/0.45); w=Math.max(c*Math.max(0, (s-0.72)/0.28)*0.9, br);
+        if(outer){ thin=0.12+0.50*s*s; hf=0.9; sk=0.35; w=Math.max(w, (1-s)*(1-0.85*c)*0.8*(0.6+0.4*wvN(x*1.9, tt*4))); }
+        else { thin=0.24+0.50*s; hf=0.85; sk=0.35*c; } }
+      pa[o]=x; pa[o+1]=py; pa[o+2]=pz; wa[o4]=Math.min(1, w); wa[o4+1]=thin; wa[o4+2]=hf; wa[o4+3]=sk; ta[og]=tip; ua[o2]=x; ua[o2+1]=WV.pj[j]; } }
+  G.attributes.position.needsUpdate=true; G.attributes.wa.needsUpdate=true; G.attributes.uv.needsUpdate=true; G.attributes.wt.needsUpdate=true; G.computeVertexNormals(); }
 function waveStart(){ WV.act=1; WV.n++; WV.cx=S.x; WV.z=S.z+95; WV.lb=S.x+75; WV.t=0; WV.H=0; WV.ws=0; WV.lost=0; say("🌊 "+WT.w+" "+WV.n+" / 3", false, 1.6); S.wvTip=0; }
 function waveDone(msg){ var pts=Math.round(WV.lost ? WV.ws*0.5 : WV.ws); WV.sc+=pts; WV.rows.push({ n:WT.w+" "+WV.n, t:pts, me:0 }); WV.act=0; WV.gap=3.6; S.wvOn=0; if(msg) say(msg, true, 1.6); if(WV.n<3){ WV.tp=1; } }
 function waveRules(dt){ if(!WV.act){ S.tbK=0; S.tbS=0; S.tbT=0; WV.gap-=dt; if(WV.tp && WV.gap<2.2 && !S.fall){ WV.tp=0; S.x=14; S.z=231; S.px=S.x; S.pz=S.z; S.yaw=Math.PI/2; S.hd=S.yaw; S.v=Math.min(S.v, 5); S.roll=0; S.rv=0; camPos.set(S.x+9, 3.2, S.z+1); say(WT.nx, true, 1.4); }
