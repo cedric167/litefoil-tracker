@@ -103,7 +103,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="ink" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0;transition:opacity .35s"></canvas><canvas id="c"></canvas>
 <div class="hud" id="top"><div id="chrono">0:00.00</div><div id="gate"></div></div>
 <svg class="hud" id="arrow" viewBox="0 0 54 54"><path d="M27 5 L46 44 L27 35 L8 44 Z" fill="#35e0d0" stroke="#04202a" stroke-width="2" stroke-linejoin="round"/></svg>
 <div class="hud" id="msg"></div>
@@ -123,6 +123,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="mbtn gold" id="hm2"><span><i>🏆</i><b id="h2t"></b><em id="h2d"></em></span></button>
   <button class="mbtn red" id="hm4"><span><i>💥</i><b id="h4t"></b><em id="h4d"></em></span></button>
   <button class="mbtn blue" id="hm6"><span><i>🌊</i><b id="h6t"></b><em id="h6d"></em></span></button>
+  <button class="mbtn red" id="hm8"><span><i>👑</i><b id="h8t"></b><em id="h8d"></em></span></button>
   <button class="mbtn blue" id="hm7"><span><i>🏃</i><b id="h7t"></b><em id="h7d"></em></span></button>
   <button class="mbtn" id="hm5" style="border-left-color:#b48cff"><span><i>🛠</i><b id="h5t"></b><em id="h5d"></em></span></button>
   <button class="mbtn blue" id="hm3"><span><i>👥</i><b id="h3t"></b><em id="h3d"></em></span></button>
@@ -174,6 +175,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=56"></script>
+<script src="jeu.js?v=57"></script>
 </body>
 </html>
