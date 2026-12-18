@@ -274,11 +274,20 @@ function skAttach(g){ var SKA=SKS[g.userData.skKey||"m"]; if(!SKA || g.userData.
       var m=new T.SkinnedMesh(pt.geo, mt); m.bind(skel, new T.Matrix4()); m.frustumCulled=false; m.castShadow=true; hold.add(m); });
   hold.scale.setScalar(sk.s); g.add(hold); (g.userData.old||[]).forEach(function(o){ o.visible=false; }); g.userData.sk=sk; if(g.userData.lastPose) g.userData.pose.apply(null, g.userData.lastPose); }
 var skV={ up:new T.Vector3(), le:new T.Vector3(), fw:new T.Vector3(), a:new T.Vector3(), b:new T.Vector3(), c:new T.Vector3(), m:new T.Matrix4(), qT:new T.Quaternion(), qH:new T.Quaternion(), q:new T.Quaternion(), ba:new T.Quaternion(), co:new T.Vector3(), yp:new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI) };
-function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.bones.length, i, p, pass;
+/* course à pied : animations de marche et de course livrées avec le personnage, mélangées selon la vitesse */
+var CLIPS={}, skC={ a:new T.Quaternion(), b:new T.Quaternion(), c:new T.Quaternion(), y:new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI) };
+function clipQ(C, nm, u, out){ var arr=C.q[nm], f=(u-Math.floor(u))*(C.n-1), i0=Math.min(C.n-2, Math.floor(f)); skC.c.fromArray(arr, i0*4); out.fromArray(arr, i0*4+4); skC.c.slerp(out, f-i0); return out.copy(skC.c); }
+function clipH(C, k, u){ var arr=C[k], f=(u-Math.floor(u))*(C.n-1), i0=Math.min(C.n-2, Math.floor(f)); return arr[i0]+(arr[i0+1]-arr[i0])*(f-i0); }
+function skClip(sk, CL, rn){ var W=CL.walk, R=CL.run, n=sk.bones.length, i, p, q=skC.a, q2=skC.b;
+  if(CL.i0==null){ var tl=W.q.thigh_l, tr=W.q.thigh_r, best=1e9; CL.i0=0; for(i=0;i<W.n-1;i++){ var dd=Math.abs(tl[i*4]-tr[i*4])+Math.abs(tl[i*4+3]-tr[i*4+3]); if(dd<best){ best=dd; CL.i0=i/(W.n-1); } } }
+  for(i=0;i<n;i++){ var nm=sk.names[i]; p=sk.par[i]; if(W.q[nm]){ clipQ(W, nm, CL.i0, q); clipQ(W, nm, rn.pw, q2); q.slerp(q2, rn.wm); clipQ(R, nm, rn.pr, q2); q.slerp(q2, rn.wr); } else q.copy(sk.Lq[i]);
+    if(p<0){ if(nm==="pelvis"){ sk.Wq[i].multiplyQuaternions(skC.y, q); var hy=clipH(W, "hy", CL.i0); hy+=(clipH(W, "hy", rn.pw)-hy)*rn.wm; hy+=(clipH(R, "hy", rn.pr)-hy)*rn.wr; sk.Wp[i].set(0, hy, 0); } else { sk.Wq[i].copy(sk.R0[i]); sk.Wp[i].copy(sk.P0[i]); } continue; }
+    sk.Wq[i].multiplyQuaternions(sk.Wq[p], q); sk.Wp[i].copy(sk.Lp[i]).applyQuaternion(sk.Wq[p]).add(sk.Wp[p]); } }
+function skPose(g, J, U, hd, rem, rn){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.bones.length, i, p, pass;
   V.up.subVectors(J.N, J.P).normalize(); V.le.subVectors(J.SF, J.SB).normalize(); V.fw.crossVectors(V.le, V.up).normalize(); V.le.crossVectors(V.up, V.fw); V.m.makeBasis(V.le, V.up, V.fw); V.qT.setFromRotationMatrix(V.m);
   V.a.copy(U).normalize(); V.b.set(0, 0, -0.75).addScaledVector(V.fw, 0.5); V.c.crossVectors(V.a, V.b).normalize(); V.b.crossVectors(V.c, V.a); V.m.makeBasis(V.c, V.a, V.b); V.qH.setFromRotationMatrix(V.m);
-  V.co.set(0, 0, 0);
-  for(pass=0;pass<2;pass++){
+  V.co.set(0, 0, 0); var CL=rn && CLIPS[g.userData.skKey||"m"]; if(CL) skClip(sk, CL, rn);
+  for(pass=CL ? 2 : 0;pass<2;pass++){
     for(i=0;i<n;i++){ p=sk.par[i]; if(p<0){ if(sk.names[i]==="pelvis"){ sk.Wq[i].multiplyQuaternions(V.qT, sk.R0[i]); sk.Wp[i].copy(J.P).multiplyScalar(k).add(V.co); } else { sk.Wq[i].copy(sk.R0[i]); sk.Wp[i].copy(sk.P0[i]); } continue; } /* squelette sans os racine : le bassin est posé directement */
       sk.Wp[i].copy(sk.Lp[i]).applyQuaternion(sk.Wq[p]).add(sk.Wp[p]); if(sk.names[i]==="pelvis") sk.Wp[i].copy(J.P).multiplyScalar(k).add(V.co);
       var kd=sk.kind[i]; if(kd===1) sk.Wq[i].multiplyQuaternions(V.qT, sk.R0[i]); else if(kd===2) sk.Wq[i].multiplyQuaternions(V.qH, sk.R0[i]);
@@ -288,7 +297,7 @@ function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.b
   for(i=0;i<n;i++){ p=sk.par[i]; if(p<0){ if(sk.names[i]==="pelvis"){ sk.bones[i].quaternion.copy(sk.Wq[i]); sk.bones[i].position.copy(sk.Wp[i]); } continue; } V.q.copy(sk.Wq[p]).invert(); sk.bones[i].quaternion.multiplyQuaternions(V.q, sk.Wq[i]); if(sk.names[i]==="pelvis") sk.bones[i].position.copy(sk.Wp[i]).sub(sk.Wp[p]).applyQuaternion(V.q); }
   i=sk.ix.Head; hd.position.set(0, 0.105, 0.02).applyQuaternion(V.qH).add(sk.Wp[i]).multiplyScalar(sk.s); hd.quaternion.multiplyQuaternions(V.qH, V.yp);
   rem.position.copy(sk.Wp[sk.ix.hand_r]).multiplyScalar(sk.s); }
-[["m", "rider2", 0.917], ["f", "rider3", 0.923]].forEach(function(MD){ var mKey=MD[0], mDir=MD[1]; if(!window.fetch) return; Promise.all([fetch(mDir+"/corps.gltf").then(function(r){ if(!r.ok) throw 0; return r.json(); }), fetch(mDir+"/corps.bin").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })]).then(function(R){ var j=R[0], dv=new DataView(R[1]);
+[["m", "rider2", 0.917], ["f", "rider3", 0.923]].forEach(function(MD){ var mKey=MD[0], mDir=MD[1]; if(!window.fetch) return; fetch(mDir+"/course.json").then(function(r){ return r.ok ? r.json() : null; }).then(function(c){ if(c && c.run && c.walk) CLIPS[mKey]=c; }).catch(function(){}); Promise.all([fetch(mDir+"/corps.gltf").then(function(r){ if(!r.ok) throw 0; return r.json(); }), fetch(mDir+"/corps.bin").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })]).then(function(R){ var j=R[0], dv=new DataView(R[1]);
   function acc(ai){ var a=j.accessors[ai], bv=j.bufferViews[a.bufferView], nc={ SCALAR:1, VEC2:2, VEC3:3, VEC4:4, MAT4:16 }[a.type], ct=a.componentType, sz=ct===5126 || ct===5125 ? 4 : ct===5123 ? 2 : 1, st=bv.byteStride||nc*sz, o0=(bv.byteOffset||0)+(a.byteOffset||0), out=ct===5126 ? new Float32Array(a.count*nc) : ct===5125 ? new Uint32Array(a.count*nc) : new Uint16Array(a.count*nc), x, c;
     for(x=0;x<a.count;x++) for(c=0;c<nc;c++){ var o=o0+x*st+c*sz; out[x*nc+c]=ct===5126 ? dv.getFloat32(o, true) : ct===5125 ? dv.getUint32(o, true) : ct===5123 ? dv.getUint16(o, true) : dv.getUint8(o); } return { a:out, n:nc, ct:ct, norm:!!a.normalized }; }
   var TL=new T.TextureLoader(); function tex(u, srgb){ var t=TL.load(mDir+"/"+u); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; if(srgb) t.encoding=T.sRGBEncoding; return t; }
@@ -305,7 +314,7 @@ function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.b
   function legFix(geo, idx){ var P=geo.attributes.position, SI=geo.attributes.skinIndex.array, SW=geo.attributes.skinWeight.array, n=P.count, side=new Int8Array(n), i, k, re=/^(thigh|calf|foot|ball)_([lr])$/, mir={}, cnt=[0, 0];
     jn0.forEach(function(nm, a){ var m=re.exec(nm); if(m) mir[a]=jn0.indexOf(m[1]+"_"+(m[2]==="l" ? "r" : "l")); });
     for(i=0;i<n;i++){ var wl=0, wr=0; for(k=0;k<4;k++){ var m=re.exec(jn0[SI[i*4+k]]||""); if(m){ if(m[2]==="l") wl+=SW[i*4+k]; else wr+=SW[i*4+k]; } } if(wl+wr<0.02) continue;
-      var x=P.getX(i), sd=Math.abs(x)>0.012 ? (x>0 ? 1 : -1) : (wl>=wr ? 1 : -1); if(P.getY(i)<0.86 && wl+wr>0.5) side[i]=sd;
+      var x=P.getX(i), sd=wl>wr*3 ? 1 : wr>wl*3 ? -1 : Math.abs(x)>0.004 ? (x>0 ? 1 : -1) : (wl>=wr ? 1 : -1); /* poids nets : on garde la jambe ; poids partagés : on tranche par le côté */ if(P.getY(i)<0.86 && wl+wr>0.5) side[i]=sd;
       for(k=0;k<4;k++){ var a=SI[i*4+k], m2=re.exec(jn0[a]||""); if(m2 && (m2[2]==="l" ? 1 : -1)!==sd && mir[a]>=0 && SW[i*4+k]>0){ SI[i*4+k]=mir[a]; cnt[0]++; } } }
     var out=[]; for(i=0;i<idx.length;i+=3){ var a0=side[idx[i]], b0=side[idx[i+1]], c0=side[idx[i+2]]; if((a0>0 || b0>0 || c0>0) && (a0<0 || b0<0 || c0<0)){ cnt[1]++; continue; } out.push(idx[i], idx[i+1], idx[i+2]); }
     (window.__lfLeg=window.__lfLeg||{})[mKey]=cnt; return n>65535 ? new Uint32Array(out) : new Uint16Array(out); }
@@ -372,7 +381,7 @@ function makeRider(){
     for(i=0;i<segs.length;i++){ s=segs[i]; d.subVectors(J[s.b], J[s.a]); var L=d.length(); s.m.position.copy(J[s.a]).addScaledVector(d, 0.5); if(s.t) s.m.quaternion.copy(qT); else s.m.quaternion.setFromUnitVectors(UP, d.normalize()); s.m.scale.set(s.sx, L/s.L, s.sz); }
     pel.position.copy(J.P); pel.quaternion.copy(qT); ch.position.lerpVectors(J.P, J.N, 0.72); ch.quaternion.copy(qT); belt.position.lerpVectors(J.P, J.N, 0.5); belt.quaternion.copy(qT);
     j1.position.copy(J.SF); j2.position.copy(J.SB); h1.position.copy(J.HF); h2.position.copy(J.HB); d.subVectors(J.HF, J.EF).normalize(); h1.quaternion.setFromUnitVectors(UP, d); h1.position.addScaledVector(d, -0.03); d.subVectors(J.HB, J.EB).normalize(); h2.quaternion.setFromUnitVectors(UP, d); h2.position.addScaledVector(d, -0.03); rem.position.copy(J.HB); rem.position.y+=0.02;
-    hd.position.copy(J.H); a.set(0,0,1); basis(J.U, a, hd.quaternion); if(g.userData.sk) skPose(g, J, J.U, hd, rem); };
+    hd.position.copy(J.H); a.set(0,0,1); basis(J.U, a, hd.quaternion); if(g.userData.sk) skPose(g, J, J.U, hd, rem, rn); };
   g.userData.mats={ su:suit2, ve:vest, he:white, sk:skin }; g.userData.pose(2); RIDERS.push(g); try{ skAttach(g); }catch(e){ g.userData.noSkin=1; } return g;
 }
 function shadows(o){ o.traverse(function(m){ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); return o; }
@@ -602,21 +611,26 @@ function triBuild(){ if(TRI.g) return; var g=new T.Group(), P=TRI.P, CX=TRI.CX, 
   var F=TRI.pts[TRI.pts.length-1], G0=TRI.pts[TRI.pts.length-2], alx=F[0]!==G0[0], pm=new T.MeshStandardMaterial({ color:0xf4f4f0, roughness:0.5 }), cc=document.createElement("canvas"); cc.width=128; cc.height=32; var cx2=cc.getContext("2d"); for(i=0;i<16;i++) for(j=0;j<4;j++){ cx2.fillStyle=(i+j)%2 ? "#10b9c0" : "#0c1014"; cx2.fillRect(i*8, j*8, 8, 8); }
   var ach=new T.Group(), p1=new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 5.4, 10), pm), p2=p1.clone(), bn=new T.Mesh(new T.BoxGeometry(11.4, 1.3, 0.25), new T.MeshBasicMaterial({ map:new T.CanvasTexture(cc) })); p1.position.set(-5.6, 2.7, 0); p2.position.set(5.6, 2.7, 0); bn.position.set(0, 4.9, 0); ach.add(p1, p2, bn); ach.position.set(CX+F[0]*P, GY, CZ+F[1]*P); ach.rotation.y=alx ? Math.PI/2 : 0; g.add(ach);
   /* voitures : elles roulent sur la chaussée, le trottoir est à l'abri */
-  var cb=new T.BoxGeometry(1.8, 0.62, 4.2), ck=new T.BoxGeometry(1.6, 0.56, 2.1), cw=new T.CylinderGeometry(0.33, 0.33, 0.24, 12); cw.rotateZ(Math.PI/2); var glass=new T.MeshStandardMaterial({ color:0x1b2630, roughness:0.25, metalness:0.4 }), tyre=new T.MeshStandardMaterial({ color:0x15161a, roughness:0.9 }), cols=[0xd8402f, 0xf2c230, 0xf4f4f0, 0x2c6fd6, 0x2c2f36, 0x3aa655, 0xe86fb0, 0xf08a24];
-  for(i=0;i<14;i++){ var cg=new T.Group(), b1m=new T.Mesh(cb, new T.MeshStandardMaterial({ color:cols[i%cols.length], roughness:0.35, metalness:0.3 })), k1=new T.Mesh(ck, glass); b1m.position.y=0.62; k1.position.set(0, 1.18, 0.2); cg.add(b1m, k1); [[-0.9, -1.3], [0.9, -1.3], [-0.9, 1.3], [0.9, 1.3]].forEach(function(wp){ var wm2=new T.Mesh(cw, tyre); wm2.position.set(wp[0], 0.33, wp[1]); cg.add(wm2); });
-    var c={ ax:i%2, k:[0, 2, 4, 1, 2, 3, 4][i%7], dir:i%4<2 ? 1 : -1, t:(i*53)%350, v:6+(i%5)*1.1, m:cg }; cg.rotation.y=c.ax===0 ? (c.dir>0 ? Math.PI : 0) : (c.dir>0 ? -Math.PI/2 : Math.PI/2); cg.traverse(function(o){ if(o.isMesh) o.castShadow=true; }); g.add(cg); TRI.cars.push(c); }
+  function prof(pts, w){ var sh=new T.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for(var n=1;n<pts.length;n++){ var p=pts[n]; if(p.length===4) sh.quadraticCurveTo(p[0], p[1], p[2], p[3]); else sh.lineTo(p[0], p[1]); } sh.closePath(); var eg=new T.ExtrudeGeometry(sh, { depth:w, bevelEnabled:true, bevelSize:0.07, bevelThickness:0.07, bevelSegments:3, curveSegments:10 }); eg.translate(0, 0, -w/2); eg.rotateY(-Math.PI/2); return eg; }
+  var cb=prof([[-2.02, 0.34], [-2.08, 0.5, -2.02, 0.7], [-1.9, 0.82, -1.0, 0.9], [-0.9, 0.93], [1.6, 0.96], [1.95, 0.95, 2.02, 0.84], [2.06, 0.6, 2.0, 0.34]], 1.62), ck=prof([[-0.98, 0.9], [-0.42, 1.34], [-0.3, 1.4, 0.2, 1.41], [0.85, 1.4, 1.0, 1.34], [1.62, 0.93]], 1.34), cr=new T.BoxGeometry(1.3, 0.05, 1.15), cw=new T.CylinderGeometry(0.34, 0.34, 0.24, 18); cw.rotateZ(Math.PI/2); var chb=new T.CylinderGeometry(0.2, 0.2, 0.26, 14); chb.rotateZ(Math.PI/2); var cl=new T.BoxGeometry(0.34, 0.13, 0.06), cbp=new T.BoxGeometry(1.7, 0.16, 0.1), csh=new T.PlaneGeometry(2.1, 4.5); csh.rotateX(-Math.PI/2);
+  var glass=new T.MeshStandardMaterial({ color:0x18242e, roughness:0.12, metalness:0.6 }), tyre=new T.MeshStandardMaterial({ color:0x141518, roughness:0.9 }), hubM=new T.MeshStandardMaterial({ color:0xc9ccd0, roughness:0.35, metalness:0.7 }), hl=new T.MeshBasicMaterial({ color:0xfff3c8 }), tl2=new T.MeshBasicMaterial({ color:0xd81f1f }), bpM=new T.MeshStandardMaterial({ color:0x202226, roughness:0.7 }), shM=new T.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:0.28, depthWrite:false }), cols=[0xb3261e, 0xe0b422, 0xe9e9e4, 0x1f5fbf, 0x23262c, 0x2f8a47, 0x8a8f96, 0xd9731c, 0x0f6f78, 0x6b1f2a];
+  for(i=0;i<12;i++){ var cg=new T.Group(), paint=new T.MeshPhysicalMaterial({ color:cols[i%cols.length], roughness:0.3, metalness:0.35, clearcoat:0.8, clearcoatRoughness:0.2 }), b1m=new T.Mesh(cb, paint), k1=new T.Mesh(ck, glass), rf=new T.Mesh(cr, paint), sd=new T.Mesh(csh, shM); rf.position.set(0, 1.44, 0.28); sd.position.y=0.03; cg.add(b1m, k1, rf, sd);
+    [[-0.78, -1.3], [0.78, -1.3], [-0.78, 1.28], [0.78, 1.28]].forEach(function(wp){ var wm2=new T.Mesh(cw, tyre), hb=new T.Mesh(chb, hubM); wm2.position.set(wp[0], 0.34, wp[1]); hb.position.copy(wm2.position); cg.add(wm2, hb); });
+    [[-0.55, -2.12, hl], [0.55, -2.12, hl], [-0.55, 2.1, tl2], [0.55, 2.1, tl2]].forEach(function(lp){ var lm=new T.Mesh(cl, lp[2]); lm.position.set(lp[0], 0.7, lp[1]); cg.add(lm); }); var bp1=new T.Mesh(cbp, bpM), bp2=new T.Mesh(cbp, bpM); bp1.position.set(0, 0.42, -2.1); bp2.position.set(0, 0.42, 2.08); cg.add(bp1, bp2);
+    var c={ ax:i%2, k:[0, 2, 4, 1, 2, 3, 4][i%7], dir:i%4<2 ? 1 : -1, t:(i*53)%350, v:6+(i%5)*1.1, m:cg }; cg.rotation.y=c.ax===0 ? (c.dir>0 ? Math.PI : 0) : (c.dir>0 ? -Math.PI/2 : Math.PI/2); b1m.castShadow=true; k1.castShadow=true; g.add(cg); TRI.cars.push(c); }
   TRI.g=g; scene.add(g); }
 function triMarks(){ TRI.bea.forEach(function(b, n){ b.visible=(n===TRI.ci-1); }); }
-function triGo(){ triBuild(); TRI.run=1; TRI.t1=S.t; TRI.ci=1; TRI.ph=0; TRI.amp=0; TRI.stun=1.3; TRI.inv=4; TRI.g.visible=true; triMarks();
+function triGo(){ triBuild(); TRI.run=1; TRI.t1=S.t; TRI.ci=1; TRI.tap=9; TRI.wm=0; TRI.wr=0; TRI.ph=0; TRI.amp=0; TRI.stun=1.3; TRI.inv=4; TRI.g.visible=true; triMarks();
   S.x=TRI.CX-5.6; S.z=TRI.CZ+3; S.px=S.x; S.pz=S.z; S.yaw=Math.PI; S.hd=S.yaw; S.v=0; S.roll=0; S.rv=0; S.hgt=0; S.jy=0; S.thr=0; S.steer=0; S.pitch=0; S.u=2; S.fall=0; S.boost=0; S.rear=0; S.tk=0; tThr=0; thrId=null;
   camPos.set(S.x, TRI.GY+3, S.z-8); camLook.set(S.x, TRI.GY+1.2, S.z+6); $("bJump").hidden=true; $("bRear").hidden=true; $("bRun").textContent=TT.btn; $("bRun").hidden=false; document.body.classList.add("intri"); say(TT.go, true, 2.4); ding(988); }
-function triTap(){ if(!TRI.run || S.st!=="run" || TRI.stun>0) return; S.v=Math.min(8.6, S.v+1.0); }
+function triTap(){ if(!TRI.run || S.st!=="run" || TRI.stun>0) return; S.v=Math.min(8.2, S.v+1.0); TRI.tap=0; }
+function triGait(dt){ var v=S.v, a, b; TRI.pw=(TRI.pw||0)+(0.5+0.28*v)*dt; TRI.pr=(TRI.pr||0)+(1.18+0.055*v)*dt; a=Math.max(0, Math.min(1, (v-0.12)/0.7)); b=Math.max(0, Math.min(1, (v-2.3)/1.6)); a=a*a*(3-2*a); b=b*b*(3-2*b); TRI.wm=(TRI.wm||0)+(a-(TRI.wm||0))*Math.min(1, dt*9); TRI.wr=(TRI.wr||0)+(b-(TRI.wr||0))*Math.min(1, dt*7); }
 function triHud(){ var P=TRI.P, c=TRI.pts[TRI.ci], dd=c ? Math.hypot(S.x-(TRI.CX+c[0]*P), S.z-(TRI.CZ+c[1]*P)) : 0, i; for(i=TRI.ci;i<TRI.pts.length-1;i++) dd+=Math.hypot(TRI.pts[i+1][0]-TRI.pts[i][0], TRI.pts[i+1][1]-TRI.pts[i][1])*P; return "🏃 "+Math.round(dd)+" m"; }
 function triStep(dt){ var P=TRI.P, i, st;
-  if(S.st!=="run"){ S.v*=Math.max(0, 1-dt*3); TRI.ph+=S.v*dt*2.1; TRI.amp+=(Math.min(1, S.v/6.5)-TRI.amp)*Math.min(1, dt*6); return; }
+  if(S.st!=="run"){ S.v=Math.max(0, S.v-9*dt); TRI.ph+=S.v*dt*2.1; TRI.amp+=(Math.min(1, S.v/6.5)-TRI.amp)*Math.min(1, dt*6); triGait(dt); return; }
   S.t+=dt; if(TRI.inv>0) TRI.inv-=dt; if(TRI.stun>0){ TRI.stun-=dt; S.v=0; }
   st=(keys.ArrowLeft||keys.KeyA ? 1 : 0)-(keys.ArrowRight||keys.KeyD ? 1 : 0); if(st===0) st=-(stId!=null ? tSteer : (S.tilt && S.tiltOk ? S.tv : 0));
-  S.steer+=(st-S.steer)*Math.min(1, dt*10); S.yaw+=S.steer*2.3*dt; S.hd=S.yaw; S.v=Math.max(0, S.v-(0.7+0.33*S.v)*dt);
+  S.steer+=(st-S.steer)*Math.min(1, dt*10); S.yaw+=S.steer*2.3*dt; S.hd=S.yaw; TRI.tap=(TRI.tap||0)+dt; S.v=Math.max(0, S.v-(TRI.tap>0.42 ? 11 : 0.7+0.33*S.v)*dt); /* plus d'appui : elle s'arrête tout de suite */
   S.px=S.x; S.pz=S.z; S.x-=Math.sin(S.yaw)*S.v*dt; S.z-=Math.cos(S.yaw)*S.v*dt;
   /* immeubles : on ne traverse pas les murs */
   var m=7.7, u=((S.x-TRI.CX)%P+P)%P, w=((S.z-TRI.CZ)%P+P)%P; if(u>m && u<P-m && w>m && w<P-m){ var du=Math.min(u-m, P-m-u), dw=Math.min(w-m, P-m-w); if(du<dw) S.x+=(u-m<P-m-u ? -(u-m) : P-m-u); else S.z+=(w-m<P-m-w ? -(w-m) : P-m-w); S.v*=Math.max(0, 1-dt*5); }
@@ -625,8 +639,8 @@ function triStep(dt){ var P=TRI.P, i, st;
   for(i=0;i<TRI.cars.length;i++){ var c=TRI.cars[i], cx, cz; c.t+=c.v*dt*c.dir; if(c.t>350) c.t-=350; if(c.t<0) c.t+=350; if(c.ax===0){ cx=TRI.CX+c.k*P-c.dir*2.2; cz=TRI.CZ-50+c.t; } else { cx=TRI.CX-50+c.t; cz=TRI.CZ+c.k*P+c.dir*2.2; } c.m.position.set(cx, TRI.GY, cz);
     var ca=Math.abs(c.ax===0 ? S.x-cx : S.z-cz), cl=Math.abs(c.ax===0 ? S.z-cz : S.x-cx); if(ca<1.35 && cl<2.7 && !(TRI.inv>0)){ TRI.stun=0.9; TRI.inv=2.4; S.v=0; say(TT.car, true, 1.3); beep(140, 0.4); } }
   var cp=TRI.pts[TRI.ci]; if(Math.hypot(S.x-(TRI.CX+cp[0]*P), S.z-(TRI.CZ+cp[1]*P))<6.5){ TRI.ci++; if(TRI.ci>=TRI.pts.length){ triEnd(); return; } ding(1175); triMarks(); }
-  TRI.ph+=S.v*dt*2.1; TRI.amp+=(Math.min(1, S.v/6.5)-TRI.amp)*Math.min(1, dt*8); }
-function triDraw(){ rig.position.set(S.x, TRI.GY, S.z); rig.rotation.set(0, S.yaw, 0); rider.visible=true; rider.position.set(0, 0, 0); rider.rotation.set(0, 0, 0); rider.scale.y=1; rider.userData.pose(2, 0, 0, time, 0, { ph:TRI.ph, a:TRI.amp }); }
+  TRI.ph+=S.v*dt*2.1; TRI.amp+=(Math.min(1, S.v/6.5)-TRI.amp)*Math.min(1, dt*8); triGait(dt); }
+function triDraw(){ rig.position.set(S.x, TRI.GY, S.z); rig.rotation.set(0, S.yaw, 0); rider.visible=true; rider.position.set(0, 0, 0); rider.rotation.set(0, 0, 0); rider.scale.y=1; rider.userData.pose(2, 0, 0, time, 0, { ph:TRI.ph, a:TRI.amp, pw:TRI.pw||0, pr:TRI.pr||0, wm:TRI.wm||0, wr:TRI.wr||0 }); }
 function triEnd(){ S.st="end"; var t=S.t, key="tri_"+SP.id+"_"+CFG.c, rec=+lget(key)||0, nr=!rec || t<rec, gain=40; if(nr){ rec=Math.round(t*100)/100; lset(key, rec); }
   $("eTitle").textContent=nr ? "🏆 "+TX.rec : TT.end; $("eTime").textContent=fmt(t); $("eMed").textContent=""; $("eBest").textContent=TT.rec+fmt(rec); $("eDuel").textContent=""; $("bDuel").hidden=true; $("bAgain").textContent=TX.again; S.cNext="";
   $("eRank").innerHTML=tableHtml([{ n:"🌊 "+TT.foil, t:TRI.t1, me:0 }, { n:"🏃 "+TT.runL, t:t-TRI.t1, me:0 }], function(r){ return fmt(r.t); }); COINS+=gain; try{ localStorage.setItem("lf.jeu.coins", COINS); }catch(e){} $("eCoin").textContent="+"+gain+" "+GT.cr+"  ·  "+COINS+" "+GT.cr; $("bRun").hidden=true; $("pEnd").hidden=false; ding(784); }
