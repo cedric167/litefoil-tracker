@@ -62,7 +62,7 @@ function g3(a){ return "vec3("+a[0].toFixed(3)+","+a[1].toFixed(3)+","+a[2].toFi
 var T=THREE, renderer, UP=new THREE.Vector3(0,1,0);
 try{ renderer=new T.WebGLRenderer({ canvas:$("c"), antialias:false, powerPreference:"high-performance" }); }catch(e){ fail(); return; }
 var POST=false; try{ POST=renderer.capabilities.isWebGL2 && !!renderer.extensions.get("EXT_color_buffer_float"); }catch(e){}
-var QL=(("ontouchstart" in window) || navigator.maxTouchPoints>0) ? 1 : 2, PR=[1, 1.35, 1.75], QLT=QL===1; /* téléphone : la qualité descend toute seule jusqu'au niveau -1 (très léger) et s'en souvient */ if(QLT){ try{ var ql0=parseInt(localStorage.getItem("lf.jeu.ql"), 10); QL=0; if(ql0>=-2 && ql0<=0) QL=ql0; }catch(e){ QL=0; } }
+var QL=(("ontouchstart" in window) || navigator.maxTouchPoints>0) ? 1 : 2, PR=[1, 1.35, 1.75], QLT=QL===1; /* téléphone : la qualité descend toute seule jusqu'au niveau -1 (très léger) et s'en souvient */ if(QLT){ try{ var ql0=parseInt(localStorage.getItem("lf.jeu.ql2"), 10); QL=0; if(ql0>=-2 && ql0<=0) QL=ql0; }catch(e){ QL=0; } }
 if(POST){ renderer.outputEncoding=T.LinearEncoding; renderer.toneMapping=T.NoToneMapping; } else { renderer.outputEncoding=T.sRGBEncoding; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=0.85; }
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
 var scene=new T.Scene(), cam=new T.PerspectiveCamera(62, 1, 0.3, 14000);
@@ -625,7 +625,10 @@ if(PORT) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quaternion
   [-1.3, 1.3].forEach(function(o){ var r1=new T.Mesh(new T.TorusGeometry(R, 0.22, 8, 72), stl); r1.position.z=o; var r2=new T.Mesh(new T.TorusGeometry(R*0.62, 0.12, 6, 60), stl); r2.position.z=o; var r3=new T.Mesh(new T.TorusGeometry(R+0.25, 0.07, 5, 72), led); r3.position.z=o*1.12; wh.add(r1, r2, r3); });
   var spk=new T.InstancedMesh(new T.CylinderGeometry(0.07, 0.07, R, 5).translate(0, R/2, 0), stl, 48), e3=new T.Euler(), NG=20, gon=[], gcol=[0x10b9c0, 0xf4f6f8, 0xf2a03a, 0x10b9c0, 0xe2483a];
   for(i=0;i<48;i++){ var an=(i>>1)/24*6.283; q.setFromEuler(e3.set(0, 0, an)); v.set(0, 0, i%2 ? 1.3 : -1.3); sc.set(1, 1, 1); m.compose(v, q, sc); spk.setMatrixAt(i, m); } wh.add(spk);
-  for(i=0;i<NG;i++){ var ga=i/NG*6.283, gg=new T.Group(), cab=new T.Mesh(new T.CylinderGeometry(1.15, 0.95, 1.7, 10), new T.MeshStandardMaterial({ color:gcol[i%gcol.length], roughness:0.45 })); cab.position.y=-1.9; var gl=new T.Mesh(new T.CylinderGeometry(1.17, 1.17, 0.6, 10), new T.MeshStandardMaterial({ color:0x1d2b36, roughness:0.2, metalness:0.6 })); gl.position.y=-1.55; var rf=new T.Mesh(new T.ConeGeometry(1.3, 0.5, 10), stl); rf.position.y=-0.8; var ar=new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.8, 5), stl); ar.position.y=-0.4; gg.add(cab, gl, rf, ar); gg.position.set(Math.cos(ga)*R, Math.sin(ga)*R, 0); var ax=new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 2.6, 5), stl); ax.rotation.x=Math.PI/2; ax.position.copy(gg.position); wh.add(gg, ax); gon.push(gg); }
+  function fuse(list){ var P=[], N=[], C=[], k2, cc=new T.Color(); list.forEach(function(e){ var g=e[0].toNonIndexed(), p=g.attributes.position.array, nn=g.attributes.normal.array; cc.setHex(e[1]); for(k2=0;k2<p.length;k2+=3){ P.push(p[k2]+e[2], p[k2+1]+e[3], p[k2+2]+e[4]); N.push(nn[k2], nn[k2+1], nn[k2+2]); C.push(cc.r, cc.g, cc.b); } }); var o=new T.BufferGeometry(); o.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); o.setAttribute("normal", new T.BufferAttribute(new Float32Array(N), 3)); o.setAttribute("color", new T.BufferAttribute(new Float32Array(C), 3)); return o; }
+  var gMat=new T.MeshStandardMaterial({ vertexColors:true, roughness:0.42, metalness:0.2 }), gGeo=gcol.map(function(cl){ return fuse([[new T.CylinderGeometry(1.15, 0.95, 1.7, 10), cl, 0, -1.9, 0], [new T.CylinderGeometry(1.17, 1.17, 0.6, 10), 0x1d2b36, 0, -1.55, 0], [new T.ConeGeometry(1.3, 0.5, 10), 0xf4f6f8, 0, -0.8, 0], [new T.CylinderGeometry(0.05, 0.05, 0.8, 5), 0xf4f6f8, 0, -0.4, 0]]); }), axl=[];
+  for(i=0;i<NG;i++){ var ga=i/NG*6.283, gg=new T.Mesh(gGeo[i%gcol.length], gMat); gg.position.set(Math.cos(ga)*R, Math.sin(ga)*R, 0); axl.push([new T.CylinderGeometry(0.06, 0.06, 2.6, 5).rotateX(Math.PI/2), 0xf4f6f8, gg.position.x, gg.position.y, 0]); wh.add(gg); gon.push(gg); }
+  wh.add(new T.Mesh(fuse(axl), gMat));
   var hub=new T.Mesh(new T.CylinderGeometry(1.3, 1.3, 3.4, 20), new T.MeshStandardMaterial({ color:0x10b9c0, roughness:0.4, metalness:0.4 })); hub.rotation.x=Math.PI/2; wh.add(hub); wh.position.y=HY; gw.add(wh);
   [[-9, -3.2], [9, -3.2], [-9, 3.2], [9, 3.2]].forEach(function(f){ var a1=new T.Vector3(0, HY, f[1]*0.55), b1=new T.Vector3(f[0], 0, f[1]), lg=new T.Mesh(new T.CylinderGeometry(0.32, 0.42, a1.distanceTo(b1), 8), stl); lg.position.copy(a1).add(b1).multiplyScalar(0.5); lg.quaternion.setFromUnitVectors(UP, a1.clone().sub(b1).normalize()); gw.add(lg); });
   var bs=new T.Mesh(new T.BoxGeometry(24, 0.5, 9), new T.MeshStandardMaterial({ color:0xdfe4e8, roughness:0.8 })); bs.position.y=0.25; gw.add(bs);
@@ -1369,7 +1372,7 @@ function drawRem(){ var c=remX, M=MODES[mode], d=new Date(), i; c.setTransform(2
   c.fillStyle="#1d222a"; c.fillRect(24,234,192,1.2);
   var soc=Math.round(BAT.soc*100); rtxt(soc+"%", 28, 264, 25, soc>25 ? "#35e04a" : "#ff2d3d"); rtxt(Math.round(46+12.6*BAT.soc-2.2*S.thr)+"V", 122, 264, 25, "#fff", "center"); rtxt(Math.round(BAT.temp)+"C", 212, 264, 25, "#fff", "right"); c.restore(); }
 var VW=1, VH=1;
-function resize(){ var w=innerWidth, h=innerHeight, pr=Math.min(window.devicePixelRatio||1, QL<-1 ? 0.6 : QL<0 ? 0.8 : PR[QL]); sun.castShadow=QL>0 || !QLT; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect=w/h; VW=Math.max(2, Math.round(w*pr)); VH=Math.max(2, Math.round(h*pr));
+function resize(){ var w=innerWidth, h=innerHeight, pr=Math.min(window.devicePixelRatio||1, QL<-1 ? 0.6 : QL<0 ? 0.85 : (QLT && QL===0) ? 1.2 : PR[QL]); sun.castShadow=QL>0 || !QLT; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect=w/h; VW=Math.max(2, Math.round(w*pr)); VH=Math.max(2, Math.round(h*pr));
   var rs=QL<=0 ? 0.33 : 0.5; reflRT.setSize(Math.max(2, Math.round(VW*rs)), Math.max(2, Math.round(VH*rs)));
   if(POST){ if(mainRT){ mainRT.dispose(); b1.dispose(); b2.dispose(); } mainRT=new T.WebGLRenderTarget(VW, VH, { type:FT, samples:QL<=0 ? 0 : 4 }); var bw=Math.max(2, VW>>2), bh=Math.max(2, VH>>2); b1=new T.WebGLRenderTarget(bw, bh, { type:FT, depthBuffer:false }); b2=new T.WebGLRenderTarget(bw, bh, { type:FT, depthBuffer:false }); }
   spray.material.uniforms.uS.value=VH*0.9; }
@@ -1378,7 +1381,8 @@ var clock=new T.Clock(), time=0;
 function frame(){
   requestAnimationFrame(frame);
   var raw=clock.getDelta(), dt=Math.min(0.05, raw), k, i; time+=dt; uT.value=time; if(S.podT>0){ S.podT-=dt; podAnim(); if(S.podT<=0){ S.podT=0.001; podEnd(); } }
-  if(raw<0.12 && time>4){ if(raw>(QLT ? 0.021 : 0.024)){ slow+=raw; fast=0; if(slow>(QLT ? 1.2 : 2.5) && QL>(QLT ? -2 : 0)){ QL--; slow=0; resize(); if(QLT){ try{ localStorage.setItem("lf.jeu.ql", QL); }catch(e){} } } } else { fast+=raw; if(fast>1) slow=0; } }
+  if(raw<0.12 && time>4){ if(raw>(QLT ? 0.021 : 0.024)){ slow+=raw; fast=0; if(slow>(QLT ? 1.2 : 2.5) && QL>(QLT ? -2 : 0)){ QL--; slow=0; resize(); if(QLT){ try{ localStorage.setItem("lf.jeu.ql2", QL); }catch(e){} } } } else { fast+=raw; if(fast>1) slow=0; } }
+  if(((S.bcN=(S.bcN||0)+1)&7)===0){ for(k=0;k<gates.length;k++){ var Gb=gates[k]; if(!Gb.m || (k>0 && Gb.m===gates[0].m)) continue; for(i=0;i<Gb.m.length;i++){ var bm=Gb.m[i], bn=Math.abs(k-S.gi)<=1 || Math.hypot(bm.position.x-cam.position.x, bm.position.z-cam.position.z)<(QLT ? 260 : 420); if(bm.userData.nr!==bn){ bm.userData.nr=bn; for(var bc=0;bc<bm.children.length;bc++) bm.children[bc].visible=bn; } } } }
   var im=S.st==="menu"; if(S.im!==im){ S.im=im; document.body.classList.toggle("inmenu", im); }
   if(S.st==="count"){ var gp=(tThr>0.3 || keys.ArrowUp || keys.KeyW || keys.Space) ? 1 : 0; if(gp && !S.sbP) S.sbAt=S.cd; if(!gp) S.sbAt=9; S.sbP=gp; var c0=Math.ceil(S.cd); S.cd-=dt; var c1=Math.ceil(S.cd); if(c1!==c0 || c0===4){ if(c1>0 && c1<=3){ say(String(c1), false, 0.8); beep(440, 0.12); } } if(S.cd<=0){ S.st="run"; if(S.sbAt<0.5){ S.boost=2.4; say("🚀 "+JT.sb, false, 1.1); ding(1175); } else say(TX.go2, false, 0.9); beep(880, 0.35); } }
   if(S.st==="run" || S.st==="count" || S.st==="end"){ for(k=0;k<2;k++) step(dt/2); if(S.st==="end"){ tThr=0; S.thr*=0.95; } }
@@ -1452,7 +1456,7 @@ function frame(){
   if(TRI.run || TRI.sn) triSnd();
   
   /* reflets : le décor vu depuis sous la surface, puis l'image, puis le halo et les couleurs */
-  S.rfN=(S.rfN||0)+1; if(QL>0 || !QLT || S.rfN%(QL<-1 ? 8 : QL<0 ? 4 : 2)===0){ /* téléphone en qualité réduite : les reflets ne sont recalculés qu'une image sur deux ou sur quatre */
+  S.rfN=(S.rfN||0)+1; if(QL>0 || !QLT || S.rfN%(QL<-1 ? 8 : QL<0 ? 5 : 3)===0){ /* téléphone en qualité réduite : les reflets ne sont recalculés qu'une image sur deux ou sur quatre */
   cam.getWorldDirection(tmp); rc.position.set(cam.position.x, -cam.position.y, cam.position.z); tmp2.set(0,1,0).applyQuaternion(cam.quaternion); tmp2.y=-tmp2.y; rc.up.copy(tmp2);
   tmp.set(cam.position.x+tmp.x, -(cam.position.y+tmp.y), cam.position.z+tmp.z); rc.lookAt(tmp); rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); rc.updateMatrixWorld();
   uRefM.value.copy(BIAS).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
@@ -1531,6 +1535,6 @@ function lbShow(){ var P=$("pTop"), box=$("tpL"); P.hidden=false; $("tpT").textC
   $("bTop").onclick=lbShow; $("hmTopB").onclick=lbShow; $("hmApp").textContent=LG==="fr" ? "‹ Retour à l'appli Lite Foil" : LG==="es" ? "‹ Volver a la app Lite Foil" : "‹ Back to the Lite Foil app"; $("hmApp").onclick=toApp; $("tpX").onclick=function(){ $("pTop").hidden=true; };
   $("tpOk").onclick=function(){ var n=($("tpN").value||"").trim().slice(0, 16); if(!n) return; try{ localStorage.setItem("lf.jeu.name", n); }catch(e){} $("mlN").value=n;
     mpBackend(function(be){ var p=lbKey()+"/"+be.uid; be.get(p, function(v, err){ if(!err && v && v.t) be.set(p, { n:n, t:v.t }); setTimeout(lbShow, 400); }); }); }; })();
-window.__lfJeu={ S:S, reset:reset, keys:keys, step:step, gates:gates, post:POST, q:function(){ return QL; } };
+window.__lfJeu={ S:S, reset:reset, keys:keys, step:step, gates:gates, post:POST, q:function(){ return QL; }, info:function(){ return renderer.info; }, scene:scene };
 frame();
 })();
