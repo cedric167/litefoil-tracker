@@ -1204,7 +1204,10 @@ function gazY(y){ var r=$("gaz").getBoundingClientRect(); return Math.max(0, Mat
 
 $("gaz").addEventListener("pointerdown", function(e){ thrId=e.pointerId; tThr=Math.max(0.3, gazY(e.clientY)); e.preventDefault(); });
 addEventListener("pointermove", function(e){ if(e.pointerId===jId) joySet(e); else if(e.pointerId===thrId) tThr=gazY(e.clientY); else if(e.pointerId===stId) tSteer=Math.max(-1, Math.min(1, (e.clientX-stX0)/70)); });
-function up(e){ if(e.pointerId===jId){ joyEnd(); return; } if(e.pointerId===thrId){ thrId=null; tThr=0; } if(e.pointerId===stId){ stId=null; tSteer=0; } }
+var rearId=null;
+addEventListener("pointerdown", function(e){ if(e.pointerType==="mouse" || !touch || S.st!=="run") return; function inb(id, mt, mb){ var el=$(id); if(el.hidden) return false; var r=el.getBoundingClientRect(); return r.width>0 && e.clientX>r.left-10 && e.clientX<r.right+34 && e.clientY>r.top-mt && e.clientY<r.bottom+mb; }
+  if(inb("bJump", 7, 40)){ S.jq=0.5; jumpPress(); } else if(inb("bRear", 22, 7)){ S.rear=1; rearId=e.pointerId; } }, true);
+function up(e){ if(e.pointerId===rearId){ rearId=null; S.rear=0; } if(e.pointerId===jId){ joyEnd(); return; } if(e.pointerId===thrId){ thrId=null; tThr=0; } if(e.pointerId===stId){ stId=null; tSteer=0; } }
 addEventListener("pointerup", up); addEventListener("pointercancel", up);
 function onTilt(e){ if(e.gamma==null || e.beta==null) return; S.tiltOk=true; var a=(screen.orientation && screen.orientation.angle) || window.orientation || 0, v=a===90 ? e.beta : (a===270 || a===-90) ? -e.beta : e.gamma; var n=Math.max(-1, Math.min(1, v/26)); S.tv=(n<0?-1:1)*Math.pow(Math.abs(n), 1.35); }
 function askTilt(){ try{ if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(function(r){ if(r==="granted") addEventListener("deviceorientation", onTilt); }).catch(function(){}); } else addEventListener("deviceorientation", onTilt); }catch(e){} }
@@ -1380,7 +1383,7 @@ function resize(){ var w=innerWidth, h=innerHeight, pr=Math.min(window.devicePix
   var rs=QL<=0 ? 0.33 : 0.5; reflRT.setSize(Math.max(2, Math.round(VW*rs)), Math.max(2, Math.round(VH*rs)));
   if(POST){ if(mainRT){ mainRT.dispose(); b1.dispose(); b2.dispose(); } mainRT=new T.WebGLRenderTarget(VW, VH, { type:FT, samples:QL<=0 ? 0 : 4 }); var bw=Math.max(2, VW>>2), bh=Math.max(2, VH>>2); b1=new T.WebGLRenderTarget(bw, bh, { type:FT, depthBuffer:false }); b2=new T.WebGLRenderTarget(bw, bh, { type:FT, depthBuffer:false }); }
   spray.material.uniforms.uS.value=VH*0.9; }
-addEventListener("resize", resize); resize();
+addEventListener("resize", resize); resize(); function relay(){ [60, 350, 900].forEach(function(d){ setTimeout(function(){ try{ scrollTo(0, 0); }catch(e){} resize(); }, d); }); } addEventListener("orientationchange", relay); if(window.visualViewport) visualViewport.addEventListener("resize", function(){ try{ scrollTo(0, 0); }catch(e){} resize(); });
 var clock=new T.Clock(), time=0;
 function frame(){
   requestAnimationFrame(frame);
