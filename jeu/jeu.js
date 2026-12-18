@@ -309,7 +309,7 @@ function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.b
 function makeRider(){
   var g=new T.Group(), suit=new T.MeshPhysicalMaterial({ color:0x0c0e11, roughness:0.55, clearcoat:0.35, clearcoatRoughness:0.5 }), suit2=new T.MeshPhysicalMaterial({ color:0x0c7f86, roughness:0.55, clearcoat:0.3, clearcoatRoughness:0.5 }), skin=new T.MeshStandardMaterial({ color:0xc18f6c, roughness:0.62 }), vest=new T.MeshStandardMaterial({ color:0x12b4bb, roughness:0.72 }), white=new T.MeshPhysicalMaterial({ color:0xf4f5f6, roughness:0.22, clearcoat:1 }), dark=new T.MeshPhysicalMaterial({ color:0x050608, roughness:0.08, metalness:0.6, clearcoat:1 });
   var POSE=[
-   { P:[0,0.115,0.25], N:[0,0.175,-0.25], H:[0,0.27,-0.40], SF:[-0.19,0.155,-0.22], SB:[0.19,0.155,-0.22], EF:[-0.275,0.10,-0.39], EB:[0.275,0.10,-0.39], HF:[-0.245,0.065,-0.57], HB:[0.245,0.065,-0.57], KF:[-0.09,0.085,0.63], KB:[0.09,0.085,0.63], AF:[-0.09,0.085,1.0], AB:[0.09,0.085,1.0], TF:[-0.09,0.05,1.13], TB:[0.09,0.05,1.13], U:[0,0.5,-0.87] },
+   { P:[0,0.115,0.25], N:[0,0.175,-0.25], H:[0,0.27,-0.40], SF:[-0.19,0.155,-0.22], SB:[0.19,0.155,-0.22], EF:[-0.275,0.10,-0.39], EB:[0.275,0.10,-0.39], HF:[-0.245,0.065,-0.57], HB:[0.245,0.065,-0.57], KF:[-0.09,0.085,0.63], KB:[0.09,0.085,0.63], AF:[-0.09,0.085,0.98], AB:[0.09,0.085,0.98], TF:[-0.09,-0.02,1.08], TB:[0.09,-0.02,1.08], U:[0,0.5,-0.87] },
    { P:[0,0.43,0.22], N:[0,0.87,0.03], H:[0,1.03,-0.02], SF:[-0.19,0.84,0.04], SB:[0.19,0.84,0.04], EF:[-0.255,0.59,-0.11], EB:[0.255,0.59,-0.11], HF:[-0.235,0.37,-0.30], HB:[0.235,0.37,-0.30], KF:[-0.10,0.085,-0.05], KB:[0.10,0.085,-0.05], AF:[-0.10,0.075,0.42], AB:[0.10,0.075,0.42], TF:[-0.10,0.045,0.56], TB:[0.10,0.045,0.56], U:[0,1,-0.12] },
    { P:[0.035,0.92,0.06], N:[0.07,1.42,-0.02], H:[0.082,1.60,-0.05], SF:[0.065,1.385,-0.185], SB:[0.065,1.385,0.185], EF:[0.165,1.175,-0.39], EB:[0.155,1.165,0.39], HF:[0.27,1.10,-0.565], HB:[0.30,1.05,0.495], KF:[0.075,0.51,-0.19], KB:[0.085,0.51,0.30], AF:[0.01,0.10,-0.27], AB:[0.02,0.10,0.38], TF:[0.14,0.05,-0.29], TB:[0.15,0.05,0.40], U:[0,1,0] } ];
   var J={}, k, segs=[], ST=POSE[2]; for(k in ST) J[k]=new T.Vector3();
@@ -336,12 +336,20 @@ function makeRider(){
   var vx=new T.Vector3(), vy=new T.Vector3(), vz=new T.Vector3(), d=new T.Vector3(), mt=new T.Matrix4(), qT=new T.Quaternion(), a=new T.Vector3(), b=new T.Vector3();
   function basis(y, zr, q){ vy.copy(y).normalize(); vx.crossVectors(vy, zr).normalize(); vz.crossVectors(vx, vy).normalize(); mt.makeBasis(vx, vy, vz); q.setFromRotationMatrix(mt); }
   g.userData.old=segs.map(function(x){ return x.m; }).concat([pel, ch, belt, j1, j2, h1, h2, head, helm, vis, nose, jaw, brim, strap], hd.children.slice(7));
-  g.userData.pose=function(u, rl, cr, tt){ g.userData.lastPose=[u, rl, cr, tt]; u=Math.max(0, Math.min(1.9999, u)); var w=Math.max(0, Math.min(1, u-1)); rl=(rl||0)*w; cr=(cr||0)*w; tt=tt||0; var i=Math.floor(u), f=u-i, A=POSE[i], B=POSE[i+1], s; f=f*f*(3-2*f);
+  g.userData.pose=function(u, rl, cr, tt, tk){ g.userData.lastPose=[u, rl, cr, tt, tk]; u=Math.max(0, Math.min(1.9999, u)); var w=Math.max(0, Math.min(1, u-1)); rl=(rl||0)*w; cr=(cr||0)*w; tt=tt||0; tk=Math.max(0, Math.min(1, tk||0))*w; tk=tk*tk*(3-2*tk); var i=Math.floor(u), f=u-i, A=POSE[i], B=POSE[i+1], s; f=f*f*(3-2*f);
     for(k in J){ a.fromArray(A[k]); b.fromArray(B[k]); J[k].lerpVectors(a, b, f); }
     if(w>0){ var dy=cr*0.13+Math.sin(tt*1.6)*0.004*w, ar=Math.abs(rl), sw=Math.sin(tt*2.3)*0.012*w, up=["P","N","H","SF","SB","EF","EB","HF","HB"];
       for(i=0;i<up.length;i++){ J[up[i]].y-=dy*(up[i]==="P" ? 1 : 1.12); J[up[i]].x+=rl*(up[i]==="P" ? 0.05 : 0.16); }
       J.KF.x+=cr*0.075; J.KB.x+=cr*0.075; J.KF.y-=dy*0.45; J.KB.y-=dy*0.45; J.KF.z-=cr*0.03; J.KB.z+=cr*0.03;
-      J.HF.y+=ar*0.16+sw; J.HF.z-=ar*0.10; J.HF.x-=rl*0.10; J.EF.y+=ar*0.07; J.EF.z-=ar*0.05; J.HB.y+=ar*0.08-sw; J.HB.z+=ar*0.10; J.HB.x-=rl*0.06; J.EB.z+=ar*0.05; J.H.x+=rl*0.05; J.H.z-=cr*0.02; }
+      /* bras : ils s'écartent et font contrepoids dans les virages, le bras extérieur monte, l'intérieur descend vers l'eau */
+      var ro=Math.max(0, -rl), ri=Math.max(0, rl); sw*=1+ar*3;
+      J.HF.y+=ar*0.10+ro*0.34-ri*0.20+sw; J.HF.z-=ar*0.16; J.HF.x-=rl*0.30; J.EF.y+=ar*0.05+ro*0.16-ri*0.10; J.EF.z-=ar*0.09; J.EF.x-=rl*0.14;
+      J.HB.y+=ar*0.10+ro*0.30-ri*0.22-sw; J.HB.z+=ar*0.18; J.HB.x-=rl*0.26; J.EB.y+=ar*0.05+ro*0.14-ri*0.10; J.EB.z+=ar*0.10; J.EB.x-=rl*0.12; J.H.x+=rl*0.05; J.H.z-=cr*0.02;
+      if(tk>0){ /* position de vitesse : accroupi, buste penché vers l'avant, bras avant tendu bas, bras arrière replié dans le dos */
+        var ty=tk*(1-ar*0.6); for(i=0;i<up.length;i++) J[up[i]].y-=ty*(up[i]==="P" ? 0.10 : 0.15); J.KF.x+=ty*0.06; J.KB.x+=ty*0.06; J.KF.y-=ty*0.04; J.KB.y-=ty*0.04;
+        J.N.z-=ty*0.08; J.SF.z-=ty*0.09; J.SB.z-=ty*0.07; J.H.z-=ty*0.15; J.H.y-=ty*0.03; J.N.x+=ty*0.05; J.SF.x+=ty*0.05; J.SB.x+=ty*0.05; J.H.x+=ty*0.07;
+        a.set(0.20, J.SF.y-0.36, J.SF.z-0.36); J.HF.lerp(a, ty*0.85); a.set(0.22, J.SF.y-0.20, J.SF.z-0.19); J.EF.lerp(a, ty*0.85);
+        a.set(-0.09, J.P.y+0.13, J.P.z+0.06); J.HB.lerp(a, ty*0.85); a.set(-0.04, J.SB.y-0.26, J.SB.z+0.13); J.EB.lerp(a, ty*0.85); } }
     d.subVectors(J.N, J.P); a.subVectors(J.SB, J.SF).normalize(); basis(d, a, qT);
     for(i=0;i<segs.length;i++){ s=segs[i]; d.subVectors(J[s.b], J[s.a]); var L=d.length(); s.m.position.copy(J[s.a]).addScaledVector(d, 0.5); if(s.t) s.m.quaternion.copy(qT); else s.m.quaternion.setFromUnitVectors(UP, d.normalize()); s.m.scale.set(s.sx, L/s.L, s.sz); }
     pel.position.copy(J.P); pel.quaternion.copy(qT); ch.position.lerpVectors(J.P, J.N, 0.72); ch.quaternion.copy(qT); belt.position.lerpVectors(J.P, J.N, 0.5); belt.quaternion.copy(qT);
@@ -583,7 +591,7 @@ function bump(dt){ if(S.st!=="run") return; var E=[{ me:1, x:S.x, z:S.z, v:S.v, 
       if(a.me){ S.x=a.x; S.z=a.z; S.v=a.v; if(cl>1.5 && !S.bumpT){ S.bumpT=0.6; beep(110, 0.18); splash((a.x+b.x)/2, 0.3, (a.z+b.z)/2, 0, 0, 30, 3.5); S.rv+=(Math.random()-0.5)*1.6; }
         if(cl>7){ b.fall=2.6; splash(b.x, 0.3, b.z, 0, 0, 120, 5); hitMe(); } }
       else if(cl>7){ a.fall=2.6; b.fall=2.6; } } }
-function botsDraw(){ for(var i=0;i<bots.length;i++){ var b=bots[i]; if(!b.on) continue; b.g.position.set(b.x, waveH(b.x, b.z, time)*0.2+0.05+b.hgt, b.z); b.g.rotation.set(0, b.yaw, b.roll); b.r.visible=!(b.fall>1.2); if(b.fall>0){ var ft=Math.min(1, b.fall*2.4); b.g.rotation.x=ft*1.35; b.g.rotation.z+=ft*0.9; b.g.position.y-=ft*0.55; } /* on voit l'adversaire basculer et tomber à l'eau */ b.r.userData.pose(b.u, b.roll, Math.min(1, b.v/14)*0.55+Math.abs(b.roll)*0.9, time+i*1.7); } }
+function botsDraw(){ for(var i=0;i<bots.length;i++){ var b=bots[i]; if(!b.on) continue; b.g.position.set(b.x, waveH(b.x, b.z, time)*0.2+0.05+b.hgt, b.z); b.g.rotation.set(0, b.yaw, b.roll); b.r.visible=!(b.fall>1.2); if(b.fall>0){ var ft=Math.min(1, b.fall*2.4); b.g.rotation.x=ft*1.35; b.g.rotation.z+=ft*0.9; b.g.position.y-=ft*0.55; } /* on voit l'adversaire basculer et tomber à l'eau */ b.r.userData.pose(b.u, b.roll, Math.min(1, b.v/14)*0.55+Math.abs(b.roll)*0.9, time+i*1.7, (b.v-6.5)/3.2); } }
 function raceTable(){ var rows=[{ n:CT.you, t:S.t, me:1, k:0 }]; bots.forEach(function(b, i){ if(b.on) rows.push({ n:(MP.on && b.nn) || b.br.n, t:b.done ? b.t : null, p:prog(b.gi, b.x, b.z), k:i+1 }); });
   rows.sort(function(a, b){ if(a.t!=null && b.t!=null) return a.t-b.t; if(a.t!=null) return -1; if(b.t!=null) return 1; return b.p-a.p; }); return rows; }
 function tableHtml(rows, f){ return rows.map(function(r, i){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 8px;border-radius:8px;'+(r.me ? 'background:rgba(53,224,208,.22);font-weight:800' : '')+'"><span>'+(i+1)+'. '+r.n+'</span><span>'+f(r, i)+'</span></div>'; }).join(""); }
@@ -866,7 +874,7 @@ function frame(){
     else if(ft<1.7){ rider.visible=false; S.u=0; if(!S.spl){ S.spl=1; var dz=(0.6+S.fv*0.16)*2.2; splash(S.x+fx*dz, wh+0.1, S.z+fz*dz, fx*2, fz*2, 220, 6.5); plouf(true); } }
     else { k=Math.min(1, (ft-1.7)/1.3); k=k*k*(3-2*k); rider.visible=true; rider.position.set((1-k)*0.6, -(1-k)*0.28, (1-k)*0.2); rider.rotation.set(0, 0, (1-k)*0.5); } rider.scale.y=1; }
   else { rider.visible=!S.gar; rider.position.set(0, 0, 0); rider.rotation.z=(-S.roll*0.28+Math.sin(time*1.7)*0.012)*up; rider.rotation.x=(-S.pitch*0.5+Math.sin(time*2.9)*0.008)*up; rider.rotation.y=0; rider.scale.y=1-(0.035*Math.min(1, S.v/13)+0.03*Math.abs(S.roll))*up; }
-  rider.userData.pose(S.u, S.roll, Math.min(1, S.v/14)*0.55+Math.abs(S.roll)*0.9, time); board.userData.prop.rotation.z+=S.thr*70*dt;
+  S.tk=(S.tk||0)+(((S.thr>0.5 && !S.jy) ? Math.max(0, Math.min(1, (S.v-6.5)/3.2)) : 0)-(S.tk||0))*Math.min(1, dt*3); rider.userData.pose(S.u, S.roll, Math.min(1, S.v/14)*0.55+Math.abs(S.roll)*0.9, time, S.tk); board.userData.prop.rotation.z+=S.thr*70*dt;
   sun.target.position.set(S.x, by, S.z); sun.position.copy(sun.target.position).addScaledVector(SUN, 40);
   uShad.value.set(S.x-SUN.x/SUN.y*(S.hgt+0.75), S.z-SUN.z/SUN.y*(S.hgt+0.75), 1.5+S.hgt, 1/(1+S.hgt*0.9));
   /* fantôme */
