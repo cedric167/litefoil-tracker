@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #btns button{width:42px;height:42px;border-radius:12px;border:0;background:rgba(4,18,28,.5);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
 #gaz{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:190px;border-radius:32px;background:rgba(4,18,28,.42);border:1.5px solid rgba(255,255,255,.35);overflow:hidden;backdrop-filter:blur(6px);display:none}
 #bJump{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + var(--rw) + 12px);bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;border:3px solid #fff;background:rgba(53,224,208,.32);color:#fff;font-size:15px;font-weight:900;font-style:italic;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bJump:active{background:rgba(53,224,208,.75)}
-.inmenu #top,.inmenu #map,.inmenu #rem,.inmenu #gaz,.inmenu #arrow,.inmenu #bRe,.inmenu #bCam,.inmenu #msg{display:none!important}
+.inmenu #top,.inmenu #map,.inmenu #rem,.inmenu #gaz,.inmenu #joy,.inmenu #arrow,.inmenu #bRe,.inmenu #bCam,.inmenu #msg{display:none!important}
 @media(max-width:560px){#top{top:max(62px,calc(env(safe-area-inset-top) + 54px))}}
 /* carte « spot » des réglages : une vraie tuile, sans flèches */
 #pStart .br.g-c{position:relative;display:block;margin:2px 0 8px;padding:14px 54px 14px 18px;border-radius:16px;border:1.5px solid rgba(127,255,240,.45);background:linear-gradient(120deg,#0e6f9c,#12a5b8 55%,#35e0d0);box-shadow:inset 0 -18px 30px rgba(4,32,42,.35);text-align:left;cursor:pointer}
@@ -37,15 +37,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #pStart .cfg button.w small{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7fd8d0}#pStart .cfg button.w b{font-size:15px;font-weight:900;font-style:italic;text-transform:uppercase;color:#fff}
 #pStart .tm{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}#pStart #tBest{text-align:center}#pStart #bTilt{border-radius:12px;font-weight:700}
 #rpBar{display:none;position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;align-items:center;gap:14px;padding:8px 10px 8px 18px;border-radius:30px;background:rgba(4,18,28,.72);border:1.5px solid rgba(255,255,255,.4)}#rpBar b{color:#ff5a5a;font-weight:900;font-style:italic;letter-spacing:.08em;animation:rpb 1s infinite alternate}#rpBar button{width:44px;height:44px;border-radius:50%;border:0;background:#35e0d0;color:#04202a;font-size:18px;font-weight:900}@keyframes rpb{to{opacity:.45}}
-.inrp #rpBar{display:flex}.inrp #gaz,.inrp #rem,.inrp #top,.inrp #map,.inrp #arrow,.inrp #bRe,.inrp #bCam,.inrp #bJump,.inrp #bItem,.inrp #msg{display:none!important}
+.inrp #rpBar{display:flex}.inrp #gaz,.inrp #joy,.inrp #rem,.inrp #top,.inrp #map,.inrp #arrow,.inrp #bRe,.inrp #bCam,.inrp #bJump,.inrp #bItem,.inrp #msg{display:none!important}
 .inar #map,.inar #arrow{display:none!important}
 #mlN,.mprow input{box-sizing:border-box}#pMulti .card{overflow-x:hidden}.mprow{display:flex;gap:8px;margin:8px 0}.mprow input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid rgba(53,224,208,.5);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:900;letter-spacing:.3em;text-align:center;text-transform:uppercase}.mprow button{flex:0 0 42%;margin:0}
 .mpcode{margin:6px 0 10px;padding:10px;border-radius:16px;background:linear-gradient(120deg,#0e6f9c,#35e0d0)}.mpcode small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.9}.mpcode b{font-size:40px;font-weight:900;font-style:italic;letter-spacing:.22em}
 #mpL div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.07)}#mpL i{font-style:normal;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.1em}#mpW{font-size:13px;opacity:.8;min-height:18px;margin:6px 0}
 #bRun{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;border:4px solid #fff;background:rgba(53,224,208,.42);color:#fff;font-size:21px;font-weight:900;font-style:italic;z-index:9;touch-action:none;-webkit-user-select:none;user-select:none}#bRun:active{background:rgba(53,224,208,.9);transform:scale(.93)}.intri #gaz{display:none!important}.inrp #bRun,.inpod #bRun{display:none!important}
 #bRear{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + var(--rw) + 12px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 98px);width:84px;height:56px;border-radius:18px;border:2px solid rgba(255,255,255,.7);background:rgba(4,18,28,.55);color:#fff;font-size:17px;font-weight:900;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bRear:active{background:rgba(53,224,208,.6)}.inrp #bRear{display:none!important}
-.inpod #gaz,.inpod #rem,.inpod #top,.inpod #map,.inpod #arrow,.inpod #bRe,.inpod #bCam,.inpod #bJump,.inpod #bItem,.inpod #msg,.inpod #bRear{display:none!important}
+.inpod #gaz,.inpod #joy,.inpod #rem,.inpod #top,.inpod #map,.inpod #arrow,.inpod #bRe,.inpod #bCam,.inpod #bJump,.inpod #bItem,.inpod #msg,.inpod #bRear{display:none!important}
 #podL{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#podL span{background:rgba(4,18,28,.72);color:#fff;font-weight:900;font-size:17px;padding:6px 16px;border-radius:14px}#podL span.me{background:rgba(53,224,208,.85);color:#06141c}
+#joy{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:146px;height:146px;border-radius:50%;background:radial-gradient(circle,rgba(4,18,28,.30) 0 56%,rgba(4,18,28,.52) 57%);border:2px solid rgba(255,255,255,.55);z-index:9;touch-action:none;-webkit-user-select:none;user-select:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:0;height:0;border:7px solid transparent;opacity:.8}
+#joy i.u{border-bottom-color:#fff;margin:-64px 0 0 -7px}#joy i.d{border-top-color:#fff;margin:50px 0 0 -7px}#joy i.l{border-right-color:#fff;margin:-7px 0 0 -64px}#joy i.r{border-left-color:#fff;margin:-7px 0 0 50px}
+#joyK{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ff0e4,#12a5b8);border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none}
+.hasjoy #bRun{display:none!important}
 #gaz b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#35e0d0,#12a5b8)}
 #gaz span{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.08em}
 .pan{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,18,28,.55);backdrop-filter:blur(3px);padding:18px}
@@ -140,6 +145,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 <canvas id="rem" width="480" height="560" aria-label="Écran de la télécommande"></canvas>
 <canvas class="hud" id="map" width="236" height="236"></canvas>
 <div id="btns"><button id="bQuit" aria-label="Quitter">✕</button><button id="bRe" aria-label="Recommencer">↻</button><button id="bCam" aria-label="Caméra">◉</button><button id="bSnd" aria-label="Son">♪</button></div>
+<div id="joy"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b id="joyK"></b></div>
 <div id="gaz"><span id="gazT"></span><b id="gazB"></b></div>
 <div class="home" id="pHome"><div class="hwrap">
   <img src="../onb-logo.png" alt="Lite Foil"><div class="hsub htitle" id="hSub"></div>
@@ -200,6 +206,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=93"></script>
+<script src="jeu.js?v=94"></script>
 </body>
 </html>
