@@ -259,18 +259,17 @@ function skAttach(g){ if(!SKA || g.userData.sk || g.userData.noSkin) return; var
   for(i=0;i<jn.length;i++){ (j.nodes[jn[i]].children||[]).forEach(function(c){ if(idx[c]!=null){ bones[i].add(bones[idx[c]]); par[idx[c]]=i; } }); }
   for(i=0;i<bones.length;i++) if(par[i]<0) hold.add(bones[i]);
   hold.updateMatrixWorld(true);
-  var sk={ s:0.94, hold:hold, bones:bones, par:par, names:names, ix:{}, R0:[], P0:[], Lq:[], Lp:[], d0:[], kind:[], aim:[], Wq:[], Wp:[] }, sc=new T.Vector3();
+  var sk={ s:0.917, hold:hold, bones:bones, par:par, names:names, ix:{}, R0:[], P0:[], Lq:[], Lp:[], d0:[], kind:[], aim:[], Wq:[], Wp:[] }, sc=new T.Vector3();
   var AIM={ thigh_l:["calf_l","KF"], calf_l:["foot_l","AF"], foot_l:["ball_l","TF","AF"], thigh_r:["calf_r","KB"], calf_r:["foot_r","AB"], foot_r:["ball_r","TB","AB"], upperarm_l:["lowerarm_l","EF"], lowerarm_l:["hand_l","HF"], upperarm_r:["lowerarm_r","EB"], lowerarm_r:["hand_r","HB"] };
   var TOR={ pelvis:1, spine_01:1, spine_02:1, spine_03:1, neck_01:1, clavicle_l:1, clavicle_r:1 };
   for(i=0;i<bones.length;i++){ sk.ix[names[i]]=i; var q=new T.Quaternion(), p=new T.Vector3(); bones[i].matrixWorld.decompose(p, q, sc); sk.R0.push(q); sk.P0.push(p); sk.Lq.push(bones[i].quaternion.clone()); sk.Lp.push(bones[i].position.clone()); sk.Wq.push(new T.Quaternion()); sk.Wp.push(new T.Vector3()); }
   for(i=0;i<bones.length;i++){ var am=AIM[names[i]]; sk.kind.push(TOR[names[i]] ? 1 : names[i]==="Head" ? 2 : am ? 3 : 0); sk.aim.push(am||null);
     sk.d0.push(am ? sk.P0[sk.ix[am[0]]].clone().sub(sk.P0[i]).normalize().applyQuaternion(sk.R0[i].clone().invert()) : null); }
   var skel=new T.Skeleton(bones, SKA.ibm.map(function(m){ return m.clone(); }));
-  var bodyM=null; SKA.parts.forEach(function(pt){ var mt=pt.mat; if(mt===SKA.mats[2] && pt.geo.attributes.suitM && g.userData.mats){ if(!bodyM){ bodyM=mt.clone(); var cs=new T.Color(0x14171b), cv=g.userData.mats.ve.color;
-        bodyM.onBeforeCompile=function(sh){ sh.uniforms.uSu={ value:cs }; sh.uniforms.uVe={ value:cv };
-          sh.vertexShader="attribute vec2 suitM;\nvarying vec2 vSuitM;\n"+sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vSuitM=suitM;");
-          sh.fragmentShader="uniform vec3 uSu;\nuniform vec3 uVe;\nvarying vec2 vSuitM;\n"+sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float sm1=smoothstep(0.4, 0.6, vSuitM.x), sm2=smoothstep(0.4, 0.6, vSuitM.y); float lum=dot(diffuseColor.rgb, vec3(0.33)); diffuseColor.rgb=mix(diffuseColor.rgb, uSu*(0.55+lum*1.1), sm1); diffuseColor.rgb=mix(diffuseColor.rgb, uVe*(0.75+lum*0.6), sm2);").replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor, 0.72, max(sm1, sm2));"); };
-        bodyM.customProgramCacheKey=function(){ return "lfsuit"; }; } mt=bodyM; }
+  var bodyM=null; SKA.parts.forEach(function(pt){ var mt=pt.mat; if(g.userData.mats){ if(!bodyM){ bodyM=mt.clone(); var cv=g.userData.mats.ve.color;
+        bodyM.onBeforeCompile=function(sh){ sh.uniforms.uVe={ value:cv };
+          sh.fragmentShader="uniform vec3 uVe;\n"+sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float vk=smoothstep(0.05, 0.16, min(diffuseColor.g, diffuseColor.b)-diffuseColor.r); float vl=max(diffuseColor.g, diffuseColor.b); diffuseColor.rgb=mix(diffuseColor.rgb, uVe*(0.35+vl*2.2), vk);"); }; /* le gilet prend la couleur du rider */
+        bodyM.customProgramCacheKey=function(){ return "lfvest"; }; } mt=bodyM; }
       var m=new T.SkinnedMesh(pt.geo, mt); m.bind(skel, new T.Matrix4()); m.frustumCulled=false; m.castShadow=true; hold.add(m); });
   hold.scale.setScalar(sk.s); g.add(hold); (g.userData.old||[]).forEach(function(o){ o.visible=false; }); g.userData.sk=sk; if(g.userData.lastPose) g.userData.pose.apply(null, g.userData.lastPose); }
 var skV={ up:new T.Vector3(), le:new T.Vector3(), fw:new T.Vector3(), a:new T.Vector3(), b:new T.Vector3(), c:new T.Vector3(), m:new T.Matrix4(), qT:new T.Quaternion(), qH:new T.Quaternion(), q:new T.Quaternion(), ba:new T.Quaternion(), co:new T.Vector3(), yp:new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI) };
@@ -288,11 +287,11 @@ function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.b
   for(i=0;i<n;i++){ p=sk.par[i]; if(p<0) continue; V.q.copy(sk.Wq[p]).invert(); sk.bones[i].quaternion.multiplyQuaternions(V.q, sk.Wq[i]); if(sk.names[i]==="pelvis") sk.bones[i].position.copy(sk.Wp[i]).sub(sk.Wp[p]).applyQuaternion(V.q); }
   i=sk.ix.Head; hd.position.set(0, 0.105, 0.02).applyQuaternion(V.qH).add(sk.Wp[i]).multiplyScalar(sk.s); hd.quaternion.multiplyQuaternions(V.qH, V.yp);
   rem.position.copy(sk.Wp[sk.ix.hand_r]).multiplyScalar(sk.s); }
-(function(){ if(!window.fetch) return; Promise.all([fetch("rider/corps.gltf").then(function(r){ if(!r.ok) throw 0; return r.json(); }), fetch("rider/corps.bin").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })]).then(function(R){ var j=R[0], dv=new DataView(R[1]);
+(function(){ if(!window.fetch) return; Promise.all([fetch("rider2/corps.gltf").then(function(r){ if(!r.ok) throw 0; return r.json(); }), fetch("rider2/corps.bin").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })]).then(function(R){ var j=R[0], dv=new DataView(R[1]);
   function acc(ai){ var a=j.accessors[ai], bv=j.bufferViews[a.bufferView], nc={ SCALAR:1, VEC2:2, VEC3:3, VEC4:4, MAT4:16 }[a.type], ct=a.componentType, sz=ct===5126 || ct===5125 ? 4 : ct===5123 ? 2 : 1, st=bv.byteStride||nc*sz, o0=(bv.byteOffset||0)+(a.byteOffset||0), out=ct===5126 ? new Float32Array(a.count*nc) : ct===5125 ? new Uint32Array(a.count*nc) : new Uint16Array(a.count*nc), x, c;
     for(x=0;x<a.count;x++) for(c=0;c<nc;c++){ var o=o0+x*st+c*sz; out[x*nc+c]=ct===5126 ? dv.getFloat32(o, true) : ct===5125 ? dv.getUint32(o, true) : ct===5123 ? dv.getUint16(o, true) : dv.getUint8(o); } return { a:out, n:nc, ct:ct, norm:!!a.normalized }; }
-  var TL=new T.TextureLoader(); function tex(u, srgb){ var t=TL.load("rider/"+u); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; if(srgb) t.encoding=T.sRGBEncoding; return t; }
-  var mats=[new T.MeshStandardMaterial({ map:tex("sourcil.png", 1), roughness:0.8, side:T.DoubleSide }), new T.MeshStandardMaterial({ map:tex("oeil.jpg", 1), roughness:0.3 }), new T.MeshStandardMaterial({ map:tex("peau.jpg", 1), normalMap:tex("peau_n.jpg", 0), roughness:0.58, envMapIntensity:0.7 })];
+  var TL=new T.TextureLoader(); function tex(u, srgb){ var t=TL.load("rider2/"+u); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; if(srgb) t.encoding=T.sRGBEncoding; return t; }
+  var bodyMat=new T.MeshStandardMaterial({ map:tex("peau.jpg", 1), normalMap:tex("peau_n.jpg", 0), roughness:0.62, envMapIntensity:0.7 }), mats=[bodyMat, bodyMat, bodyMat]; /* personnage Lite Foil : combinaison, gilet d'impact et casque d'origine */
   /* tenue : combinaison sur tout le corps sauf tête, mains et pieds ; gilet d'impact sur le buste (masques par sommet) */
   var jn0=j.skins[0].joints.map(function(n){ return j.nodes[n].name; });
   function suitMask(geo){ var P=geo.attributes.position, N=geo.attributes.normal, SI=geo.attributes.skinIndex.array, SW=geo.attributes.skinWeight.array, n=P.count, M=new Float32Array(n*2), i, k; function ss(a, b, x){ x=Math.max(0, Math.min(1, (x-a)/(b-a))); return x*x*(3-2*x); }
@@ -303,7 +302,7 @@ function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.b
   var parts=[]; j.nodes.forEach(function(nd){ if(nd.mesh==null || nd.skin==null) return; j.meshes[nd.mesh].primitives.forEach(function(pr){ var geo=new T.BufferGeometry(), A=pr.attributes, w=acc(A.WEIGHTS_0), wa=w.a, x;
       geo.setAttribute("position", new T.BufferAttribute(acc(A.POSITION).a, 3)); geo.setAttribute("normal", new T.BufferAttribute(acc(A.NORMAL).a, 3)); geo.setAttribute("uv", new T.BufferAttribute(acc(A.TEXCOORD_0).a, 2));
       geo.setAttribute("skinIndex", new T.BufferAttribute(new Uint16Array(acc(A.JOINTS_0).a), 4)); if(w.ct!==5126){ var f=new Float32Array(wa.length), dvd=w.ct===5123 ? 65535 : 255; for(x=0;x<wa.length;x++) f[x]=wa[x]/dvd; wa=f; } geo.setAttribute("skinWeight", new T.BufferAttribute(wa, 4));
-      geo.setIndex(new T.BufferAttribute(acc(pr.indices).a, 1)); var mt=mats[pr.material]||mats[2]; if(mt===mats[2]) suitMask(geo); parts.push({ geo:geo, mat:mt }); }); });
+      geo.setIndex(new T.BufferAttribute(acc(pr.indices).a, 1)); var mt=mats[2]; parts.push({ geo:geo, mat:mt }); }); });
   var ib=acc(j.skins[0].inverseBindMatrices).a, ibm=[]; for(var q=0;q<ib.length/16;q++) ibm.push(new T.Matrix4().fromArray(ib, q*16));
   SKA={ j:j, parts:parts, ibm:ibm, mats:mats }; RIDERS.forEach(function(g){ try{ skAttach(g); }catch(e){ g.userData.noSkin=1; } }); window.__lfSk=1; }).catch(function(){}); })();
 function makeRider(){
@@ -335,7 +334,7 @@ function makeRider(){
   g.add(pel, ch, belt, j1, j2, h1, h2, rem, hd);
   var vx=new T.Vector3(), vy=new T.Vector3(), vz=new T.Vector3(), d=new T.Vector3(), mt=new T.Matrix4(), qT=new T.Quaternion(), a=new T.Vector3(), b=new T.Vector3();
   function basis(y, zr, q){ vy.copy(y).normalize(); vx.crossVectors(vy, zr).normalize(); vz.crossVectors(vx, vy).normalize(); mt.makeBasis(vx, vy, vz); q.setFromRotationMatrix(mt); }
-  g.userData.old=segs.map(function(x){ return x.m; }).concat([pel, ch, belt, j1, j2, h1, h2, head, vis, nose, jaw], hd.children.slice(7));
+  g.userData.old=segs.map(function(x){ return x.m; }).concat([pel, ch, belt, j1, j2, h1, h2, head, helm, vis, nose, jaw, brim, strap], hd.children.slice(7));
   g.userData.pose=function(u, rl, cr, tt){ g.userData.lastPose=[u, rl, cr, tt]; u=Math.max(0, Math.min(1.9999, u)); var w=Math.max(0, Math.min(1, u-1)); rl=(rl||0)*w; cr=(cr||0)*w; tt=tt||0; var i=Math.floor(u), f=u-i, A=POSE[i], B=POSE[i+1], s; f=f*f*(3-2*f);
     for(k in J){ a.fromArray(A[k]); b.fromArray(B[k]); J[k].lerpVectors(a, b, f); }
     if(w>0){ var dy=cr*0.13+Math.sin(tt*1.6)*0.004*w, ar=Math.abs(rl), sw=Math.sin(tt*2.3)*0.012*w, up=["P","N","H","SF","SB","EF","EB","HF","HB"];
