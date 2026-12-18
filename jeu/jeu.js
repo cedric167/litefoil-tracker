@@ -777,10 +777,10 @@ function wvBuild(){ var nA=12, nB=14, nC=14, nD=26, nu=nA+nB+nC+nD, nx=WV.nx, n=
   geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n*3), 3)); geo.setAttribute("wa", new T.BufferAttribute(new Float32Array(n*4), 4)); geo.setAttribute("uv", new T.BufferAttribute(new Float32Array(n*2), 2)); geo.setAttribute("wt", new T.BufferAttribute(new Float32Array(n), 1)); geo.setAttribute("wi", new T.BufferAttribute(new Float32Array(n), 1));
   for(i=0;i<nx;i++) for(j=0;j<nu;j++){ var a=i*(nu+1)+j, b=a+nu+1; ix.push(a, b, a+1, a+1, b, b+1); } geo.setIndex(ix);
   WV.us=[]; WV.pj=[]; for(j=0;j<=nu;j++){ var u=0, p=0; if(j<=nA){ u=-WV.Wb*Math.pow(1-j/nA, 1.6); p=u; } else if(j<=nA+nB) p=(j-nA)/nB*11; else if(j<=nA+nB+nC) p=11+(j-nA-nB)/nC*11; else { u=1+(WV.Wf+7)*Math.pow((j-nA-nB-nC)/nD, 1.7); p=22+u; } WV.us.push(u); WV.pj.push(p); }
-  var mat=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:{ uSun:{ value:SUN }, uT:uT },
+  var mat=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, transparent:true, uniforms:{ uSun:{ value:SUN }, uT:uT },
     vertexShader:"attribute vec4 wa; attribute float wt, wi; varying vec3 vP, vN; varying vec4 vA; varying vec2 vU; varying float vT, vI; void main(){ vec4 wp=modelMatrix*vec4(position,1.); vP=wp.xyz; vN=normal; vA=wa; vU=uv; vT=wt; vI=wi; gl_Position=projectionMatrix*viewMatrix*wp; }",
     fragmentShader:[ "uniform float uT; varying vec3 vP, vN; varying vec4 vA; varying vec2 vU; varying float vT, vI;", GL_SKY, GL_NOISE,
-     "void main(){ if(vT<-0.5) discard; if(vT>0.02 && fb(vec2(vU.x*1.7, uT*1.2))*1.25+0.12<vT) discard;", /* pointe de la lèvre : franges et gouttes */
+     "void main(){ float al=vT<0. ? clamp(1.+vT,0.,1.) : 1.; al*=al; if(al<0.01) discard; if(vT>0.02 && fb(vec2(vU.x*1.7, uT*1.2))*1.25+0.12<vT) discard;", /* pointe de la lèvre : franges et gouttes */
      " vec3 V=normalize(cameraPosition-vP); vec3 N=normalize(vN); if(dot(N,V)<0.) N=-N;",
      " float fn=fb(vec2(vU.x*0.45, vU.y*0.35+uT*0.5)), fn2=vn(vec2(vU.x*2.2, vU.y*1.6+uT*1.5));",
      " float fo=smoothstep(0.40,0.62, vA.x*1.3+(fn-0.5)*0.95*(1.-vA.x*0.55)+(fn2-0.5)*0.28);",
@@ -792,17 +792,17 @@ function wvBuild(){ var nA=12, nB=14, nC=14, nD=26, nu=nA+nB+nC+nD, nx=WV.nx, n=
      " float fr=0.02+0.98*pow(1.-max(dot(N,V),0.),5.); vec3 R=reflect(-V,N); R.y=abs(R.y)+0.02; R=normalize(R); float sp=max(dot(R,uSun),0.);",
      " vec3 refl=skyCol(R)*0.9+vec3(1.,0.92,0.78)*(pow(sp,400.)*9.+pow(sp,60.)*0.3); vec3 col=mix(body, refl, fr*(1.-0.45*vA.y)*(1.-0.8*vI));",
      " float dl=max(dot(N,uSun),0.); float fsh=smoothstep(0.25,0.75,fb(vec2(vU.x*0.22+3., vU.y*0.2+uT*0.35))); vec3 fc=(vec3(0.50,0.62,0.72)*(0.60+0.30*N.y)+vec3(1.,0.95,0.86)*dl*0.48)*(0.56+0.34*fsh+0.30*fn2);",
-     " col=mix(col, fc, fo); gl_FragColor=vec4(col,1.);", GL_OUT, "}" ].join("\n") });
+     " col=mix(col, fc, fo); gl_FragColor=vec4(col,al);", GL_OUT, "}" ].join("\n") });
   WV.m=new T.Mesh(geo, mat); WV.m.frustumCulled=false; WV.m.visible=false; WV.m.castShadow=true; scene.add(WV.m);
   var v=document.createElement("div"); v.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,0) 34%,rgba(0,26,30,.55) 72%,rgba(0,10,14,.92) 100%)"; document.body.appendChild(v); WV.vg=v; }
-function wvMistBuild(){ var N=(("ontouchstart" in window) || navigator.maxTouchPoints>0) ? 420 : 1500, g=new T.BufferGeometry(); WV.mN=N; WV.mP=new Float32Array(N*3); WV.mV=new Float32Array(N*3); WV.mL=new Float32Array(N); WV.mS=new Float32Array(N); WV.mR=new Float32Array(N); WV.mi=0; for(var i=0;i<N;i++) WV.mP[i*3+1]=-60;
+function wvMistBuild(){ var N=(("ontouchstart" in window) || navigator.maxTouchPoints>0) ? 240 : 1500, g=new T.BufferGeometry(); WV.mN=N; WV.mP=new Float32Array(N*3); WV.mV=new Float32Array(N*3); WV.mL=new Float32Array(N); WV.mS=new Float32Array(N); WV.mR=new Float32Array(N); WV.mi=0; for(var i=0;i<N;i++) WV.mP[i*3+1]=-60;
   g.setAttribute("position", new T.BufferAttribute(WV.mP, 3)); g.setAttribute("life", new T.BufferAttribute(WV.mL, 1)); g.setAttribute("sz", new T.BufferAttribute(WV.mS, 1));
-  WV.mm=new T.Points(g, new T.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uS:spray.material.uniforms.uS }, vertexShader:"attribute float life, sz; varying float vL; uniform float uS; void main(){ vL=life; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=min(uS*sz*(1.6-0.6*life)/-mv.z, 420.); gl_Position=projectionMatrix*mv; }",
+  WV.mm=new T.Points(g, new T.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uS:spray.material.uniforms.uS }, vertexShader:"attribute float life, sz; varying float vL; uniform float uS; void main(){ vL=life; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=min(uS*sz*(1.6-0.6*life)/-mv.z, "+(QLT ? "140." : "420.")+"); gl_Position=projectionMatrix*mv; }",
     fragmentShader:["varying float vL; void main(){ float d=length(gl_PointCoord-0.5)*2.; float a=smoothstep(1.,0.,d); a*=a*min(1.,(1.-vL)*7.)*vL*0.30; gl_FragColor=vec4(vec3(0.90,0.95,1.0), a);", GL_OUT, "}"].join("\n") })); WV.mm.frustumCulled=false; WV.mm.renderOrder=4; scene.add(WV.mm); }
 function wvEmit(x, y, z, vx, vy, vz, sz, life){ var i=WV.mi=(WV.mi+1)%WV.mN; WV.mP[i*3]=x; WV.mP[i*3+1]=y; WV.mP[i*3+2]=z; WV.mV[i*3]=vx; WV.mV[i*3+1]=vy; WV.mV[i*3+2]=vz; WV.mS[i]=sz; WV.mL[i]=1; WV.mR[i]=1/life; }
 function wvMist(){ if(!WV.mm) wvMistBuild(); WV.mm.visible=true; var N=WV.mN, P=WV.mP, V=WV.mV, L=WV.mL, dt=Math.min(0.05, Math.max(0, time-(WV.mt||time))), i, r=Math.random; WV.mt=time;
   for(i=0;i<N;i++){ if(L[i]<=0) continue; L[i]-=dt*WV.mR[i]; if(L[i]<=0){ L[i]=0; P[i*3+1]=-60; continue; } V[i*3+1]-=3.2*dt; P[i*3]+=V[i*3]*dt; P[i*3+1]+=V[i*3+1]*dt; P[i*3+2]+=V[i*3+2]*dt; if(P[i*3+1]<0.2){ P[i*3+1]=0.2; V[i*3+1]=0; } }
-  if(WV.H>4 && dt>0){ var k=dt*60*(N/1500), n, H=WV.H, q;
+  if(WV.H>4 && dt>0 && QL>=0){ var k=dt*60*(N/1500), n, H=WV.H, q;
     for(n=k*4+r()|0;n>0;n--){ q=r()*85; var cq=wvC(WV.lb-q); wvEmit(WV.lb-q, wvHx(WV.lb-q)*(0.96-0.3*cq*r())+0.5, WV.z-r()*H*0.6*cq, (r()-0.5)*2, 1.5+r()*3, 2+r()*5, 1.4+r()*2.2, 1.1+r()*0.8); } /* panache soufflé de la crête */
     for(n=k*6+r()|0;n>0;n--) wvEmit(WV.lb+4-r()*22, 0.6+r()*2, WV.z-H*(0.92+0.2*r()), (r()-0.5)*6, 4+r()*8, -8.5-r()*5, 2.6+r()*3.6, 1.1+r()*0.7); /* gerbe là où la lèvre frappe l'eau */
     for(n=k*6+r()|0;n>0;n--) wvEmit(WV.lb+r()*75, 1+r()*H*0.32, WV.z-2-r()*22, (r()-0.5)*3, 1+r()*4.5, -8.5+(r()-0.5)*4, 3+r()*4.5, 1.4+r()*0.9); } /* nuage au-dessus de l'écume */
@@ -817,7 +817,7 @@ function wvDraw(){ if(!WV.m){ if(!WV.act) return; wvBuild(); } WV.m.visible=!!WV
         if(f>0.86 && br<1) w=Math.max(w, (f-0.86)*6*(0.6+0.4*wvN(x*1.9, tt*4))*(1-0.85*c)); /* crête qui fume */
         var ins=(u>0 && u<Ru) ? c*(1-u/Ru) : 0; /* sous la lèvre : plus sombre, teinté par le plafond */
         py=(j===0 || j===nu) ? -0.8 : hh+0.5*Math.min(1, f*30)*edge-(1-edge)*0.8; pz=WV.z-u;
-        isd=ins; thin=u>0 ? Math.pow(f, 1.2)*0.72*(1-0.6*ins)+ins*0.10 : f*f*0.30; hf=(u>0 ? Math.pow(f, 0.6) : f*0.5)*(1-0.55*ins); sk=u>0 ? Math.min(1, f*1.6)*(1-br)*(1-0.85*ins) : 0.12*f; tip=-(1-Math.min(1, f*25)); }
+        isd=ins; thin=u>0 ? Math.pow(f, 1.2)*0.72*(1-0.6*ins)+ins*0.10 : f*f*0.30; hf=(u>0 ? Math.pow(f, 0.6) : f*0.5)*(1-0.55*ins); sk=u>0 ? Math.min(1, f*1.6)*(1-br)*(1-0.85*ins) : 0.12*f; tip=-(1-Math.min(1, f*5)); }
       else { var outer=j<=nA+nB, s=outer ? (j-nA)/nB : 1-(j-nA-nB)/nC, be=s*bm, sb=Math.sin(be), cb=Math.cos(be), ul=Ru*sb, yl=Hb-Ry*(1-cb)+s*s*c*0.8*wvN(x*1.7+tt*2, tt*3+s);
         if(!outer){ var th=th0*Math.pow(1-s, 0.7)+0.10*c; ul+=1-s-th*sb; yl-=th*cb; }
         py=Math.max(0.2, yl)+base; pz=WV.z-ul; tip=c*Math.max(0, (s-0.55)/0.45); w=Math.max(c*Math.max(0, (s-0.72)/0.28)*0.9, br);
