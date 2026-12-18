@@ -1187,7 +1187,7 @@ function champGo(round){ try{ localStorage.setItem("lf.jeu.spot", SPOTS[round%SP
 var CAMN={ fr:["Poursuite", "Rapprochée", "Large", "Hélico", "Embarquée"], en:["Chase", "Close", "Wide", "Helicopter", "On-board"], es:["Persecución", "Cercana", "Amplia", "Helicóptero", "A bordo"] }[LG];
 (function(){ var c=null; try{ c=localStorage.getItem("lf.jeu.cam"); }catch(e){} c=(c===null || c==="") ? 1 : +c; S.camM=(c>=0 && c<5) ? Math.floor(c) : 1; })(); /* vue rapprochée par défaut */
 /* figures : un appui = saut, deux appuis = 180 sauté (on repart dans l'autre sens), trois appuis à 40 km/h au moins = 360 sauté */
-function jumpPress(){ S.jc=(S.jcT>0 ? (S.jc||0) : 0)+1; S.jcT=0.75; }
+function jumpPress(){ var n=performance.now(); if(n-(S.jpT||0)<120) return; S.jpT=n; /* un toucher envoie deux signaux : on n'en compte qu'un */ S.jc=(S.jcT>0 ? (S.jc||0) : 0)+1; S.jcT=0.75; }
 function nextCam(){ S.camM=(S.camM+1)%5; try{ localStorage.setItem("lf.jeu.cam", S.camM); }catch(e){} say("🎥 "+CAMN[S.camM], true, 1.1); }
 addEventListener("keydown", function(e){ keys[e.code]=1; if(e.code==="KeyR") reset(); if(e.code==="KeyC") nextCam(); if(e.code==="KeyM" || e.code==="KeyB") nextMode(); if(e.code==="KeyE" || e.code==="ShiftLeft" || e.code==="ShiftRight") useItem(); if(e.code==="Enter" && S.st!=="run" && S.st!=="count"){ audio(); reset(); } if(e.code.indexOf("Arrow")===0 || e.code==="Space") e.preventDefault(); });
 addEventListener("keyup", function(e){ keys[e.code]=0; });
