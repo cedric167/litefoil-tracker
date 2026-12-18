@@ -74,8 +74,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 @keyframes isl{to{transform:scale(1.08)}}@keyframes isd{to{top:-13px}}
 .mbar{position:relative;display:flex;align-items:center;gap:12px;padding:12px 16px max(14px,env(safe-area-inset-bottom));background:rgba(4,18,28,.82)}.mbar b{flex:1;font-size:20px;font-weight:900;font-style:italic}.mbar .go{width:auto;margin:0;padding:13px 26px;font-style:italic;text-transform:uppercase}
 .home{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,rgba(2,12,20,.72),rgba(2,12,20,.18) 38%,rgba(2,12,20,.86));overflow:auto}
-.home[hidden]{display:none}.home>img{width:min(300px,62vw);filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+.home[hidden]{display:none}.home img{width:min(230px,50vw);filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
 .hsub{font-size:clamp(26px,7vw,40px);font-weight:900;font-style:italic;letter-spacing:.08em;color:#fff;text-shadow:0 2px 0 #0b6f77,0 6px 22px rgba(0,0,0,.7);margin:2px 0 22px}
+.hwrap{margin:auto;width:min(720px,90vw);display:flex;flex-direction:column;align-items:center}.hsub.htitle{opacity:1;text-transform:uppercase;font-size:34px;font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff;text-shadow:0 0 18px rgba(53,224,208,.9),0 3px 0 #0b3a52;border-bottom:4px solid #35e0d0;border-radius:0 0 60% 60%/0 0 12px 12px;padding:0 18px 2px;margin:2px 0 6px}
+.hplay{width:100%;margin:10px 0 4px;padding:0;border:2px solid rgba(120,210,255,.75);border-left:9px solid #35e0d0;border-radius:26px;background:linear-gradient(100deg,rgba(8,40,62,.96),rgba(10,60,92,.78));color:#fff;text-align:left;transform:skewX(-7deg);box-shadow:0 0 26px rgba(53,224,208,.45),0 12px 30px rgba(0,0,0,.5);animation:hin .5s both}.hplay:active{filter:brightness(1.35)}
+.hplay span{display:grid;grid-template-columns:86px 1fr 40px;align-items:center;padding:16px 20px;transform:skewX(7deg)}.hplay i{grid-row:1/3;font-style:normal;font-size:52px}.hplay b{font-size:42px;line-height:1;font-weight:900;font-style:italic;letter-spacing:.03em}.hplay em{font-style:normal;font-size:15px;opacity:.85;grid-column:2}.hplay u{grid-row:1/3;grid-column:3;text-decoration:none;font-size:44px;font-weight:900}
+.hsec{width:100%;display:flex;align-items:center;gap:10px;margin:12px 0 2px;color:#fff;font-size:19px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 2px 8px rgba(0,0,0,.7)}.hsec i{font-style:normal;font-size:24px}.hsec:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,0))}
+.hgrid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:stretch}.hgrid.one{grid-template-columns:minmax(0,70%);justify-content:center;margin-top:16px}.hgrid .mbtn{width:100%;margin:5px 0;min-width:0}.hgrid .mbtn em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.home{justify-content:flex-start!important}.hgrid .alt{margin:5px 0;align-self:center}.mbtn.green{border-left-color:#3fe08a}.mbtn.vio{border-left-color:#b48cff}
+@media(max-width:560px){.hgrid{gap:4px 10px}.hgrid .mbtn span{grid-template-columns:38px 1fr;padding:11px 9px}.hgrid .mbtn i{font-size:24px}.hgrid .mbtn b{font-size:12.5px;letter-spacing:0}.hgrid .mbtn em{font-size:10.5px}.hplay b{font-size:32px}.hplay i{font-size:40px}.hplay span{grid-template-columns:62px 1fr 26px;padding:13px 14px}.hplay em{font-size:13px}.hsub.htitle{font-size:26px}.hsec{font-size:16px}}
 .mbtn{width:min(460px,92vw);margin:7px 0;padding:0;border:0;border-radius:16px;background:linear-gradient(100deg,rgba(6,28,42,.96),rgba(6,28,42,.72));color:#fff;text-align:left;transform:skewX(-7deg);border-left:7px solid #35e0d0;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:hin .5s both}
 .mbtn:nth-of-type(2){animation-delay:.08s}.mbtn:nth-of-type(3){animation-delay:.16s}.mbtn.gold{border-left-color:#ffd66b}.mbtn.blue{border-left-color:#6fb7ff}.mbtn.red{border-left-color:#ff6b5e}.mbtn:nth-of-type(4){animation-delay:.24s}.mbtn:active{filter:brightness(1.35)}
 .mbtn span{display:grid;grid-template-columns:54px 1fr;align-items:center;padding:14px 16px;transform:skewX(7deg)}.mbtn i{grid-row:1/3;font-style:normal;font-size:30px}.mbtn b{font-size:20px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.03em}.mbtn em{font-style:normal;font-size:12.5px;opacity:.8}
@@ -120,21 +126,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 <canvas class="hud" id="map" width="236" height="236"></canvas>
 <div id="btns"><button id="bQuit" aria-label="Quitter">✕</button><button id="bRe" aria-label="Recommencer">↻</button><button id="bCam" aria-label="Caméra">◉</button><button id="bSnd" aria-label="Son">♪</button></div>
 <div id="gaz"><span id="gazT"></span><b id="gazB"></b></div>
-<div class="home" id="pHome">
-  <img src="../onb-logo.png" alt="Lite Foil"><div class="hsub" id="hSub"></div>
+<div class="home" id="pHome"><div class="hwrap">
+  <img src="../onb-logo.png" alt="Lite Foil"><div class="hsub htitle" id="hSub"></div>
   <div class="hduel" id="hDuel" hidden><b id="hDt"></b><div><button id="hDgo"></button><button id="hDq" class="q"></button></div></div>
-  <button class="mbtn" id="hm1"><span><i>🏁</i><b id="h1t"></b><em id="h1d"></em></span></button>
-  <button class="mbtn gold" id="hm9"><span><i>🗺</i><b id="h9t"></b><em id="h9d"></em></span></button>
-  <button class="mbtn gold" id="hm2"><span><i>🏆</i><b id="h2t"></b><em id="h2d"></em></span></button>
-  <button class="mbtn red" id="hm4"><span><i>💥</i><b id="h4t"></b><em id="h4d"></em></span></button>
-  <button class="mbtn blue" id="hm6"><span><i>🌊</i><b id="h6t"></b><em id="h6d"></em></span></button>
-  <button class="mbtn red" id="hm8"><span><i>👑</i><b id="h8t"></b><em id="h8d"></em></span></button>
-  <button class="mbtn blue" id="hm7"><span><i>🏃</i><b id="h7t"></b><em id="h7d"></em></span></button>
-  <button class="mbtn" id="hm5" style="border-left-color:#b48cff"><span><i>🛠</i><b id="h5t"></b><em id="h5d"></em></span></button>
-  <button class="mbtn blue" id="hm3"><span><i>👥</i><b id="h3t"></b><em id="h3d"></em></span></button>
-  <button class="mbtn gold" id="hmTopB"><span><i>🥇</i><b id="hmTop"></b><em></em></span></button>
-  <button class="alt" id="hmApp" style="margin-top:10px"></button>
-</div>
+  <button class="hplay" id="hmP"><span><i>🏁</i><b id="hPt"></b><em id="hPd"></em><u>›</u></span></button>
+  <div class="hsec"><i>🏆</i><b id="hsA"></b></div>
+  <div class="hgrid"><button class="mbtn " id="hm1"><span><i>🏁</i><b id="h1t"></b><em id="h1d"></em></span></button><button class="mbtn blue" id="hm6"><span><i>🌊</i><b id="h6t"></b><em id="h6d"></em></span></button><button class="mbtn red" id="hm4"><span><i>💥</i><b id="h4t"></b><em id="h4d"></em></span></button><button class="mbtn gold" id="hm7"><span><i>🏃</i><b id="h7t"></b><em id="h7d"></em></span></button></div>
+  <div class="hsec"><i>🏆</i><b id="hsB"></b></div>
+  <div class="hgrid"><button class="mbtn gold" id="hm2"><span><i>🏆</i><b id="h2t"></b><em id="h2d"></em></span></button><button class="mbtn red" id="hm8"><span><i>👑</i><b id="h8t"></b><em id="h8d"></em></span></button></div>
+  <div class="hsec"><i>🌍</i><b id="hsC"></b></div>
+  <div class="hgrid"><button class="mbtn green" id="hm9"><span><i>🗺</i><b id="h9t"></b><em id="h9d"></em></span></button><button class="mbtn vio" id="hm5"><span><i>🛠</i><b id="h5t"></b><em id="h5d"></em></span></button></div>
+  <div class="hgrid one"><button class="mbtn blue" id="hm3"><span><i>👥</i><b id="h3t"></b><em id="h3d"></em></span></button></div>
+  <div class="hgrid"><button class="mbtn gold" id="hmTopB"><span><i>🥇</i><b id="hmTop"></b><em></em></span></button><button class="alt" id="hmApp"></button></div>
+</div></div>
 <div class="gar" id="pGar" hidden><div class="gin"><div class="gtop"><button id="gBack" class="mback"></button><b id="gC"></b></div>
   <div class="grow"><button id="gP" aria-label="Planche précédente">‹</button><h2 id="gN"></h2><button id="gX" aria-label="Planche suivante">›</button></div><div id="gS"></div><button class="go" id="gA"></button></div></div>
 <div class="pan" id="pMulti" hidden><div class="card"><h1 id="mlT"></h1><p id="mlP"></p><input id="mlN" maxlength="16" autocomplete="off">
@@ -181,6 +185,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=68"></script>
+<script src="jeu.js?v=69"></script>
 </body>
 </html>
