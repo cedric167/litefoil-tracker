@@ -843,7 +843,7 @@ function battleDraw(){ var on=battleOn() && (S.st==="run" || S.st==="count"), i,
   for(i=0;i<BT.pr.length;i++){ p=BT.pr[i]; p.m.position.set(p.x, (TRI.bt ? TRI.GY : 0)+0.9+waveH(p.x, p.z, time)*0.3+(p.v>0 ? 0.3+Math.abs(Math.sin(p.life*8))*0.7 : 0), p.z); if(p.st) p.m.rotation.set(0.25, time*14, 0); else if(p.v>0) p.m.rotation.set(time*8, 0, time*5); }
   var ik=$("ink"); if(S.ink>0){ S.ink-=Math.min(0.05, 1/60); if(S.st!=="run") S.ink=0; ik.style.opacity=Math.min(1, S.ink/1.2); ik.style.transform="translateY("+((5-S.ink)*2.2).toFixed(1)+"%)"; } else if(ik.style.opacity!=="0") ik.style.opacity="0";
   for(i=0;i<bots.length;i++){ var cb2=bots[i]; if(cb2.crown && cb2.crown.visible){ cb2.crown.position.set(0, 1.02+cb2.u*0.38, 0); cb2.crown.rotation.y=time*1.5; } }
-  var bt=$("bItem"), show=on && S.st==="run" && (S.item>0 || S.rl>0); if(bt.hidden===show){ bt.hidden=!show; } if(show){ var tx=S.rl>0 ? ICO[Math.floor(time*12)%ICO.length]+"  ?" : ICO[S.item-1]+" "+CT.it[S.item-1]; bt.className=S.rl>0 ? "roll" : ""; if(bt.textContent!==tx) bt.textContent=tx; } }
+  var bt=$("bItem"), show=on && S.st==="run" && (S.item>0 || S.rl>0); if(bt.hidden===show){ bt.hidden=!show; } if(show){ var tx=S.rl>0 ? ICO[Math.floor(time*12)%ICO.length] : ICO[S.item-1]; bt.className=S.rl>0 ? "roll" : ""; if(bt.textContent!==tx) bt.textContent=tx; } }
 var RP=[];
 function rpPlay(){ if(RP.length<20) return; $("pEnd").hidden=true; S.st="replay"; S.rpT=0; S.fall=0; document.body.classList.add("inrp"); }
 function rpStop(){ if(S.st!=="replay") return; S.st="end"; S.fall=0; document.body.classList.remove("inrp"); $("pEnd").hidden=false; }
