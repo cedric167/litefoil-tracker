@@ -224,7 +224,9 @@ function hullGeo(L, W){ var sh=new T.Shape(), n=64, i, a; for(i=0;i<=n;i++){ a=i
 function makeBoard(){
   var g=new T.Group(), n=64, i, a;
   var hull=new T.Mesh(hullGeo(0.76, 0.31), turq); g.userData.hull=hull;
-  g.userData.shape=function(L, W, sk){ sk=sk||0; var u=g.userData; if(u.deck){ u.deck.visible=!!sk; if(sk) u.deck.material=u.dkM[sk]; u.deck.scale.set(W/0.31, L/0.76, 1); u.pad.visible=!sk; u.pin.visible=!sk; u.kick.visible=false; u.kick.material=u.dkK[sk||1]; u.belly.visible=!!sk; if(sk){ u.belly.geometry.dispose(); u.belly.geometry=hullGeo(L*0.6, W*0.9); u.belly.position.z=-L*0.36; } } hull.geometry.dispose(); hull.geometry=hullGeo(L, W); if(g.userData.pad) g.userData.pad.scale.set(W/0.31, L/0.76, 1); if(g.userData.det) g.userData.det.scale.set(W/0.31, 1, L/0.76); };
+  g.userData.shape=function(L, W, sk){ sk=sk||0; var u=g.userData; if(u.deck){ u.deck.visible=!!sk; if(sk) u.deck.material=u.dkM[sk]; u.deck.scale.set(W/0.31, L/0.76, 1); u.pad.visible=!sk; u.pin.visible=!sk; u.kick.visible=false; u.kick.material=u.dkK[sk||1]; u.belly.visible=!!sk; if(sk){ u.belly.geometry.dispose(); u.belly.geometry=hullGeo(L*0.6, W*0.9); u.belly.position.z=-L*0.36; } } /* vraies planches : modèle 3D fait d'après les photos (coque, pont, mât, ailes), à la place de la planche dessinée */
+    u.want=sk; u.real=u.real||{}; if(u.proc){ u.proc.visible=!(sk && u.real[sk]); for(var rk in u.real) u.real[rk].visible=(+rk===sk); if(sk && !u.real[sk] && typeof propLoad==="function") propLoad(sk===1 ? "elite" : "ultra", function(pr){ if(!u.real[sk]){ var mt=pr.mat.clone(); mt.roughness=0.55; mt.envMapIntensity=0.7; var rm=new T.Mesh(pr.geo, mt), sx=1.62/1.9, sy=0.95/(pr.m.dy-pr.m.min[1]); rm.rotation.y=-Math.PI/2; rm.scale.set(sx, sy, sx); rm.position.y=-pr.m.dy*sy; rm.castShadow=true; g.add(rm); u.real[sk]=rm; } u.real[sk].visible=(u.want===sk); if(u.want===sk) u.proc.visible=false; }); }
+    hull.geometry.dispose(); hull.geometry=hullGeo(L, W); if(g.userData.pad) g.userData.pad.scale.set(W/0.31, L/0.76, 1); if(g.userData.det) g.userData.det.scale.set(W/0.31, 1, L/0.76); };
   /* détails du pont : liseré du pad, poignée de portage, trappe de batterie, voyant, platine de mât, carénage d'hélice */
   var det=new T.Group(), wht=new T.MeshStandardMaterial({ color:0xaab6ba, roughness:0.6, envMapIntensity:0.4 }), dark=new T.MeshStandardMaterial({ color:0x0c0e11, roughness:0.6 }), k;
   var rs=new T.Shape(), rh=new T.Path(); for(k=0;k<=64;k++){ var ra=k/64*Math.PI*2; if(k===0){ rs.moveTo(0.247, -0.12); rh.moveTo(0.237, -0.12); } else { rs.lineTo(0.247*Math.cos(ra), -0.12+0.532*Math.sin(ra)); rh.lineTo(0.237*Math.cos(ra), -0.12+0.522*Math.sin(ra)); } } rs.holes.push(rh);
@@ -255,7 +257,7 @@ function makeBoard(){
     var deck=new T.Mesh(new T.ShapeGeometry(ds), null); g.userData.dkM=[null, new T.MeshPhysicalMaterial({ map:tE, roughness:0.4, clearcoat:0.8, clearcoatRoughness:0.15 }), new T.MeshStandardMaterial({ map:tU, roughness:0.96, envMapIntensity:0.3 })]; g.userData.dkK=[null, new T.MeshStandardMaterial({ color:0x101214, roughness:0.7 }), new T.MeshStandardMaterial({ color:0x44484d, roughness:0.96 })];
     deck.material=g.userData.dkM[1]; deck.rotation.x=-Math.PI/2; deck.position.y=0.0018; deck.visible=false; g.add(deck); g.userData.deck=deck; })();
   new T.TextureLoader().load("../onb-logo.png", function(tx){ tx.encoding=T.sRGBEncoding; var r=tx.image.height/tx.image.width, lg=new T.Mesh(new T.PlaneGeometry(0.34, 0.34*r), new T.MeshBasicMaterial({ map:tx, transparent:true, toneMapped:false, color:0xd9f3f3 }));
-    lg.rotation.x=-Math.PI/2; lg.rotation.z=Math.PI; lg.position.set(0, 0.004, -0.5); lg.visible=LOGO_ON; LOGOS.push(lg); g.add(lg); });
+    lg.rotation.x=-Math.PI/2; lg.rotation.z=Math.PI; lg.position.set(0, 0.004, -0.5); lg.visible=LOGO_ON; LOGOS.push(lg); (g.userData.proc || g).add(lg); });
   var mast=new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.78, 24), carbon); mast.scale.set(0.016, 1, 0.12); mast.position.set(0, -0.5, 0.42); g.add(mast);
   g.add(limb([0,-0.9,0.02],[0,-0.9,0.78], 0.022, carbon), limb([0,-0.9,0.36],[0,-0.9,0.60], 0.045, carbon));
   function wing(span, chord, z){ var s=new T.Shape(); for(var i=0;i<=48;i++){ var a=i/48*Math.PI*2, x=span/2*Math.cos(a), y=chord/2*Math.sin(a)*(1-0.25*Math.abs(Math.cos(a)))-0.05*Math.cos(a)*Math.cos(a)*span*0.5; if(i===0) s.moveTo(x, y); else s.lineTo(x, y); }
@@ -263,6 +265,7 @@ function makeBoard(){
   g.add(wing(0.86, 0.20, 0.06), wing(0.38, 0.09, 0.80));
   var prop=new T.Group(); for(i=0;i<3;i++){ var bl=new T.Mesh(new T.BoxGeometry(0.012, 0.075, 0.03), carbon); bl.position.y=0.045; var hb=new T.Group(); hb.add(bl); hb.rotation.z=i*2.094; bl.rotation.y=0.5; prop.add(hb); }
   prop.position.set(0, -0.9, 0.67); g.add(prop); g.userData.prop=prop;
+  var proc=new T.Group(); while(g.children.length) proc.add(g.children[0]); g.add(proc); g.userData.proc=proc;
   return g;
 }
 /* Rider articulé : trois poses (couché, à genoux, debout) et tout ce qu'il y a entre les deux. */
