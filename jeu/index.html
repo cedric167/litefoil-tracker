@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #mlN,.mprow input{box-sizing:border-box}#pMulti .card{overflow-x:hidden}.mprow{display:flex;gap:8px;margin:8px 0}.mprow input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid rgba(53,224,208,.5);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:900;letter-spacing:.3em;text-align:center;text-transform:uppercase}.mprow button{flex:0 0 42%;margin:0}
 .mpcode{margin:6px 0 10px;padding:10px;border-radius:16px;background:linear-gradient(120deg,#0e6f9c,#35e0d0)}.mpcode small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.9}.mpcode b{font-size:40px;font-weight:900;font-style:italic;letter-spacing:.22em}
 #mpL div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.07)}#mpL i{font-style:normal;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.1em}#mpW{font-size:13px;opacity:.8;min-height:18px;margin:6px 0}
+#bRun{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;border:4px solid #fff;background:rgba(53,224,208,.42);color:#fff;font-size:21px;font-weight:900;font-style:italic;z-index:9;touch-action:none;-webkit-user-select:none;user-select:none}#bRun:active{background:rgba(53,224,208,.9);transform:scale(.93)}.intri #gaz{display:none!important}.inrp #bRun,.inpod #bRun{display:none!important}
 #bRear{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + var(--rw) + 12px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 98px);width:84px;height:56px;border-radius:18px;border:2px solid rgba(255,255,255,.7);background:rgba(4,18,28,.55);color:#fff;font-size:17px;font-weight:900;z-index:8;touch-action:none;-webkit-user-select:none;user-select:none}#bRear:active{background:rgba(53,224,208,.6)}.inrp #bRear{display:none!important}
 .inpod #gaz,.inpod #rem,.inpod #top,.inpod #map,.inpod #arrow,.inpod #bRe,.inpod #bCam,.inpod #bJump,.inpod #bItem,.inpod #msg,.inpod #bRear{display:none!important}
 #podL{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#podL span{background:rgba(4,18,28,.72);color:#fff;font-weight:900;font-size:17px;padding:6px 16px;border-radius:14px}#podL span.me{background:rgba(53,224,208,.85);color:#06141c}
@@ -110,6 +111,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 <div id="rpBar"><b>● REPLAY</b><button id="bRp">✕</button></div>
 <button id="bJump" hidden></button>
 <button id="bRear" hidden aria-label="Regarder derrière">⟲ 👀</button>
+<button id="bRun" hidden>COURIR</button>
 <canvas id="rem" width="480" height="560" aria-label="Écran de la télécommande"></canvas>
 <canvas class="hud" id="map" width="236" height="236"></canvas>
 <div id="btns"><button id="bQuit" aria-label="Quitter">✕</button><button id="bRe" aria-label="Recommencer">↻</button><button id="bCam" aria-label="Caméra">◉</button><button id="bSnd" aria-label="Son">♪</button></div>
@@ -121,6 +123,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="mbtn gold" id="hm2"><span><i>🏆</i><b id="h2t"></b><em id="h2d"></em></span></button>
   <button class="mbtn red" id="hm4"><span><i>💥</i><b id="h4t"></b><em id="h4d"></em></span></button>
   <button class="mbtn blue" id="hm6"><span><i>🌊</i><b id="h6t"></b><em id="h6d"></em></span></button>
+  <button class="mbtn blue" id="hm7"><span><i>🏃</i><b id="h7t"></b><em id="h7d"></em></span></button>
   <button class="mbtn" id="hm5" style="border-left-color:#b48cff"><span><i>🛠</i><b id="h5t"></b><em id="h5d"></em></span></button>
   <button class="mbtn blue" id="hm3"><span><i>👥</i><b id="h3t"></b><em id="h3d"></em></span></button>
   <button class="mbtn gold" id="hmTopB"><span><i>🥇</i><b id="hmTop"></b><em></em></span></button>
@@ -171,6 +174,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=53"></script>
+<script src="jeu.js?v=54"></script>
 </body>
 </html>
