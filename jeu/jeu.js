@@ -225,7 +225,7 @@ function makeBoard(){
   var g=new T.Group(), n=64, i, a;
   var hull=new T.Mesh(hullGeo(0.76, 0.31), turq); g.userData.hull=hull;
   g.userData.shape=function(L, W, sk){ sk=sk||0; var u=g.userData; if(u.deck){ u.deck.visible=!!sk; if(sk) u.deck.material=u.dkM[sk]; u.deck.scale.set(W/0.31, L/0.76, 1); u.pad.visible=!sk; u.pin.visible=!sk; u.kick.visible=false; u.kick.material=u.dkK[sk||1]; u.belly.visible=!!sk; if(sk){ u.belly.geometry.dispose(); u.belly.geometry=hullGeo(L*0.6, W*0.9); u.belly.position.z=-L*0.36; } } /* vraies planches : modèle 3D fait d'après les photos (coque, pont, mât, ailes), à la place de la planche dessinée */
-    u.want=sk; u.real=u.real||{}; if(u.proc){ u.proc.visible=!(sk && u.real[sk]); for(var rk in u.real) u.real[rk].visible=(+rk===sk); if(sk && !u.real[sk] && typeof propLoad==="function") propLoad(sk===1 ? "elite" : "ultra", function(pr){ if(!u.real[sk]){ var mt=pr.mat.clone(); mt.roughness=0.55; mt.envMapIntensity=0.7; var rm=new T.Mesh(pr.geo, mt), sx=(sk===2 ? 1.52 : 1.5)/1.9, sy=0.95/(pr.m.dy-pr.m.min[1]); rm.rotation.y=-Math.PI/2; rm.scale.set(sx, sy, sx); rm.position.y=-pr.m.dy*sy; rm.castShadow=true; g.add(rm); u.real[sk]=rm;
+    u.want=sk; u.real=u.real||{}; if(u.proc){ u.proc.visible=!(sk && u.real[sk]); for(var rk in u.real) u.real[rk].visible=(+rk===sk); if(sk && !u.real[sk] && typeof propLoad==="function") propLoad(sk===1 ? "elite" : "ultra", function(pr){ if(!u.real[sk]){ var mt=pr.mat.clone(); mt.roughness=0.55; mt.envMapIntensity=0.7; var rm=new T.Mesh(pr.geo, mt), sx=(sk===2 ? 1.52 : 1.5)/1.9, sy=0.95/(pr.m.dy-pr.m.min[1]); rm.rotation.y=-Math.PI/2; rm.scale.set(sx, sy, sx); rm.position.y=-pr.m.dy*sy; rm.castShadow=true; rm.userData.q={ sx:sx, sy:sy, dy:pr.m.dy, lo:pr.m.min[1] }; g.add(rm); u.real[sk]=rm;
       /* dessus de la planche : la vraie photo du pont, plaquée sur les faces du dessus du modèle */
       (function(){ var P=pr.geo.attributes.position.array, I=pr.geo.index.array, dy=pr.m.dy, a=[1e9, -1e9, 1e9, -1e9], q, k; for(q=0;q<P.length;q+=3) if(P[q+1]>dy-0.14){ a[0]=Math.min(a[0], P[q]); a[1]=Math.max(a[1], P[q]); a[2]=Math.min(a[2], P[q+2]); a[3]=Math.max(a[3], P[q+2]); }
         var vp=[], vu=[]; for(q=0;q<I.length;q+=3){ var i0=I[q]*3, i1=I[q+1]*3, i2=I[q+2]*3, ex=P[i1]-P[i0], ey=P[i1+1]-P[i0+1], ez=P[i1+2]-P[i0+2], fx=P[i2]-P[i0], fy=P[i2+1]-P[i0+1], fz=P[i2+2]-P[i0+2], nx=ey*fz-ez*fy, ny=ez*fx-ex*fz, nz=ex*fy-ey*fx, nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
@@ -410,6 +410,36 @@ function makeRider(){
   g.userData.mats={ su:suit2, ve:vest, he:white, sk:skin }; g.userData.pose(2); RIDERS.push(g); try{ skAttach(g); }catch(e){ g.userData.noSkin=1; } return g;
 }
 function shadows(o){ o.traverse(function(m){ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); return o; }
+/* garage : showroom 3D de notre dessin (plateau tournant, rampes de lumière, logo), posé haut au-dessus de l'eau */
+var GAR={ g:null, y:320 };
+function garBuild(){ var g=new T.Group(), i, B=function(c){ return new T.MeshBasicMaterial({ color:c, fog:false }); };
+  var room=new T.Mesh(new T.BoxGeometry(34, 14, 34), new T.MeshBasicMaterial({ color:0x070a0f, side:T.BackSide, fog:false })); room.position.y=6.6; g.add(room);
+  var fl=new T.Mesh(new T.CircleGeometry(17, 48), new T.MeshBasicMaterial({ color:0x0b0f14, fog:false })); fl.rotation.x=-Math.PI/2; fl.position.y=0.001; fl.receiveShadow=true; g.add(fl);
+  var pl=new T.Mesh(new T.CylinderGeometry(2.6, 2.75, 0.14, 48), new T.MeshBasicMaterial({ color:0x1b2129, fog:false })); pl.position.y=0.07; g.add(pl); GAR.pl=pl;
+  var rg=new T.Mesh(new T.TorusGeometry(2.68, 0.035, 8, 64), B(0x35e0d0)); rg.rotation.x=Math.PI/2; rg.position.y=0.15; g.add(rg);
+  var rg2=new T.Mesh(new T.RingGeometry(3.4, 3.5, 64), B(0x1b6f78)); rg2.rotation.x=-Math.PI/2; rg2.position.y=0.004; g.add(rg2);
+  /* mur du fond : rampes de lumière verticales et grand panneau au logo */
+  for(i=0;i<9;i++){ var br=new T.Mesh(new T.BoxGeometry(0.16, 5.2, 0.08), B(i%3===1 ? 0xb8503a : 0x1f9aa0)); br.position.set(-9.5+i*0.62, 3.1, -7.5); g.add(br); }
+  for(i=0;i<9;i++){ var br2=new T.Mesh(new T.BoxGeometry(0.16, 5.2, 0.08), B(i%3===1 ? 0xb8503a : 0x1f9aa0)); br2.position.set(4.6+i*0.62, 3.1, -7.5); g.add(br2); }
+  var pn=new T.Mesh(new T.PlaneGeometry(7.6, 4.6), B(0x071821)); pn.position.set(0, 3.2, -7.6); g.add(pn);
+  var pe=new T.Mesh(new T.PlaneGeometry(7.75, 4.75), B(0x1b8f96)); pe.position.set(0, 3.2, -7.63); g.add(pe);
+  new T.TextureLoader().load("../onb-logo.png", function(tx){ tx.encoding=T.sRGBEncoding; var r=tx.image.height/tx.image.width, w=5.6, lg=new T.Mesh(new T.PlaneGeometry(w, w*r), new T.MeshBasicMaterial({ map:tx, transparent:true, toneMapped:false, fog:false })); lg.position.set(0, 3.2, -7.55); g.add(lg); });
+  /* portique et projecteurs */
+  var tm=new T.MeshStandardMaterial({ color:0x2b3037, roughness:0.5, metalness:0.7 });
+  [-1, 1].forEach(function(o){ var t1=new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 20, 8), tm); t1.rotation.z=Math.PI/2; t1.position.set(0, 7.4, o*2.6-1); g.add(t1); });
+  for(i=0;i<9;i++){ var t2=new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 5.3, 6), tm); t2.rotation.x=Math.PI/2; t2.rotation.z=(i%2 ? 0.5 : -0.5); t2.position.set(-8+i*2, 7.4, -1); g.add(t2); }
+  [[-4.5, -3.6], [0, -3.6], [4.5, -3.6], [-3, 1.6], [3, 1.6]].forEach(function(p){ var c=new T.Mesh(new T.CylinderGeometry(0.2, 0.3, 0.5, 14), tm); c.position.set(p[0], 7.05, p[1]); g.add(c); var l=new T.Mesh(new T.CircleGeometry(0.27, 16), B(0xfff6e0)); l.rotation.x=Math.PI/2; l.position.set(p[0], 6.79, p[1]); g.add(l);
+    var cone=new T.Mesh(new T.ConeGeometry(2.2, 6.7, 24, 1, true), new T.MeshBasicMaterial({ color:0xcfeaff, transparent:true, opacity:0.014, depthWrite:false, side:T.DoubleSide, blending:T.AdditiveBlending, fog:false })); cone.position.set(p[0], 3.45, p[1]); g.add(cone); });
+  var sh=new T.Mesh(new T.CircleGeometry(1.5, 32), new T.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:0.45, depthWrite:false, fog:false })); sh.rotation.x=-Math.PI/2; sh.scale.set(0.55, 1.15, 1); sh.position.y=0.146; g.add(sh); GAR.sh=sh;
+  var kl=new T.PointLight(0xdff3ff, 1.1, 26, 1.6); kl.position.set(3.5, 5.5, 5); g.add(kl); var kl2=new T.PointLight(0x35e0d0, 0.7, 22, 1.6); kl2.position.set(-5, 3, -4); g.add(kl2);
+  g.visible=false; scene.add(g); GAR.g=g; }
+function garReal(on){ var R=board.userData.real||{}, k; for(k in R){ var q=R[k].userData.q; if(q){ R[k].scale.y=on ? q.sx : q.sy; R[k].position.y=-q.dy*(on ? q.sx : q.sy); } } if(!on) board.rotation.set(0, 0, 0); }
+function garShow(){ if(!GAR.g) garBuild(); var g=GAR.g, Y=GAR.y, first=!g.visible; g.visible=true; g.position.set(S.x, Y, S.z); garReal(true);
+  /* planche en vraies proportions, penchée vers la caméra, qui tourne sur le plateau ; avatar debout à côté */
+  var sp=time*0.45, tall=cam.aspect<1, R=board.userData.real||{}, rm=R[board.userData.want], hgt=rm && rm.visible ? (rm.userData.q.dy-rm.userData.q.lo)*rm.userData.q.sx : 0.96;
+  rig.position.set(S.x-0.55, Y+0.14+hgt+0.22, S.z); rig.rotation.set(0, 0, 0); board.rotation.set(0.3, sp, 0); board.visible=true; GAR.sh.position.x=-0.55; GAR.sh.rotation.z=-sp;
+  rider.visible=true; rider.position.set(2.15, -hgt-0.22, 0.55); rider.rotation.set(0, Math.PI+0.25, 0); rider.scale.y=1; rider.userData.pose(2, 0, 0, time, 0, { ph:0, a:0, pw:0, pr:0, wm:0, wr:0 });
+  var d=tall ? 6.2 : 4.6; tmp.set(S.x+0.5, Y+(tall ? 2.1 : 1.7), S.z+d); if(first) camPos.copy(tmp); else camPos.lerp(tmp, 0.1); camLook.set(S.x+0.35, Y+(tall ? -1.75 : 0.55), S.z); }
 var rig=new T.Group(), board=shadows(makeBoard()), rider=shadows(makeRider()); rig.add(board, rider); scene.add(rig);
 var ghost=new T.Group(), gMat=new T.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.26, depthWrite:false });
 (function(){ var b=makeBoard(), r=makeRider(); r.userData.noSkin=1; ghost.userData.r=r; ghost.add(b, r); ghost.traverse(function(o){ if(o.isMesh) o.material=gMat; }); ghost.visible=false; scene.add(ghost); })();
@@ -1172,7 +1202,9 @@ function frame(){
   pGeo.attributes.position.needsUpdate=true; pGeo.attributes.life.needsUpdate=true;
   /* caméra */
   var cd=[5.4, 3.4, 9.5, 14, -1.7][S.camM], ch=[1.9, 0.95, 3.6, 12, 1.45][S.camM], fp=S.camM===4;
-  if(S.st==="menu"){ var an=time*0.12+2.2; var gr=S.gar ? 2.5 : S.setup ? 4.4 : 5.2; if(S.gar) an=time*0.45; if(S.setup) an=time*0.25+2.2; tmp.set(S.x+Math.cos(an)*gr, (S.gar ? 1.7 : 1.5)+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*gr); camPos.lerp(tmp, S.gar ? 0.12 : 0.05); camLook.set(S.x, by+0.85-(S.setup ? 1.35 : S.gar ? 1.25 : 0), S.z); }
+  if(GAR.g && GAR.g.visible && !(S.st==="menu" && S.gar)){ GAR.g.visible=false; garReal(false); }
+  if(S.st==="menu" && S.gar){ garShow(); }
+  else if(S.st==="menu"){ var an=time*0.12+2.2; var gr=S.gar ? 2.5 : S.setup ? 4.4 : 5.2; if(S.gar) an=time*0.45; if(S.setup) an=time*0.25+2.2; tmp.set(S.x+Math.cos(an)*gr, (S.gar ? 1.7 : 1.5)+Math.sin(time*0.3)*0.3, S.z+Math.sin(an)*gr); camPos.lerp(tmp, S.gar ? 0.12 : 0.05); camLook.set(S.x, by+0.85-(S.setup ? 1.35 : S.gar ? 1.25 : 0), S.z); }
   else if(S.podT>0){ var pa=POD.ry+Math.sin(time*0.45)*0.55; tmp.set(POD.x+Math.sin(pa)*6.2, 2.5, POD.z+Math.cos(pa)*6.2); camPos.lerp(tmp, POD.snap ? 1 : Math.min(1, dt*4)); POD.snap=0; camLook.set(POD.x, 1.75, POD.z); }
   else if(S.st==="replay"){ var sh=Math.floor(S.rpT/4), sk=sh%4, st0=S.rpT-sh*4;
     if(sk===0){ tmp.set(S.x+fz*6.5+fx*2.5, by+1.3, S.z-fx*6.5+fz*2.5); camPos.lerp(tmp, 0.25); }
