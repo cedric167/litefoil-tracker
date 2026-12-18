@@ -123,7 +123,7 @@ if(SP.port) PORT=(function(){
   function grad(e, n){ var gx=fe(e+2, n)-fe(e-2, n), gy=fe(e, n+2)-fe(e, n-2), gl=Math.hypot(gx, gy)||1; return [gx/gl, gy/gl]; }
   function free(e, n, own){ for(var a=0;a<BER.length;a++){ var q=BER[a], dd=Math.hypot(q[0]-e, q[1]-n); if(dd<(q[5]===own ? 5.6 : 9.5)) return false; } return true; }
   function berth(e, n, bx, by, own){ /* centre du bateau, direction de l'étrave */
-    var f=fe(e, n), ft=fe(e+bx*6.5, n+by*6.5); if(f===null || ft===null || f>-3.2 || ft>-2.5 || dTr(e, n)<20.5 || dTr(e+bx*5.5, n+by*5.5)<15.5 || !free(e, n, own)) return false;
+    if(e>205 || Math.hypot(e-185, n+152)<95) return false; /* pas de bateau dans l'avant-port et l'entrée, ni autour de la grande roue */ var f=fe(e, n), ft=fe(e+bx*6.5, n+by*6.5); if(f===null || ft===null || f>-3.2 || ft>-2.5 || dTr(e, n)<20.5 || dTr(e+bx*5.5, n+by*5.5)<15.5 || !free(e, n, own)) return false;
     var hs=Math.abs(Math.sin(e*12.9898+n*78.233)*43758.5453)%1; if(hs<0.1) return false; BER.push([e, n, bx, by, (hs*7.3)%1<0.56 ? 0 : 1, own, 0.86+((hs*3.7)%1)*0.3]); return true; }
   PT.forEach(function(p, pi){ var L=Math.hypot(p[2]-p[0], p[3]-p[1]), ux=(p[2]-p[0])/L, uy=(p[3]-p[1])/L, nx=-uy, ny=ux, s, sd; for(s=7;s<L-2.5;s+=ST) for(sd=-1;sd<=1;sd+=2){ if(p[4] && p[4]!==sd) continue; berth(p[0]+ux*s+nx*sd*6.9, p[1]+uy*s+ny*sd*6.9, nx*sd, ny*sd, "p"+pi+sd); } });
   QB.forEach(function(p, qi){ var L=Math.hypot(p[2]-p[0], p[3]-p[1]), ux=(p[2]-p[0])/L, uy=(p[3]-p[1])/L, s, it; for(s=3;s<L;s+=ST){ var e=p[0]+ux*s, n=p[1]+uy*s, f=fe(e, n), g, ok=f!==null; for(it=0;ok && it<4;it++){ g=grad(e, n); e-=g[0]*(f+0.5); n-=g[1]*(f+0.5); f=fe(e, n); if(f===null) ok=false; }
