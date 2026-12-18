@@ -3351,5 +3351,14 @@
   "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Profondeurs : GEBCO Compilation Group, grille GEBCO (non destinée à la navigation)": "Satélite © Esri, Maxar, Earthstar Geographics · Relieve: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Profundidades: GEBCO Compilation Group, cuadrícula GEBCO (no apta para la navegación)",
   "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL)": "Satélite © Esri, Maxar, Earthstar Geographics · Relieve: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balizas © OpenSeaMap (CC BY-SA 2.0), datos © colaboradores de OpenStreetMap (ODbL)",
   "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL) · Profondeurs : EMODnet Bathymetry, produit de l'Union européenne (CC BY 4.0)": "Satélite © Esri, Maxar, Earthstar Geographics · Relieve: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balizas © OpenSeaMap (CC BY-SA 2.0), datos © colaboradores de OpenStreetMap (ODbL) · Profundidades: EMODnet Bathymetry, producto de la Unión Europea (CC BY 4.0)",
-  "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL) · Profondeurs : GEBCO Compilation Group, grille GEBCO (non destinée à la navigation)": "Satélite © Esri, Maxar, Earthstar Geographics · Relieve: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balizas © OpenSeaMap (CC BY-SA 2.0), datos © colaboradores de OpenStreetMap (ODbL) · Profundidades: GEBCO Compilation Group, cuadrícula GEBCO (no apta para la navegación)"
+  "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL) · Profondeurs : GEBCO Compilation Group, grille GEBCO (non destinée à la navigation)": "Satélite © Esri, Maxar, Earthstar Geographics · Relieve: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balizas © OpenSeaMap (CC BY-SA 2.0), datos © colaboradores de OpenStreetMap (ODbL) · Profundidades: GEBCO Compilation Group, cuadrícula GEBCO (no apta para la navegación)",
+  "Jeux": "Juegos",
+  "Jeux Lite Foil": "Juegos Lite Foil",
+  "Course 3D d'e-foil, battle et multijoueur": "Carreras 3D de e-foil, batalla y multijugador",
+  "Course 3D sur 9 spots": "Carreras 3D en 9 spots",
+  "Battle, arène et championnat du monde": "Batalla, arena y campeonato del mundo",
+  "Multijoueur avec tes amis": "Multijugador con tus amigos",
+  "Jouer": "Jugar",
+  "Course 3D d'e-foil : course simple, championnat du monde, battle, arène et multijoueur.": "Carreras 3D de e-foil: carrera simple, campeonato del mundo, batalla, arena y multijugador.",
+  "Nautique, terrestre, ULM / Avion, Lite Foil, Second Lite, Jeux": "Náutico, terrestre, ULM / avión, Lite Foil, Second Lite, Juegos"
 }

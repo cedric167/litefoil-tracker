@@ -3299,5 +3299,14 @@
   "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Profondeurs : GEBCO Compilation Group, grille GEBCO (non destinée à la navigation)": "Satellite © Esri, Maxar, Earthstar Geographics · Terrain: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Depths: GEBCO Compilation Group, GEBCO grid (not for navigation)",
   "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL)": "Satellite © Esri, Maxar, Earthstar Geographics · Terrain: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Seamarks © OpenSeaMap (CC BY-SA 2.0), data © OpenStreetMap contributors (ODbL)",
   "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL) · Profondeurs : EMODnet Bathymetry, produit de l'Union européenne (CC BY 4.0)": "Satellite © Esri, Maxar, Earthstar Geographics · Terrain: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Seamarks © OpenSeaMap (CC BY-SA 2.0), data © OpenStreetMap contributors (ODbL) · Depths: EMODnet Bathymetry, a European Union product (CC BY 4.0)",
-  "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL) · Profondeurs : GEBCO Compilation Group, grille GEBCO (non destinée à la navigation)": "Satellite © Esri, Maxar, Earthstar Geographics · Terrain: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Seamarks © OpenSeaMap (CC BY-SA 2.0), data © OpenStreetMap contributors (ODbL) · Depths: GEBCO Compilation Group, GEBCO grid (not for navigation)"
+  "Satellite © Esri, Maxar, Earthstar Geographics · Relief : Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Balises © OpenSeaMap (CC BY-SA 2.0), données © contributeurs OpenStreetMap (ODbL) · Profondeurs : GEBCO Compilation Group, grille GEBCO (non destinée à la navigation)": "Satellite © Esri, Maxar, Earthstar Geographics · Terrain: Mapzen, USGS, SRTM (Terrain Tiles, AWS) · Seamarks © OpenSeaMap (CC BY-SA 2.0), data © OpenStreetMap contributors (ODbL) · Depths: GEBCO Compilation Group, GEBCO grid (not for navigation)",
+  "Jeux": "Games",
+  "Jeux Lite Foil": "Lite Foil Games",
+  "Course 3D d'e-foil, battle et multijoueur": "3D e-foil racing, battle and multiplayer",
+  "Course 3D sur 9 spots": "3D racing on 9 spots",
+  "Battle, arène et championnat du monde": "Battle, arena and world championship",
+  "Multijoueur avec tes amis": "Multiplayer with your friends",
+  "Jouer": "Play",
+  "Course 3D d'e-foil : course simple, championnat du monde, battle, arène et multijoueur.": "3D e-foil racing: single race, world championship, battle, arena and multiplayer.",
+  "Nautique, terrestre, ULM / Avion, Lite Foil, Second Lite, Jeux": "Water, land, ultralight / aircraft, Lite Foil, Second Lite, Games"
 }
