@@ -20,7 +20,7 @@ var SPOTS=(function(){ var B={ hor:[0.62,0.76,0.90], zen:[0.07,0.27,0.66], cloud
   function mk(o){ var r={}, k; for(k in B) r[k]=B[k]; for(k in o) r[k]=o[k]; return r; }
   var TROP={ zen:[0.06,0.30,0.72], deep:[0.004,0.075,0.17], shal:[0.03,0.52,0.50], lag:[0.42,0.82,0.72] };
   return [
-   mk({ id:"canet", n:{ fr:"Canet-en-Roussillon" }, rel:0.10, hmax:35, bw:45, sand:[0.90,0.82,0.62], tree:{ n:1500, thr:0.56, hmax:235, col:[0.10,0.21,0.065] }, cyp:60, islH:0,
+   mk({ id:"canet", n:{ fr:"Canet-en-Roussillon · le port", en:"Canet-en-Roussillon · harbour", es:"Canet-en-Roussillon · el puerto" }, port:1, wav:0.3, rel:0.10, hmax:35, bw:45, sand:[0.90,0.82,0.62], tree:{ n:1500, thr:0.56, hmax:235, col:[0.10,0.21,0.065] }, cyp:60, islH:0,
         b:{ n:260, sp:800, sl:2.6, hm:60, tw:0.14, th:24, roof:0xb5532e, pal:[0xfaf5ea, 0xf3ead8, 0xf0e2c8, 0xe9d2b0, 0xffffff] } }),
    mk({ id:"nice", n:{ fr:"Nice" }, rel:0.8, hmax:260, bw:14, sand:[0.63,0.63,0.61], cyp:300, islH:0,
         b:{ n:230, sp:560, sl:3.2, hm:70, tw:0.08, th:26, roof:0xb5532e, pal:[0xf0c987, 0xe8a96b, 0xf3d9a0, 0xe9b08a, 0xf5e6c8, 0xd98a6a] } }),
@@ -81,7 +81,7 @@ var COAST=330, ISL={ x:470, z:40, r:95, h:SP.islH };
 function inland(x, z){ return -(z+COAST) + 80*Math.sin(x/300) + 45*Math.sin(x/121+1.3); }
 function distTrack(x, z){ var m=1e9; for(var i=1;i<PTS.length;i++){ var a=PTS[i-1], b=PTS[i], dx=b[0]-a[0], dz=b[1]-a[1], t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz); t=t<0 ? 0 : t>1 ? 1 : t; var d=Math.hypot(x-a[0]-dx*t, z-a[1]-dz*t); if(d<m) m=d; } return m; }
 function ground(x, z){
-  if(SP.city && typeof PTS!=="undefined" && PTS){ var dc=distTrack(x, z); if(dc>21 && dc<92) return 1.4; }
+  if((SP.city || SP.port) && typeof PTS!=="undefined" && PTS){ var dc=distTrack(x, z); if(dc>(SP.port ? 27 : 21) && dc<(SP.port ? 80 : 92)) return 1.4; }
   var d=inland(x, z), h;
   if(d>0){ var n=fbm(x/260+3.1, z/260+7.7), n2=fbm(x/38+1.7, z/38+4.2); h=Math.pow(d, 0.86)*(0.35+1.05*n)*SP.rel+Math.min(1, d/40)*(n2-0.5)*9*Math.min(1, SP.rel*2.5); h=Math.min(h, SP.hmax*(1+0.2*n)); if(d<26) h*=d/26; h=Math.max(h, d*0.03, Math.min(3.2, d*0.12));
     if(SP.cliff){ var cf=Math.max(0, Math.min(1, (d-9)/13)); h=Math.max(h, SP.cliff*cf*cf*(3-2*cf)*(0.75+0.5*fbm(x/170+9, 2.2))); } } else h=d*0.07;
@@ -476,6 +476,68 @@ function buoy(big){ var g=new T.Group(), s=big?1.6:1, pts=[], i; for(i=0;i<=14;i
   window.__lfMarks=function(on, gi){ am.visible=on; bea[0].visible=bea[1].visible=on; if(!on) return; var G=gates[Math.min(gi, gates.length-1)]; bea[0].position.set(G.ax, 22, G.az); bea[1].position.set(G.bx, 22, G.bz); bm.opacity=0.24+0.1*Math.sin(Date.now()/160);
     if(gi!==last){ last=gi; arr.forEach(function(p, n){ am.setColorAt(n, p[3]===gi-1 ? cA : p[3]>=gi ? cB : cB); }); arr.forEach(function(p, n){ if(p[3]<gi-1) am.setColorAt(n, new T.Color(0x16323c)); }); am.instanceColor.needsUpdate=true; } };
 })();
+/* Port de plaisance (Canet) : un chenal entre des quais, des bateaux amarrés tout le long, les feux d'entrée et une grande roue à la sortie.
+   Décor de notre dessin, inspiré du lieu ; les bateaux sont nos modèles (créés sur Meshy), sans marque. */
+if(SP.port) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(), v=new T.Vector3(), i, x, z, d, W0=27, W1=80, QY=1.4;
+  var geo=new T.PlaneGeometry(960, 780, 320, 260).rotateX(-Math.PI/2); geo.translate(10, 0, 25); var p=geo.attributes.position, col=new Float32Array(p.count*3);
+  for(i=0;i<p.count;i++){ x=p.getX(i); z=p.getZ(i); d=distTrack(x, z); var on=d>W0 && d<W1, n=fbm(x/7, z/7); p.setY(i, on ? QY : -3);
+    var g=0.4, r=1.02, b=0.88; if(on){ if(d>W0+15 && d<W0+23){ g=0.17+0.04*n; r=1; b=1.05; } else { g=0.44+0.09*n; } } col[i*3]=g*r; col[i*3+1]=g*0.97; col[i*3+2]=g*b; }
+  geo.setAttribute("color", new T.BufferAttribute(col, 3)); geo.computeVertexNormals(); var quay=new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors:true, roughness:0.92, envMapIntensity:0.4 })); quay.receiveShadow=true; scene.add(quay);
+  /* places à quai : cul à quai, étrave vers le chenal */
+  var slots=[], SEG=[], mob=QL<2, st=mob ? 9.5 : 6.4, bol=[], lamp=[], palm=[];
+  for(i=1;i<PTS.length;i++){ var a=PTS[i-1], bb=PTS[i], dx=bb[0]-a[0], dz=bb[1]-a[1], L=Math.hypot(dx, dz), ux=dx/L, uz=dz/L, nx=-uz, nz=ux, s0, sd; SEG.push({ x:(a[0]+bb[0])/2, z:(a[1]+bb[1])/2, r:L/2+45, it:[[], []] });
+    for(s0=4;s0<L-3;s0+=st){ for(sd=-1;sd<=1;sd+=2){ var hs=hash(i*31+sd, s0), px=a[0]+ux*s0+nx*sd*(W0-6.2), pz=a[1]+uz*s0+nz*sd*(W0-6.2);
+        if(distTrack(a[0]+ux*s0+nx*sd*W0, a[1]+uz*s0+nz*sd*W0)>W0-1.2 && distTrack(px, pz)>W0-7.4 && hs>0.13) SEG[i-1].it[hash(s0, i*7+sd)<0.56 ? 0 : 1].push([px, pz, Math.atan2(-nx*sd, -nz*sd), 0.86+hash(s0*3, sd+i)*0.34]);
+        if(distTrack(a[0]+ux*s0+nx*sd*(W0+0.9), a[1]+uz*s0+nz*sd*(W0+0.9))>W0+0.6) bol.push([a[0]+ux*(s0+st/2)+nx*sd*(W0+0.9), a[1]+uz*(s0+st/2)+nz*sd*(W0+0.9)]); } }
+    for(s0=8;s0<L;s0+=26){ for(sd=-1;sd<=1;sd+=2){ var lx=a[0]+ux*s0+nx*sd*(W0+5), lz=a[1]+uz*s0+nz*sd*(W0+5); if(distTrack(lx, lz)>W0+4.5){ lamp.push([lx, lz]); palm.push([lx+ux*13, lz+uz*13, hash(s0, i+sd)]); } } } }
+  function inst(geo2, mat, arr, f){ var im=new T.InstancedMesh(geo2, mat, arr.length); arr.forEach(function(e, n){ f(e); m.compose(v, q, sc); im.setMatrixAt(n, m); }); im.frustumCulled=false; scene.add(im); return im; }
+  q.set(0, 0, 0, 1); sc.set(1, 1, 1);
+  inst(new T.CylinderGeometry(0.16, 0.2, 0.55, 8).translate(0, 0.27, 0), new T.MeshStandardMaterial({ color:0x23262b, roughness:0.6, metalness:0.5 }), bol, function(e){ v.set(e[0], QY, e[1]); });
+  inst(new T.CylinderGeometry(0.07, 0.1, 6.5, 6).translate(0, 3.25, 0), new T.MeshStandardMaterial({ color:0xe9edf0, roughness:0.5, metalness:0.4 }), lamp, function(e){ v.set(e[0], QY, e[1]); });
+  inst(new T.SphereGeometry(0.3, 10, 8).translate(0, 6.6, 0), new T.MeshBasicMaterial({ color:0xfff3cf }), lamp, function(e){ v.set(e[0], QY, e[1]); });
+  /* palmiers du front de mer */
+  var pg=[], fi; for(fi=0;fi<9;fi++){ var fr=new T.PlaneGeometry(0.5, 4.4, 2, 5); fr.translate(0, 2.2, 0); var fp=fr.attributes.position, fj; for(fj=0;fj<fp.count;fj++){ var fy=fp.getY(fj)/4.4, fx=fp.getX(fj); fp.setZ(fj, -fy*fy*2.6-Math.abs(fx)*0.5); fp.setY(fj, fp.getY(fj)*(1-0.3*fy)); fp.setX(fj, fx*(1-0.8*fy*fy)*(0.35+1.3*Math.sin(Math.min(1, fy*1.6)*1.57))); } fr.rotateX(0.75+(fi%3)*0.28); fr.rotateY(fi*0.698); fr.translate(0, 6.3, 0); pg.push(fr); }
+  var leafM=new T.MeshStandardMaterial({ color:0x2f5f24, roughness:0.85, side:T.DoubleSide });
+  pg.forEach(function(g2){ inst(g2, leafM, palm, function(e){ v.set(e[0], QY, e[1]); q.setFromAxisAngle(UP, e[2]*6.28); var k=0.85+e[2]*0.4; sc.set(k, k, k); }); });
+  inst(new T.CylinderGeometry(0.17, 0.27, 6.4, 7).translate(0, 3.2, 0), new T.MeshStandardMaterial({ color:0x7a654c, roughness:1 }), palm, function(e){ v.set(e[0], QY, e[1]); q.setFromAxisAngle(UP, e[2]*6.28); var k=0.85+e[2]*0.4; sc.set(k, k, k); });
+  /* immeubles du front de mer, bas et clairs */
+  var blds=[], pal=[0xb9ab94, 0xc4b59c, 0xa89b88, 0xcdb89a, 0xb0a696, 0xc9a98a];
+  for(i=1;i<PTS.length;i++){ var a2=PTS[i-1], b2=PTS[i], dx2=b2[0]-a2[0], dz2=b2[1]-a2[1], L2=Math.hypot(dx2, dz2), ux2=dx2/L2, uz2=dz2/L2, s2, sd2;
+    for(sd2=-1;sd2<=1;sd2+=2){ for(s2=10;s2<L2-6;){ var w2=15+hash(s2, i*5+sd2)*13, hh=9+Math.floor(hash(s2+3, i+sd2)*5)*3.1, dp=13+hash(s2+7, i)*5, off=W0+26+dp/2, bx=a2[0]+ux2*(s2+w2/2)-uz2*sd2*off, bz=a2[1]+uz2*(s2+w2/2)+ux2*sd2*off;
+        if(distTrack(bx, bz)>off-2 && distTrack(bx, bz)<W1-dp/2+1 && hash(s2, i+sd2*3)>0.12) blds.push([bx, bz, Math.atan2(ux2, uz2)+Math.PI/2, w2, hh+5, dp, Math.floor(hash(s2+1, i*3+sd2)*pal.length), sd2]); s2+=w2+2.5+hash(s2+9, i)*9; } } }
+  var tw=inst(new T.BoxGeometry(1,1,1).translate(0,0.5,0), detail(new T.MeshStandardMaterial({ roughness:0.7, metalness:0, envMapIntensity:0.45 }), 0.8, true), blds, function(e){ q.setFromAxisAngle(UP, e[2]); sc.set(e[3], e[4], e[5]); v.set(e[0], QY-0.1, e[1]); });
+  blds.forEach(function(e, n){ tw.setColorAt(n, c.setHex(pal[e[6]])); }); tw.instanceColor.needsUpdate=true;
+  var rfs=inst(new T.BoxGeometry(1,1,1).translate(0,0.5,0), new T.MeshStandardMaterial({ color:0x9a4a2c, roughness:0.9 }), blds, function(e){ q.setFromAxisAngle(UP, e[2]); sc.set(e[3]+0.9, 0.55, e[5]+0.9); v.set(e[0], QY-0.1+e[4], e[1]); });
+  setTimeout(function(){ propLoad("imm1", function(pr){ var mi=pr.m.min, ma=pr.m.max, wh=new T.Color(0xffffff), bi=inst(pr.geo, pr.mat, blds, function(e){ var sy=e[4]/(ma[1]-mi[1]); q.setFromAxisAngle(UP, e[2]+(e[7]<0 ? Math.PI : 0)); sc.set(e[3]/(ma[0]-mi[0]), sy, e[5]/(ma[2]-mi[2])); v.set(e[0], QY-mi[1]*sy, e[1]); });
+      blds.forEach(function(e, n){ bi.setColorAt(n, c.setHex(pal[e[6]]).lerp(wh, 0.7)); }); bi.instanceColor.needsUpdate=true; tw.visible=false; rfs.visible=false; }); }, 0);
+  /* bordure de quai en pierre, nette, par-dessus le bord du maillage */
+  (function(){ var P=[], I=[], n0=PTS.length-1, sd3, j, nv=0;
+    for(sd3=-1;sd3<=1;sd3+=2){ var base=nv; for(j=0;j<=n0;j++){ var pa=PTS[(j-1+n0)%n0], pb=PTS[j%n0], pc=PTS[(j+1)%n0], d1x=pb[0]-pa[0], d1z=pb[1]-pa[1], l1=Math.hypot(d1x, d1z), d2x=pc[0]-pb[0], d2z=pc[1]-pb[1], l2=Math.hypot(d2x, d2z), n1x=-d1z/l1, n1z=d1x/l1, n2x=-d2z/l2, n2z=d2x/l2, mx2=n1x+n2x, mz2=n1z+n2z, ml=Math.hypot(mx2, mz2); mx2/=ml; mz2/=ml; var kf=1/Math.max(0.5, mx2*n1x+mz2*n1z);
+        [[W0-0.35, -2.5], [W0-0.35, QY+0.07], [W0+3.6, QY+0.07]].forEach(function(o){ P.push(pb[0]+mx2*sd3*o[0]*kf, o[1], pb[1]+mz2*sd3*o[0]*kf); nv++; });
+        if(j>0){ var p0=base+(j-1)*3, p1=base+j*3; for(var t=0;t<2;t++){ if(sd3>0) I.push(p0+t, p1+t, p0+t+1, p1+t, p1+t+1, p0+t+1); else I.push(p0+t, p0+t+1, p1+t, p1+t, p0+t+1, p1+t+1); } } } }
+    var kg=new T.BufferGeometry(); kg.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); kg.setIndex(I); kg.computeVertexNormals(); var km=new T.Mesh(kg, new T.MeshStandardMaterial({ color:0x77736b, roughness:0.95, side:T.DoubleSide })); km.receiveShadow=true; km.frustumCulled=false; scene.add(km); })();
+  /* bateaux */
+  setTimeout(function(){ ["voilier", "vedette"].forEach(function(nm, ty){ propLoad(nm, function(pr){ var mn=pr.m.min, mx=pr.m.max, len=Math.max(mx[0]-mn[0], mx[2]-mn[2]), alongX=(mx[0]-mn[0])>=(mx[2]-mn[2]), k0=(ty ? 9.5 : 11)/len, wl=pr.m.wl!=null ? pr.m.wl : mn[1]+(mx[1]-mn[1])*(ty ? 0.2 : 0.16), ry=(alongX ? Math.PI/2 : 0)+(pr.m.rev ? Math.PI : 0);
+      pr.mat.envMapIntensity=0.7; pr.mat.roughness=0.55;
+      SEG.forEach(function(sg){ var arr=sg.it[ty]; if(!arr.length) return; var g2=new T.BufferGeometry(); g2.attributes=pr.geo.attributes; g2.index=pr.geo.index; g2.boundingSphere=new T.Sphere(new T.Vector3(0, 0, 0), sg.r);
+        var im=new T.InstancedMesh(g2, pr.mat, arr.length); im.position.set(sg.x, 0, sg.z); arr.forEach(function(e, n){ var kk=k0*e[3]; q.setFromAxisAngle(UP, e[2]+ry); sc.set(kk, kk, kk); v.set(e[0]-sg.x, -wl*kk+0.02, e[1]-sg.z); m.compose(v, q, sc); im.setMatrixAt(n, m); }); scene.add(im); }); }); }); }, 0);
+  /* entrée du port : feu rouge à bâbord, feu vert à tribord */
+  var a0=PTS[0], b0=PTS[1], L0=Math.hypot(b0[0]-a0[0], b0[1]-a0[1]), ux0=(b0[0]-a0[0])/L0, uz0=(b0[1]-a0[1])/L0, wm=new T.MeshStandardMaterial({ color:0xf2f2ee, roughness:0.7 });
+  [[1, 0xd8281e], [-1, 0x1f9a4a]].forEach(function(e){ var g3=new T.Group(), t=new T.Mesh(new T.CylinderGeometry(0.9, 1.25, 9, 14), wm); t.position.y=4.5; var bd=new T.Mesh(new T.CylinderGeometry(1.0, 1.0, 1.6, 14), new T.MeshStandardMaterial({ color:e[1], roughness:0.5 })); bd.position.y=5.2; var bk=new T.Mesh(new T.CylinderGeometry(1.25, 1.25, 0.22, 14), wm); bk.position.y=9.1; var lt=new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 1.3, 10), new T.MeshBasicMaterial({ color:e[1] })); lt.position.y=9.85; var cp=new T.Mesh(new T.ConeGeometry(0.75, 0.8, 10), new T.MeshStandardMaterial({ color:e[1], roughness:0.5 })); cp.position.y=10.9; g3.add(t, bd, bk, lt, cp); g3.position.set(a0[0]+ux0*10-uz0*e[0]*(W0+3.2), QY, a0[1]+uz0*10+ux0*e[0]*(W0+3.2)); scene.add(g3); });
+  /* grande roue à la sortie du port, sur le quai, côté large */
+  var cx=0, cz=0; for(i=0;i<PTS.length-1;i++){ cx+=PTS[i][0]; cz+=PTS[i][1]; } cx/=PTS.length-1; cz/=PTS.length-1;
+  var ox=a0[0]-cx, oz=a0[1]-cz, ol=Math.hypot(ox, oz); ox/=ol; oz/=ol; var sgn=(-uz0*ox+ux0*oz)>0 ? 1 : -1, wx=a0[0]-ux0*30-uz0*sgn*(W0+27), wz=a0[1]-uz0*30+ux0*sgn*(W0+27), R=25, HY=R+4.5;
+  var gw=new T.Group(), wh=new T.Group(), stl=new T.MeshStandardMaterial({ color:0xf4f6f8, roughness:0.4, metalness:0.5 }), led=new T.MeshBasicMaterial({ color:0xfff2c2 });
+  [-1.3, 1.3].forEach(function(o){ var r1=new T.Mesh(new T.TorusGeometry(R, 0.22, 8, 72), stl); r1.position.z=o; var r2=new T.Mesh(new T.TorusGeometry(R*0.62, 0.12, 6, 60), stl); r2.position.z=o; var r3=new T.Mesh(new T.TorusGeometry(R+0.25, 0.07, 5, 72), led); r3.position.z=o*1.12; wh.add(r1, r2, r3); });
+  var spk=new T.InstancedMesh(new T.CylinderGeometry(0.07, 0.07, R, 5).translate(0, R/2, 0), stl, 48), e3=new T.Euler(), NG=20, gon=[], gcol=[0x10b9c0, 0xf4f6f8, 0xf2a03a, 0x10b9c0, 0xe2483a];
+  for(i=0;i<48;i++){ var an=(i>>1)/24*6.283; q.setFromEuler(e3.set(0, 0, an)); v.set(0, 0, i%2 ? 1.3 : -1.3); sc.set(1, 1, 1); m.compose(v, q, sc); spk.setMatrixAt(i, m); } wh.add(spk);
+  for(i=0;i<NG;i++){ var ga=i/NG*6.283, gg=new T.Group(), cab=new T.Mesh(new T.CylinderGeometry(1.15, 0.95, 1.7, 10), new T.MeshStandardMaterial({ color:gcol[i%gcol.length], roughness:0.45 })); cab.position.y=-1.9; var gl=new T.Mesh(new T.CylinderGeometry(1.17, 1.17, 0.6, 10), new T.MeshStandardMaterial({ color:0x1d2b36, roughness:0.2, metalness:0.6 })); gl.position.y=-1.55; var rf=new T.Mesh(new T.ConeGeometry(1.3, 0.5, 10), stl); rf.position.y=-0.8; var ar=new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.8, 5), stl); ar.position.y=-0.4; gg.add(cab, gl, rf, ar); gg.position.set(Math.cos(ga)*R, Math.sin(ga)*R, 0); var ax=new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 2.6, 5), stl); ax.rotation.x=Math.PI/2; ax.position.copy(gg.position); wh.add(gg, ax); gon.push(gg); }
+  var hub=new T.Mesh(new T.CylinderGeometry(1.3, 1.3, 3.4, 20), new T.MeshStandardMaterial({ color:0x10b9c0, roughness:0.4, metalness:0.4 })); hub.rotation.x=Math.PI/2; wh.add(hub); wh.position.y=HY; gw.add(wh);
+  [[-9, -3.2], [9, -3.2], [-9, 3.2], [9, 3.2]].forEach(function(f){ var a1=new T.Vector3(0, HY, f[1]*0.55), b1=new T.Vector3(f[0], 0, f[1]), lg=new T.Mesh(new T.CylinderGeometry(0.32, 0.42, a1.distanceTo(b1), 8), stl); lg.position.copy(a1).add(b1).multiplyScalar(0.5); lg.quaternion.setFromUnitVectors(UP, a1.clone().sub(b1).normalize()); gw.add(lg); });
+  var bs=new T.Mesh(new T.BoxGeometry(24, 0.5, 9), new T.MeshStandardMaterial({ color:0xdfe4e8, roughness:0.8 })); bs.position.y=0.25; gw.add(bs);
+  gw.position.set(wx, QY, wz); gw.rotation.y=Math.atan2(ux0, uz0)+Math.PI/2+0.5*sgn; scene.add(gw);
+  hub.onBeforeRender=function(){ var t=performance.now()*0.00011; wh.rotation.z=t; for(var n=0;n<gon.length;n++) gon[n].rotation.z=-t; };
+  window.__lfPort={ wheel:[wx, wz], seg:SEG }; })();
 if(SP.city) (function(){ var c=new T.Color(), m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(), v=new T.Vector3(), i, x, z, d;
   var geo=new T.PlaneGeometry(960, 780, 240, 195).rotateX(-Math.PI/2); geo.translate(10, 0, 25); var p=geo.attributes.position, col=new Float32Array(p.count*3);
   for(i=0;i<p.count;i++){ x=p.getX(i); z=p.getZ(i); d=distTrack(x, z); var on=d>21 && d<92, n=fbm(x/9, z/9); p.setY(i, on ? 1.4 : -3); var g=on ? 0.70+0.14*n : 0.4; col[i*3]=g*1.02; col[i*3+1]=g*0.97; col[i*3+2]=g*0.86; }
@@ -1101,7 +1163,7 @@ function step(dt){
   if(jp && !S.jy && !S.fall && S.st==="run" && lift<=0.3 && S.jq>0.42) say(LG==="fr" ? "Plus vite pour sauter !" : LG==="es" ? "¡Más rápido para saltar!" : "Go faster to jump!", true, 1);
   if(jp && !S.jy && !S.fall && S.st==="run" && lift>0.3){ S.jq=0; S.jv=6.1; S.jy=0.01; beep(520, 0.12); splash(S.x, 0.3, S.z, 0, 0, 50, 4); }
   if(S.jy>0){ S.jv-=13*dt; S.jy+=S.jv*dt; if(S.jy<=0){ S.jy=0; S.jv=0; splash(S.x, 0.3, S.z, 0, 0, 110, 5.5); plouf(false); if(Math.abs(S.roll)<0.5){ if(S.thr>0.4){ S.boost=Math.max(S.boost, 1.1); say(JT.ld, true, 1); ding(1046); } } else if(!S.fall){ S.fall=0.001; S.fv=S.v; S.spl=0; say(TX.fall, true, 1.6); beep(140, 0.5); } } }
-  if(ground(S.x, S.z)>-0.35){ S.v=0; var g=gates[Math.max(0, S.gi-1)]; S.x=g.x-g.dx*4; S.z=g.z-g.dz*4; S.yaw=Math.atan2(-g.dx, -g.dz); S.hd=S.yaw; S.rv=0; S.roll=0; S.px=S.x; S.pz=S.z; say(TX.land, true, 1.4); }
+  if(ground(S.x, S.z)>-0.35 || (SP.port && !arenaOn() && !waveOn() && !TRI.run && !TRI.bt && distTrack(S.x, S.z)>17.5)){ S.v=0; var g=gates[Math.max(0, S.gi-1)]; S.x=g.x-g.dx*4; S.z=g.z-g.dz*4; S.yaw=Math.atan2(-g.dx, -g.dz); S.hd=S.yaw; S.rv=0; S.roll=0; S.px=S.x; S.pz=S.z; say(TX.land, true, 1.4); }
   if(S.st==="run"){ S.t+=dt; S.recT+=dt; if(S.recT>=0.1){ S.recT-=0.1; if(RP.length<4000){ var fr=[[S.x, S.z, S.yaw, S.roll, S.hgt, S.jy||0, S.u, S.fall||0, S.v]]; bots.forEach(function(o){ fr.push(o.on ? [o.x, o.z, o.yaw, o.roll||0, o.hgt||0, o.u||0, o.fall||0] : null); }); RP.push(fr); }
       if(S.rec.length<6000) S.rec.push([Math.round(S.x*10)/10, Math.round(S.z*10)/10, Math.round(S.yaw*100)/100, Math.round(S.roll*100)/100, Math.round(S.hgt*100)/100]); }
     if(arenaOn()){ arenaRules(dt); return; } if(waveOn()){ waveRules(dt); return; }
