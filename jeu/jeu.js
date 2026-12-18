@@ -278,13 +278,13 @@ function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.b
   V.a.copy(U).normalize(); V.b.set(0, 0, -0.75).addScaledVector(V.fw, 0.5); V.c.crossVectors(V.a, V.b).normalize(); V.b.crossVectors(V.c, V.a); V.m.makeBasis(V.c, V.a, V.b); V.qH.setFromRotationMatrix(V.m);
   V.co.set(0, 0, 0);
   for(pass=0;pass<2;pass++){
-    for(i=0;i<n;i++){ p=sk.par[i]; if(p<0){ sk.Wq[i].copy(sk.R0[i]); sk.Wp[i].copy(sk.P0[i]); continue; }
+    for(i=0;i<n;i++){ p=sk.par[i]; if(p<0){ if(sk.names[i]==="pelvis"){ sk.Wq[i].multiplyQuaternions(V.qT, sk.R0[i]); sk.Wp[i].copy(J.P).multiplyScalar(k).add(V.co); } else { sk.Wq[i].copy(sk.R0[i]); sk.Wp[i].copy(sk.P0[i]); } continue; } /* squelette sans os racine : le bassin est posé directement */
       sk.Wp[i].copy(sk.Lp[i]).applyQuaternion(sk.Wq[p]).add(sk.Wp[p]); if(sk.names[i]==="pelvis") sk.Wp[i].copy(J.P).multiplyScalar(k).add(V.co);
       var kd=sk.kind[i]; if(kd===1) sk.Wq[i].multiplyQuaternions(V.qT, sk.R0[i]); else if(kd===2) sk.Wq[i].multiplyQuaternions(V.qH, sk.R0[i]);
       else { V.ba.multiplyQuaternions(sk.Wq[p], sk.Lq[i]); if(kd===3){ var am=sk.aim[i]; V.a.copy(J[am[1]]).multiplyScalar(k); if(am[2]) V.b.copy(J[am[2]]).multiplyScalar(k); else V.b.copy(sk.Wp[i]); V.a.sub(V.b); if(V.a.lengthSq()<1e-8){ sk.Wq[i].copy(V.ba); continue; } V.a.normalize();
           V.b.copy(sk.d0[i]).applyQuaternion(V.ba); V.q.setFromUnitVectors(V.b, V.a); sk.Wq[i].multiplyQuaternions(V.q, V.ba); } else sk.Wq[i].copy(V.ba); } }
     if(pass===0){ V.co.copy(J.AF).add(J.AB).multiplyScalar(k).sub(sk.Wp[sk.ix.foot_l]).sub(sk.Wp[sk.ix.foot_r]).multiplyScalar(0.5); } }
-  for(i=0;i<n;i++){ p=sk.par[i]; if(p<0) continue; V.q.copy(sk.Wq[p]).invert(); sk.bones[i].quaternion.multiplyQuaternions(V.q, sk.Wq[i]); if(sk.names[i]==="pelvis") sk.bones[i].position.copy(sk.Wp[i]).sub(sk.Wp[p]).applyQuaternion(V.q); }
+  for(i=0;i<n;i++){ p=sk.par[i]; if(p<0){ if(sk.names[i]==="pelvis"){ sk.bones[i].quaternion.copy(sk.Wq[i]); sk.bones[i].position.copy(sk.Wp[i]); } continue; } V.q.copy(sk.Wq[p]).invert(); sk.bones[i].quaternion.multiplyQuaternions(V.q, sk.Wq[i]); if(sk.names[i]==="pelvis") sk.bones[i].position.copy(sk.Wp[i]).sub(sk.Wp[p]).applyQuaternion(V.q); }
   i=sk.ix.Head; hd.position.set(0, 0.105, 0.02).applyQuaternion(V.qH).add(sk.Wp[i]).multiplyScalar(sk.s); hd.quaternion.multiplyQuaternions(V.qH, V.yp);
   rem.position.copy(sk.Wp[sk.ix.hand_r]).multiplyScalar(sk.s); }
 (function(){ if(!window.fetch) return; Promise.all([fetch("rider2/corps.gltf").then(function(r){ if(!r.ok) throw 0; return r.json(); }), fetch("rider2/corps.bin").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })]).then(function(R){ var j=R[0], dv=new DataView(R[1]);
