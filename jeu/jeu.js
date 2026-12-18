@@ -300,16 +300,25 @@ function skPose(g, J, U, hd, rem){ var sk=g.userData.sk, V=skV, k=1/sk.s, n=sk.b
       var skin=Math.max(ss(0.42, 0.6, ext), x<0.25 ? ss(1.545, 1.575, y) : 0), vest=ss(1.0, 1.03, y)*(1-ss(1.49, 1.52, y))*(1-ss(0.165, 0.2, x))*(1-ss(0.3, 0.5, arm)); M[i*2]=1-skin; M[i*2+1]=vest;
       if(vest>0.01){ var d=0.014*vest; P.setXYZ(i, P.getX(i)+N.getX(i)*d, P.getY(i)+N.getY(i)*d, P.getZ(i)+N.getZ(i)*d); } }
     geo.setAttribute("suitM", new T.BufferAttribute(M, 2)); }
+  /* jambes : le modèle est livré jambes serrées, la peau d'une jambe suit en partie les os de l'autre et quelques facettes relient les deux.
+     On rend chaque sommet à sa jambe et on retire les facettes qui font le pont. */
+  function legFix(geo, idx){ var P=geo.attributes.position, SI=geo.attributes.skinIndex.array, SW=geo.attributes.skinWeight.array, n=P.count, side=new Int8Array(n), i, k, re=/^(thigh|calf|foot|ball)_([lr])$/, mir={}, cnt=[0, 0];
+    jn0.forEach(function(nm, a){ var m=re.exec(nm); if(m) mir[a]=jn0.indexOf(m[1]+"_"+(m[2]==="l" ? "r" : "l")); });
+    for(i=0;i<n;i++){ var wl=0, wr=0; for(k=0;k<4;k++){ var m=re.exec(jn0[SI[i*4+k]]||""); if(m){ if(m[2]==="l") wl+=SW[i*4+k]; else wr+=SW[i*4+k]; } } if(wl+wr<0.02) continue;
+      var x=P.getX(i), sd=Math.abs(x)>0.012 ? (x>0 ? 1 : -1) : (wl>=wr ? 1 : -1); if(P.getY(i)<0.86 && wl+wr>0.5) side[i]=sd;
+      for(k=0;k<4;k++){ var a=SI[i*4+k], m2=re.exec(jn0[a]||""); if(m2 && (m2[2]==="l" ? 1 : -1)!==sd && mir[a]>=0 && SW[i*4+k]>0){ SI[i*4+k]=mir[a]; cnt[0]++; } } }
+    var out=[]; for(i=0;i<idx.length;i+=3){ var a0=side[idx[i]], b0=side[idx[i+1]], c0=side[idx[i+2]]; if((a0>0 || b0>0 || c0>0) && (a0<0 || b0<0 || c0<0)){ cnt[1]++; continue; } out.push(idx[i], idx[i+1], idx[i+2]); }
+    (window.__lfLeg=window.__lfLeg||{})[mKey]=cnt; return n>65535 ? new Uint32Array(out) : new Uint16Array(out); }
   var parts=[]; j.nodes.forEach(function(nd){ if(nd.mesh==null || nd.skin==null) return; j.meshes[nd.mesh].primitives.forEach(function(pr){ var geo=new T.BufferGeometry(), A=pr.attributes, w=acc(A.WEIGHTS_0), wa=w.a, x;
       geo.setAttribute("position", new T.BufferAttribute(acc(A.POSITION).a, 3)); geo.setAttribute("normal", new T.BufferAttribute(acc(A.NORMAL).a, 3)); geo.setAttribute("uv", new T.BufferAttribute(acc(A.TEXCOORD_0).a, 2));
       geo.setAttribute("skinIndex", new T.BufferAttribute(new Uint16Array(acc(A.JOINTS_0).a), 4)); if(w.ct!==5126){ var f=new Float32Array(wa.length), dvd=w.ct===5123 ? 65535 : 255; for(x=0;x<wa.length;x++) f[x]=wa[x]/dvd; wa=f; } geo.setAttribute("skinWeight", new T.BufferAttribute(wa, 4));
-      geo.setIndex(new T.BufferAttribute(acc(pr.indices).a, 1)); var mt=mats[2]; parts.push({ geo:geo, mat:mt }); }); });
+      geo.setIndex(new T.BufferAttribute(legFix(geo, acc(pr.indices).a), 1)); var mt=mats[2]; parts.push({ geo:geo, mat:mt }); }); });
   var ib=acc(j.skins[0].inverseBindMatrices).a, ibm=[]; for(var q=0;q<ib.length/16;q++) ibm.push(new T.Matrix4().fromArray(ib, q*16));
   SKS[mKey]={ j:j, parts:parts, ibm:ibm, mats:mats, s:MD[2] }; RIDERS.forEach(function(g){ if((g.userData.skKey||"m")!==mKey) return; try{ skAttach(g); }catch(e){ g.userData.noSkin=1; } }); window.__lfSk=(window.__lfSk||0)+1; }).catch(function(){}); });
 function makeRider(){
   var g=new T.Group(), suit=new T.MeshPhysicalMaterial({ color:0x0c0e11, roughness:0.55, clearcoat:0.35, clearcoatRoughness:0.5 }), suit2=new T.MeshPhysicalMaterial({ color:0x0c7f86, roughness:0.55, clearcoat:0.3, clearcoatRoughness:0.5 }), skin=new T.MeshStandardMaterial({ color:0xc18f6c, roughness:0.62 }), vest=new T.MeshStandardMaterial({ color:0x12b4bb, roughness:0.72 }), white=new T.MeshPhysicalMaterial({ color:0xf4f5f6, roughness:0.22, clearcoat:1 }), dark=new T.MeshPhysicalMaterial({ color:0x050608, roughness:0.08, metalness:0.6, clearcoat:1 });
   var POSE=[
-   { P:[0,0.115,0.25], N:[0,0.175,-0.25], H:[0,0.27,-0.40], SF:[-0.19,0.155,-0.22], SB:[0.19,0.155,-0.22], EF:[-0.275,0.10,-0.39], EB:[0.275,0.10,-0.39], HF:[-0.245,0.065,-0.57], HB:[0.245,0.065,-0.57], KF:[-0.10,0.095,0.63], KB:[0.10,0.095,0.63], AF:[-0.12,0.045,1.0], AB:[0.12,0.045,1.0], TF:[-0.125,-0.035,1.115], TB:[0.125,-0.035,1.115], U:[0,0.5,-0.87] },
+   { P:[0,0.115,0.25], N:[0,0.175,-0.25], H:[0,0.27,-0.40], SF:[-0.19,0.155,-0.22], SB:[0.19,0.155,-0.22], EF:[-0.275,0.10,-0.39], EB:[0.275,0.10,-0.39], HF:[-0.245,0.065,-0.57], HB:[0.245,0.065,-0.57], KF:[-0.145,0.095,0.62], KB:[0.145,0.095,0.62], AF:[-0.185,0.045,0.99], AB:[0.185,0.045,0.99], TF:[-0.195,-0.035,1.105], TB:[0.195,-0.035,1.105], U:[0,0.5,-0.87] },
    { P:[0,0.43,0.22], N:[0,0.87,0.03], H:[0,1.03,-0.02], SF:[-0.19,0.84,0.04], SB:[0.19,0.84,0.04], EF:[-0.255,0.59,-0.11], EB:[0.255,0.59,-0.11], HF:[-0.235,0.37,-0.30], HB:[0.235,0.37,-0.30], KF:[-0.10,0.085,-0.05], KB:[0.10,0.085,-0.05], AF:[-0.10,0.075,0.42], AB:[0.10,0.075,0.42], TF:[-0.10,0.045,0.56], TB:[0.10,0.045,0.56], U:[0,1,-0.12] },
    { P:[0.035,0.92,0.06], N:[0.07,1.42,-0.02], H:[0.082,1.60,-0.05], SF:[0.065,1.385,-0.185], SB:[0.065,1.385,0.185], EF:[0.165,1.175,-0.39], EB:[0.155,1.165,0.39], HF:[0.27,1.10,-0.565], HB:[0.30,1.05,0.495], KF:[0.075,0.51,-0.19], KB:[0.085,0.51,0.30], AF:[0.01,0.10,-0.27], AB:[0.02,0.10,0.38], TF:[0.14,0.05,-0.29], TB:[0.15,0.05,0.40], U:[0,1,0] } ];
   var J={}, k, segs=[], ST=POSE[2]; for(k in ST) J[k]=new T.Vector3();
