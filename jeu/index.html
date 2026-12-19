@@ -200,7 +200,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="alt" id="bTilt"></button>
   <p id="tHow" style="font-size:12px;opacity:.75"></p>
 </div></div>
-<div id="pMap" hidden><h1 id="mT"></h1><button id="mClose" aria-label="Fermer">✕</button><div id="mapW"></div><div class="mbar"><b id="mSel"></b><button class="go" id="mGo"></button></div></div>
+<style>
+#pMap{background:radial-gradient(90% 60% at 50% 45%,#0b4f7d 0%,#06263f 60%,#03111e 100%)!important}#pMap:before{background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 15%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 60%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 10% 80%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 45% 90%,#fff 50%,transparent 51%)!important;opacity:.5!important}
+#mapW .pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;color:#fff;padding:0 0 10px;transition:opacity .25s;z-index:1}
+#mapW .pin i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0e3550;border:2px solid #35e0d4;font-style:normal;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+#mapW .pin i:first-letter{display:inline-block}#mapW .pin b{display:block;margin-top:3px;font-size:11px;font-weight:900;white-space:nowrap;text-shadow:0 1px 3px #021320,0 0 6px #021320}
+#mapW .pin b{display:none}#mapW .pin.on{z-index:2}#mapW .pin.on b{display:block}#mapW .pin.on i{background:#ffd21e;border-color:#fff;width:42px;height:42px;font-size:20px}#mapW .pin.on b{color:#ffd66b;font-size:13px}
+#mChips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none;position:relative}#mChips::-webkit-scrollbar{display:none}
+#mChips button{flex:none;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:13px;white-space:nowrap}#mChips button.on{background:#35e0d4;color:#04263d;border-color:#35e0d4}
+</style>
+<div id="pMap" hidden><h1 id="mT"></h1><button id="mClose" aria-label="Fermer">✕</button><div id="mapW"></div><div id="mChips"></div><div class="mbar"><b id="mSel"></b><button class="go" id="mGo"></button></div></div>
 <div id="pCamp" hidden style="position:fixed;inset:0;z-index:30;background:rgba(3,14,22,.94);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 12px 24px"><h2 id="campT" style="color:#fff;font-style:italic;font-weight:900;letter-spacing:1px;margin:6px 0 10px"></h2><div id="campL" style="display:flex;flex-direction:column;align-items:center"></div><button id="campB" style="margin-top:14px;padding:12px 26px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800;font-size:15px"></button></div>
 <div class="pan" id="pEnd" hidden><div class="card">
   <img src="../onb-logo.png" alt="Lite Foil">
@@ -224,6 +233,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=100"></script>
+<script src="jeu.js?v=101"></script>
 </body>
 </html>
