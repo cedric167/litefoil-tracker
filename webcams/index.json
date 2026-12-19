@@ -142,7 +142,7 @@
    "sea": "med",
    "place": "Hyères",
    "view": "L'Ayguade",
-   "id": "D8Zu4OqOI6g",
+   "id": "vi8pUeqjMHU",
    "embed": true,
    "by": "Webcams-Méditerranée-Var",
    "match": [
@@ -201,7 +201,7 @@
    "sea": "med",
    "place": "Marseille",
    "view": "Calanque de Samena",
-   "id": "4iQO-THB6g4",
+   "id": "lJpnRAGWNIk",
    "embed": true,
    "by": "Live Marseille - Calanque Samena",
    "match": [
@@ -302,7 +302,7 @@
    "sea": "med",
    "place": "Saint-Laurent-du-Var",
    "view": "Port de plaisance",
-   "id": "FRuiFjDeZek",
+   "id": "3qAzsu4LHTE",
    "embed": true,
    "by": "Port de Saint-Laurent-du-Var (officiel)",
    "match": [
@@ -4562,7 +4562,7 @@
    "sea": "man",
    "place": "Veules-les-Roses",
    "view": "Plage et front de mer",
-   "id": "NdGdyHg5J-Y",
+   "id": "B4dT1-4y4S8",
    "embed": false,
    "by": "Webcams des Côtes Seinomarines",
    "match": [
@@ -6249,7 +6249,7 @@
    "view": "Ribeira and Vila Nova de Gaia",
    "country": "Portugal",
    "area": "Porto & Nord",
-   "id": "onE8ginwCoY",
+   "id": "Bb72llPLLMU",
    "embed": true,
    "by": "Webcamtaxi",
    "match": [
@@ -6368,7 +6368,7 @@
    "view": "Resort Night Beach",
    "country": "Espagne",
    "area": "Alicante & Costa Blanca",
-   "id": "QgwkxbSmfrg",
+   "id": "uJc8f1lf8ZM",
    "embed": false,
    "by": "BeniCam - Benidorm Webcam",
    "match": [
@@ -6776,7 +6776,7 @@
    "view": "Bol 2",
    "country": "Croatie",
    "area": "Croatie",
-   "id": "fNzAfMWDDCE",
+   "id": "VINhSIfEdJ4",
    "embed": true,
    "by": "SaaN.tv",
    "match": [
@@ -8561,7 +8561,7 @@
    "view": "Caribbean Beach - Aruba",
    "country": "Antilles",
    "area": "Saint-Martin & Saint-Barth",
-   "id": "FLr14P0rzEE",
+   "id": "p6BkVMAQjeI",
    "embed": true,
    "by": "SHOWME Caribbean",
    "match": [
@@ -8578,7 +8578,7 @@
    "view": "Curaçao - Willemstad - Mambo Beach",
    "country": "Antilles néerl.",
    "area": "Aruba, Bonaire & Curaçao",
-   "id": "4Qx9GBwz2vo",
+   "id": "mdnShzKiThg",
    "embed": true,
    "by": "SHOWME Caribbean",
    "match": [
@@ -9292,7 +9292,7 @@
    "view": "七里ヶ浜・江ノ島ライブカメラ（ワイド） 湘南 鎌",
    "country": "Japon",
    "area": "Japon",
-   "id": "Tj9D-4yua5g",
+   "id": "kL5Z83d7G5w",
    "embed": true,
    "by": "湘南ライブカメラ",
    "match": [
@@ -9309,7 +9309,7 @@
    "view": "Minegahara Wave",
    "country": "Japon",
    "area": "Japon",
-   "id": "7n_1SrIEx7U",
+   "id": "qrVCX4gkKQI",
    "embed": true,
    "by": "峰ヒルズcam",
    "match": [
@@ -9423,5 +9423,5 @@
    "approx": true
   }
  ],
- "updated": "2026-12-18"
+ "updated": "2026-12-19"
 }
