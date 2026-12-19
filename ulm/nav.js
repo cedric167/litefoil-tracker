@@ -709,7 +709,7 @@ function startFly(sim, free){ if((!free && P.pts.length<2) || FLY) return; if(ro
   FLY.me=L.marker([FLY.pts[0].lat,FLY.pts[0].lon],{ icon:L.divIcon({ className:"", html:'<div class="nv-plane" id="nvPl">'+PLANE+'</div>', iconSize:[44,44], iconAnchor:[22,22] }), interactive:false, zIndexOffset:900 }).addTo(m);
   m.on("dragstart", function(){ FLY.follow=false; el.querySelector('[data-f="center"]').classList.remove("on"); });
   el.addEventListener("click", flyClick);
-  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ if(FLY) FLY.wl=w; else w.release(); }).catch(function(){}); }catch(e){}
+  flyWake(true);
   if(sim) simulate(); else if(navigator.geolocation){ flyNatGps(FLY); FLY.watch=navigator.geolocation.watchPosition(function(g){ if(FLY && FLY.natT && Date.now()-FLY.natT<4000) return; onPos({ lat:g.coords.latitude, lon:g.coords.longitude, alt:mslAlt(g.coords.altitude, g.coords.latitude, g.coords.longitude), spd:g.coords.speed, hdg:g.coords.heading, acc:g.coords.accuracy, t:g.timestamp||Date.now() }); }, function(){ var mm=el.querySelector("#nvMsg"); if(mm) mm.textContent=T("Position indisponible. Autorise la localisation."); }, { enableHighAccuracy:true, maximumAge:0, timeout:20000 }); }
   if(lget("lf.ulm.frad","0")==="1") setTimeout(function(){ if(FLY) flyRadar(FLY); }, 1200);
   setTimeout(function(){ if(FLY) flyTraffic(FLY); }, 2500);
@@ -1034,11 +1034,22 @@ function flyClick(e){ var b=e.target.closest("button, .nv-ban.w, [data-f='unit']
 function xpC(){ var c="7000"; try{ c=window.LFXpdr ? window.LFXpdr.code() : (localStorage.getItem("lf.ulm.sqk")||"7000"); }catch(e){} return /^[0-7]{4}$/.test(c)?c:"7000"; }
 function xpSt(){ var c=xpC(); return c==="7700"?"background:#d1343f":c==="7600"?"background:#e07a1f":c==="7500"?"background:#8b3fd1":"background:#2b3542;color:#ffb627"; }
 window.addEventListener("lfxpdr", function(){ var b=document.getElementById("nvXp"); if(!b) return; b.textContent="📟 "+xpC(); b.style.cssText="flex:.85;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;"+xpSt(); });
-function stopFly(){ if(!FLY) return; var F=FLY; if(F.radT) clearInterval(F.radT); if(F.trT) clearInterval(F.trT); try{ flyLogClose(F, Date.now()); liveStop(F, true); }catch(e){} FLY=null; if(F.gl){ try{ F.gl.remove(); }catch(e){} F.gl=null; } if(F.raf){ try{ cancelAnimationFrame(F.raf); }catch(e){} } vpLock(false); try{ window.removeEventListener("popstate", flyBack); if(!F.popped && history.state && history.state.lfFly) history.back(); }catch(e){} try{ if(F.watch!=null) navigator.geolocation.clearWatch(F.watch); if(F.natOff){ try{ F.natOff(); }catch(e){} F.natOff=null; } }catch(e){} if(F.simT) clearInterval(F.simT); if(F.wxT) clearInterval(F.wxT); try{ if(F.wl) F.wl.release(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} try{ F.map.remove(); }catch(e){} F.el.remove(); paint(); if(F.lastFlight){ try{ flyDone(F.lastFlight); }catch(e){} } }
+function stopFly(){ if(!FLY) return; var F=FLY; if(F.radT) clearInterval(F.radT); if(F.trT) clearInterval(F.trT); try{ flyLogClose(F, Date.now()); liveStop(F, true); }catch(e){} FLY=null; if(F.gl){ try{ F.gl.remove(); }catch(e){} F.gl=null; } if(F.raf){ try{ cancelAnimationFrame(F.raf); }catch(e){} } vpLock(false); try{ window.removeEventListener("popstate", flyBack); if(!F.popped && history.state && history.state.lfFly) history.back(); }catch(e){} try{ if(F.watch!=null) navigator.geolocation.clearWatch(F.watch); if(F.natOff){ try{ F.natOff(); }catch(e){} F.natOff=null; } }catch(e){} if(F.simT) clearInterval(F.simT); if(F.wxT) clearInterval(F.wxT); try{ flyWake(false, F); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} try{ F.map.remove(); }catch(e){} F.el.remove(); paint(); if(F.lastFlight){ try{ flyDone(F.lastFlight); }catch(e){} } }
 
 window.__lfFlyTest={ done:flyDone, replay:flyReplay, book:bookOpen, save:flySaveSess };
 window.LFNav={ show:function(el, api){ A=api; if(window.LFSafe) window.LFSafe.init(api); if(box!==el){ box=el; box.addEventListener("click", onClick); if(!document.getElementById("nvCss")){ var st=document.createElement("style"); st.id="nvCss"; st.textContent=CSS; document.head.appendChild(st); } }
     if(!P){ loadPlan(); aero=!!lget("lf.ulm.aero",false); if(!P.pts.length && api.field) P.pts.push(ptOf(api.field)); }
     if(P.pts.length>=2 && !R) recalc(); else paint(); },
   _sim:function(){ startFly(true); }, free:function(){ if(box && P && !FLY) startFly(false, true); }, ready:function(){ return !!(box && P); }, _state:function(){ return { P:P, R:R, FLY:FLY }; } };
+/* écran toujours allumé pendant la navigation : le téléphone retire la demande quand l'appli passe en arrière-plan,
+   on la refait au retour ; si le système la refuse (anciens iPhone), une petite vidéo noire muette en boucle garde l'écran allumé */
+function flyWake(on, F0){ var F=F0||FLY; if(!F) return;
+  if(!on){ try{ if(F.wl) F.wl.release(); }catch(e){} F.wl=null; if(F.nsv){ try{ F.nsv.pause(); F.nsv.remove(); }catch(e){} F.nsv=null; } return; }
+  if(document.hidden || FLY!==F) return;
+  function vid(){ if(F.nsv || FLY!==F) return; try{ var v=document.createElement("video"); v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.muted=true; v.loop=true; v.src="ulm/veille.mp4"; v.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"; document.body.appendChild(v); F.nsv=v; var p=v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+  if(F.nsv){ try{ var p2=F.nsv.play(); if(p2 && p2.catch) p2.catch(function(){}); }catch(e){} return; }
+  if(F.wl && !F.wl.released) return;
+  try{ if(navigator.wakeLock && navigator.wakeLock.request){ navigator.wakeLock.request("screen").then(function(w){ if(FLY!==F){ w.release(); return; } F.wl=w; }).catch(function(){ vid(); }); return; } }catch(e){}
+  vid(); }
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && FLY) flyWake(true); });
 })();
