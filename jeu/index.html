@@ -147,8 +147,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 <div id="btns"><button id="bQuit" aria-label="Quitter">✕</button><button id="bRe" aria-label="Recommencer">↻</button><button id="bCam" aria-label="Caméra">◉</button><button id="bSnd" aria-label="Son">♪</button></div>
 <div id="joy"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b id="joyK"></b></div>
 <div id="gaz"><span id="gazT"></span><b id="gazB"></b></div>
+<style>
+#pRider{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));touch-action:pan-y;user-select:none}
+#pRider .rstop{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}#pRider .rstop img{width:150px}
+#pRider .rstop b{color:#fff;font:italic 900 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#pRider .rsa{position:absolute;top:44%;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(4,22,36,.55);color:#fff;font-size:34px;line-height:46px;font-weight:900;backdrop-filter:blur(4px)}
+#pRider .rsa.l{left:max(12px,env(safe-area-inset-left))}#pRider .rsa.r{right:max(12px,env(safe-area-inset-right))}
+#pRider .rsbox{width:100%;max-width:440px;background:linear-gradient(180deg,rgba(6,30,48,.72),rgba(3,16,28,.92));border:1px solid rgba(53,224,212,.45);border-radius:22px;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#pRider .rsdots{display:flex;justify-content:center;gap:7px;margin-bottom:10px}#pRider .rsdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}#pRider .rsdots i.on{background:#35e0d4;width:22px;border-radius:5px}
+#pRider .rshead{display:flex;align-items:center;gap:12px;margin-bottom:10px}#pRider .rshead img{width:62px;height:62px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,.8)}
+#pRider .rshead small{color:#35e0d4;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:12px}#pRider .rshead h2{margin:0;color:#fff;font:italic 900 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
+#pRider .rsstar{color:#ffd21e;font-size:18px;letter-spacing:2px}
+#pRider .rsbar{display:grid;grid-template-columns:86px 1fr 30px;align-items:center;gap:8px;margin:6px 0;color:#dfefff;font-size:13px;font-weight:700}
+#pRider .rsbar i{height:9px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}#pRider .rsbar i b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2f8fff,#35e0d4);transition:width .35s}
+#pRider .rsbar em{font-style:normal;text-align:right;color:#fff}
+#pRider .go{margin-top:12px;width:100%}
+.hrider{display:block;margin:4px auto 8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(53,224,212,.6);background:rgba(53,224,212,.12);color:#fff;font-weight:800;font-size:14px}
+</style>
+<div id="pRider" hidden><div class="rstop"><img src="../onb-logo.png" alt="Lite Foil"><b id="rsT"></b></div><button id="rsP" class="rsa l" aria-label="Rider précédent">‹</button><button id="rsN" class="rsa r" aria-label="Rider suivant">›</button><div class="rsbox"><div class="rsdots" id="rsD"></div><div class="rshead"><img id="rsI" alt="" hidden><div><small id="rsL"></small><h2 id="rsNm"></h2><div id="rsS" class="rsstar"></div></div></div><div id="rsB"></div><button class="go" id="rsGo"></button></div></div>
 <div class="home" id="pHome"><div class="hwrap">
-  <img src="../onb-logo.png" alt="Lite Foil"><div class="hsub htitle" id="hSub"></div>
+  <img src="../onb-logo.png" alt="Lite Foil"><div class="hsub htitle" id="hSub"></div><button class="hrider" id="hRider">👤 Rider ›</button>
   <div class="hduel" id="hDuel" hidden><b id="hDt"></b><div><button id="hDgo"></button><button id="hDq" class="q"></button></div></div>
   <button class="hplay" id="hmP"><span><i>🏁</i><b id="hPt"></b><em id="hPd"></em><u>›</u></span></button>
   <div class="hsec"><i>⭐</i><b id="hsA"></b></div>
@@ -206,6 +224,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=99"></script>
+<script src="jeu.js?v=100"></script>
 </body>
 </html>
