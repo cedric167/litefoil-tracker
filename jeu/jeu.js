@@ -1219,7 +1219,7 @@ $("bGo").onclick=function(){ S.setup=0; audio(); if(S.tilt) askTilt(); reset(); 
 (function(){ var scr=""; try{ scr=sessionStorage.getItem("lf.jeu.scr")||""; sessionStorage.removeItem("lf.jeu.scr"); }catch(e){}
   function home(on){ $("pHome").hidden=!on; $("pStart").hidden=true; $("pMulti").hidden=true; S.setup=on ? 0 : 1; if(!on) flow(); }
   function startNow(){ $("pStart").hidden=true; $("pMap").hidden=true; window.__flow=0; $("bGo").onclick(); }
-  function flow(){ riderSel(function(){ if(CHAMP || DUEL){ startNow(); return; } window.__flow=1; if(window.__openMap) window.__openMap(); else startNow(); }); }
+  function flow(){ if(CHAMP && CHAMP.round>0){ setTimeout(startNow, 400); return; } riderSel(function(){ if(CHAMP || DUEL){ startNow(); return; } window.__flow=1; if(window.__openMap) window.__openMap(); else startNow(); }); }
   window.__startNow=startNow;
   var TB={ fr:["Course", "Machine", "Rider"], en:["Race", "Machine", "Rider"], es:["Carrera", "Máquina", "Rider"] }[LG]; function tab(t){ $("card").className="card tab-"+t; S.tabR=t==="r" ? 1 : 0; ["c","m","r"].forEach(function(k, n){ var e=$("tb"+k); e.textContent=TB[n]; e.className=k===t ? "on" : ""; e.onclick=function(){ tab(k); }; }); } tab("c");
   $("hSub").textContent=HT.sub; (function(){ var q=LG==="fr" ? ["JOUER", "Choisis ton mode de jeu", "Modes de jeu", "Compétition", "Progression"] : LG==="es" ? ["JUGAR", "Elige tu modo de juego", "Modos de juego", "Competición", "Progreso"] : ["PLAY", "Choose your game mode", "Game modes", "Competition", "Progress"]; $("hPt").textContent=q[0]; $("hPd").textContent=q[1]; $("hsA").textContent=q[2]; $("hsB").textContent=q[3]; $("hsC").textContent=q[4]; $("hmP").onclick=function(){ $("hm1").onclick(); };
