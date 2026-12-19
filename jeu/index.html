@@ -209,7 +209,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
 #mChips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none;position:relative}#mChips::-webkit-scrollbar{display:none}
 #mChips button{flex:none;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:13px;white-space:nowrap}#mChips button.on{background:#35e0d4;color:#04263d;border-color:#35e0d4}
 </style>
-<div id="pMap" hidden><h1 id="mT"></h1><button id="mClose" aria-label="Fermer">✕</button><div id="mapW"></div><div id="mChips"></div><div class="mbar"><b id="mSel"></b><button class="go" id="mGo"></button></div></div>
+<style>
+#mapW.zm .pin b{display:block}#mZ{position:absolute;right:max(12px,env(safe-area-inset-right));top:40%;display:flex;flex-direction:column;gap:8px;z-index:3}#mZ button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(4,22,36,.6);color:#fff;font-size:24px;font-weight:900}
+.mbar #mMach{flex:none;padding:12px 14px;border-radius:14px;border:1px solid rgba(53,224,212,.6);background:rgba(53,224,212,.12);color:#fff;font-weight:800;font-size:14px}
+#pMach{position:fixed;inset:0;z-index:31;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#pMach[hidden]{display:none}#pMach .mctop{display:flex;width:100%;max-width:440px;align-items:center;justify-content:space-between}
+#pMach .mctop b{color:#fff;font:italic 900 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#pMach #mcBk{padding:9px 14px;border-radius:12px;border:0;background:rgba(4,18,28,.6);color:#fff;font-weight:800}
+#pMach .rsbox{width:100%;max-width:440px;background:linear-gradient(180deg,rgba(6,30,48,.72),rgba(3,16,28,.92));border:1px solid rgba(53,224,212,.45);border-radius:22px;padding:12px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.mcrow{display:grid;grid-template-columns:72px 40px 1fr 40px;align-items:center;gap:6px;margin:6px 0}.mcrow small{color:#35e0d4;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:11px}
+.mcrow button{height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:900}
+.mcrow div{text-align:center;min-width:0}.mcrow b{display:block;color:#fff;font:italic 900 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mcrow i{display:block;font-style:normal;color:#9fc3d8;font-size:12px}
+#pMach .rsbar{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:8px;margin:5px 0;color:#dfefff;font-size:13px;font-weight:700}#pMach .rsbar i{height:9px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}#pMach .rsbar i b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffb21e,#ffd21e);transition:width .3s}#pMach .rsbar em{font-style:normal;text-align:right;color:#fff}
+#pMach .go{margin-top:10px;width:100%}
+</style>
+<div id="pMach" hidden><div class="mctop"><button id="mcBk"></button><b id="mcT"></b><span style="width:60px"></span></div><div class="rsbox"><div id="mcR"></div><div id="mcB"></div><button class="go" id="mcGo"></button></div></div>
+<div id="pMap" hidden><h1 id="mT"></h1><button id="mClose" aria-label="Fermer">✕</button><div id="mapW"></div><div id="mZ"><button onclick="window.__gz&&__gz(0.75)" aria-label="Zoomer">+</button><button onclick="window.__gz&&__gz(1.33)" aria-label="Dézoomer">−</button></div><div id="mChips"></div><div class="mbar"><b id="mSel"></b><button id="mMach" hidden></button><button class="go" id="mGo"></button></div></div>
 <div id="pCamp" hidden style="position:fixed;inset:0;z-index:30;background:rgba(3,14,22,.94);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 12px 24px"><h2 id="campT" style="color:#fff;font-style:italic;font-weight:900;letter-spacing:1px;margin:6px 0 10px"></h2><div id="campL" style="display:flex;flex-direction:column;align-items:center"></div><button id="campB" style="margin-top:14px;padding:12px 26px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800;font-size:15px"></button></div>
 <div class="pan" id="pEnd" hidden><div class="card">
   <img src="../onb-logo.png" alt="Lite Foil">
@@ -233,6 +248,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;color:#fff;fon
   <button class="go" id="tpX"></button></div></div>
 <div class="pan" id="pErr" hidden><div class="card"><h1 id="errT"></h1><p id="errP"></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="jeu.js?v=102"></script>
+<script src="jeu.js?v=103"></script>
 </body>
 </html>
